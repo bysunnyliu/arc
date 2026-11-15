@@ -1,4 +1,4 @@
-/* Link to the knee sleeve (Arduino UNO, airhold1114.ino) over USB with Web Serial.
+/* Link to the knee sleeve (Arduino UNO, airhold1116.ino) over USB with Web Serial.
    Without a sleeve, a simulated one keeps the screens alive. */
 (function (ARC) {
   // Movement rule, same as the sketch (MOVE_THRESHOLD_DEG / MOVE_HOLD_MS):

@@ -1,5 +1,5 @@
 /* A pretend Arduino for demos and testing without hardware.
-   It prints exactly the lines airhold1114.ino prints and answers the same
+   It prints exactly the lines airhold1116.ino prints and answers the same
    one-letter commands, and its output goes through the same parser as a real
    board. Timings are shortened so a demo does not take minutes. */
 (function (ARC) {
