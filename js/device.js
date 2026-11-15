@@ -1,0 +1,263 @@
+/* Link to the knee sleeve (Arduino UNO, airhold1114.ino) over USB with Web Serial.
+   Without a sleeve, a simulated one keeps the screens alive. */
+(function (ARC) {
+  const MOVE_DEG = 3;          // same threshold as the sketch
+  const SETTLE_MS = 3000;      // ignore angle changes caused by the air cell
+
+  const AIR_NAMES = { 0: 'EMPTY', 1: 'PUMP_ON', 2: 'AIR_HOLD', 3: 'DEFLATING' };
+
+  const dev = {
+    mode: 'sim',               // 'sim' | 'serial'
+    connected: false,
+    angle: ARC.store.get().restingAngle,
+    air: 'EMPTY',
+    boardDemoTiming: true,     // the sketch boots in DEMO timing
+    lastLineAt: 0,
+    plotter: false,
+    pods: { thigh: null, shin: null },   // from the boot lines: true = OK, false = NOT FOUND, null = unknown
+    thigh: null,                         // latest tilt from the thigh pod (deg)
+    shin: null,                          // latest tilt from the calf pod (deg)
+    log: [],
+    raw: [],                             // last lines exactly as the board sent them
+    supported: 'serial' in navigator,
+  };
+
+  let port = null, reader = null, writer = null;
+  let refAngle = null;          // angle at the last detected movement
+  let airChangedAt = 0;
+  const subs = new Set();
+  const emit = () => subs.forEach(fn => fn());
+
+  function pushLog(line) {
+    dev.log.push(line);
+    if (dev.log.length > 40) dev.log.shift();
+  }
+
+  function setAir(name) {
+    if (name && name !== dev.air) {
+      dev.air = name;
+      airChangedAt = Date.now();
+    }
+  }
+
+  // Returns true when this reading counts as a movement.
+  function onAngle(a) {
+    dev.angle = a;
+    if (refAngle === null) { refAngle = a; return false; }
+    const settling = dev.air === 'PUMP_ON' || dev.air === 'DEFLATING' || Date.now() - airChangedAt < SETTLE_MS;
+    if (settling) { refAngle = a; return false; }
+    if (Math.abs(a - refAngle) > MOVE_DEG) {
+      refAngle = a;
+      ARC.recordMove('move', a);
+      return true;
+    }
+    return false;
+  }
+
+  // Every reading from the real sleeve goes into the angle log.
+  function logReading(extra, moved) {
+    if (dev.mode !== 'serial' || dev.fake) return; // pretend-board readings are never saved
+    const t = Date.now();
+    ARC.angleLog.add({
+      t,
+      angle: dev.angle,
+      air: dev.air,
+      moved,
+      status: ARC.status(),
+      night: ARC.isNight(t),
+      stage: ARC.store.get().stage,
+      ...extra,
+    });
+  }
+
+  /* The thigh pod (above the knee) and calf pod (below) each measure a tilt;
+     knee angle = thigh tilt - shin tilt - zero. Only the sketch's plotter mode
+     prints the two tilts, so the app switches the board to plotter mode ('v')
+     as soon as it has booted, and back again if it ever sees text mode. */
+  let vSentAt = 0;
+  function wantPlotter() {
+    if (dev.mode !== 'serial' || Date.now() - vSentAt < 3000) return;
+    vSentAt = Date.now();
+    dev.send('v');
+  }
+
+  // Lines the sketch prints:
+  //   Thigh IMU 0x68: OK / NOT FOUND,  Shin IMU 0x69: OK / NOT FOUND   (at boot)
+  //   knee:12.3,thigh:40.1,shin:27.8,air:20                    (plotter mode, every 50 ms)  <- used
+  //   knee 12.3 deg | still 45 s | System Status: AIR_HOLD     (text mode, every 0.5 s; no tilts)
+  //   Air State -> DEFLATING
+  //   DEMO timing (seconds) / REAL timing (minutes)
+  // Firmware versions name the hold state differently (AIR_HOLD / PUMP_OFF).
+  const airName = s => (s === 'PUMP_OFF' ? 'AIR_HOLD' : s);
+
+  function parse(line) {
+    line = line.trim();
+    dev.lastLineAt = Date.now();
+    dev.raw.push(line);
+    if (dev.raw.length > 8) dev.raw.shift();
+    let m;
+    if (/^knee\s*:/i.test(line)) {
+      // plotter mode: knee:12.3,thigh:40.1,shin:27.8,air:20  (read every name:value pair)
+      const kv = {};
+      line.replace(/(\w+)\s*:\s*(-?[\d.]+)/g, (_, k, v) => { kv[k.toLowerCase()] = parseFloat(v); });
+      dev.plotter = true;
+      if ('thigh' in kv) dev.thigh = kv.thigh;
+      if ('shin' in kv) dev.shin = kv.shin;
+      if ('air' in kv) setAir(AIR_NAMES[Math.round(kv.air / 10)]);
+      const moved = onAngle(kv.knee);
+      logReading({ thigh: kv.thigh, shin: kv.shin }, moved);
+    } else if ((m = line.match(/^knee\s+(-?[\d.]+)/i))) {
+      // text mode: knee 12.3 deg | still 45 s | System Status: AIR_HOLD  (parts after the angle are optional)
+      dev.plotter = false;
+      const still = line.match(/still\s+(\d+)/i);
+      const status = line.match(/(?:status|air)\s*:?\s*([A-Z_]{4,})/);
+      if (status) setAir(airName(status[1]));
+      const moved = onAngle(parseFloat(m[1]));
+      logReading({ still: still ? parseInt(still[1], 10) : undefined }, moved);
+      wantPlotter();
+    } else if ((m = line.match(/^(Thigh|Shin) IMU[^:]*:\s*(OK|NOT FOUND)/i))) {
+      dev.pods[m[1].toLowerCase()] = /OK/i.test(m[2]);
+      pushLog(line);
+    } else if (/text\/plotter|^i\s+(inflate|pump)/i.test(line)) {
+      pushLog(line);
+      wantPlotter(); // help text is the last thing printed at boot
+    } else if ((m = line.match(/Air State -> (\w+)/))) {
+      setAir(airName(m[1]));
+      pushLog(line);
+    } else if (/DEMO timing/.test(line)) {
+      dev.boardDemoTiming = true; pushLog(line);
+    } else if (/REAL timing/.test(line)) {
+      dev.boardDemoTiming = false; pushLog(line);
+    } else if (line.trim()) {
+      pushLog(line);
+    }
+    emit();
+  }
+
+  dev.connect = async function () {
+    if (!dev.supported) throw new Error('This browser cannot open USB serial ports. Use Chrome or Edge on a computer.');
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    dev.mode = 'serial';
+    dev.connected = true;
+    dev.boardDemoTiming = true; // opening the port restarts the UNO
+    dev.plotter = false;        // ...in text mode
+    dev.pods = { thigh: null, shin: null };
+    dev.thigh = dev.shin = null;
+    vSentAt = 0;
+    refAngle = null;
+    writer = port.writable.getWriter();
+    emit();
+    readLoop();
+  };
+
+  async function readLoop() {
+    const decoder = new TextDecoderStream();
+    const closed = port.readable.pipeTo(decoder.writable).catch(() => {});
+    reader = decoder.readable.getReader();
+    let buf = '';
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value;
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          parse(buf.slice(0, i).replace('\r', ''));
+          buf = buf.slice(i + 1);
+        }
+      }
+    } catch (e) {
+      pushLog('Read stopped: ' + e.message);
+    }
+    await closed;
+    cleanup();
+  }
+
+  // Simulated Arduino: same lines, same parser, nothing saved to the angle log.
+  let fake = null;
+  dev.fake = false;
+  dev.connectFake = function () {
+    dev.mode = 'serial';
+    dev.connected = true;
+    dev.fake = true;
+    dev.boardDemoTiming = true;
+    dev.plotter = false;
+    dev.pods = { thigh: null, shin: null };
+    dev.thigh = dev.shin = null;
+    dev.log = [];
+    vSentAt = 0;
+    refAngle = null;
+    emit();
+    fake = ARC.FakeBoard(line => parse(line));
+  };
+
+  function cleanup() {
+    if (fake) { fake.stop(); fake = null; }
+    dev.fake = false;
+    try { writer && writer.releaseLock(); } catch (e) {}
+    port && port.close().catch(() => {});
+    port = reader = writer = null;
+    dev.mode = 'sim';
+    dev.connected = false;
+    emit();
+  }
+
+  dev.disconnect = async function () {
+    try { reader && await reader.cancel(); } catch (e) {}
+    cleanup();
+  };
+
+  // One-letter commands understood by the sketch:
+  // c re-zero · b re-arm · i inflate & hold · d deflate · t demo/real timing · v plotter · s status
+  dev.send = async function (ch) {
+    pushLog('> ' + ch);
+    if (fake) {
+      setTimeout(() => fake && fake.receive(ch), 30);
+    } else if (dev.mode === 'serial' && writer) {
+      await writer.write(new TextEncoder().encode(ch));
+    } else {
+      simCommand(ch);
+    }
+    emit();
+  };
+
+  /* ---------- simulated sleeve ---------- */
+  function simCommand(ch) {
+    if (ch === 'c') { dev.angle = 0; refAngle = 0; }
+    if (ch === 'i') { setAir('PUMP_ON'); setTimeout(() => { setAir('AIR_HOLD'); emit(); }, 3000); }
+    if (ch === 'd') { setAir('DEFLATING'); setTimeout(() => { setAir('EMPTY'); emit(); }, 3000); }
+    if (ch === 't') dev.boardDemoTiming = !dev.boardDemoTiming;
+  }
+
+  // Simulated: small jitter around the resting angle.
+  setInterval(() => {
+    if (dev.mode !== 'sim') return;
+    const rest = ARC.store.get().restingAngle;
+    dev.angle = Math.round((rest + (Math.random() - 0.5) * 1.2) * 10) / 10;
+    emit();
+  }, 1000);
+
+  // For the guided session in sim mode: move the simulated knee toward a target.
+  dev.simTarget = null;
+  setInterval(() => {
+    if (dev.mode !== 'sim' || dev.simTarget == null) return;
+    const step = (dev.simTarget - dev.angle) * 0.25;
+    onAngle(Math.round((dev.angle + step) * 10) / 10);
+    emit();
+  }, 200);
+
+  dev.simulateMove = function () {
+    ARC.recordMove('move', dev.angle + 20);
+    emit();
+  };
+
+  dev._feed = parse; // for testing without a board: ARC.device._feed('knee 12.0 deg | still 3 s | System Status: EMPTY')
+
+  dev.on = fn => subs.add(fn);
+  dev.airLabel = function () {
+    return { EMPTY: 'Empty', PUMP_ON: 'Filling', AIR_HOLD: 'Holding', DEFLATING: 'Letting air out' }[dev.air] || dev.air;
+  };
+
+  ARC.device = dev;
+})(window.ARC);
