@@ -652,6 +652,30 @@
           <button class="link" data-log-clear style="align-self:flex-start;padding-left:0;font-size:13px;color:var(--muted)">Delete saved rows</button>
         </section>
 
+        ${(() => {
+          const s = st();
+          const deg = s.moveDeg ?? ARC.MOVE_DEFAULTS.moveDeg;
+          const hold = s.moveHoldS ?? ARC.MOVE_DEFAULTS.moveHoldS;
+          const spread = on ? d.spread10s() : null;
+          const changed = deg !== ARC.MOVE_DEFAULTS.moveDeg || hold !== ARC.MOVE_DEFAULTS.moveHoldS;
+          return `
+        <section class="card stack white">
+          <b style="font-weight:500">Movement rule</b>
+          <p class="small">A move counts when the knee angle changes by more than this and stays changed this long.</p>
+          <div class="tiles two">
+            <label class="field"><span class="small">Change (°)</span><input class="input" type="number" min="2" max="30" step="1" value="${deg}" data-move-deg></label>
+            <label class="field"><span class="small">Held for (s)</span><input class="input" type="number" min="0" max="10" step="0.5" value="${hold}" data-move-hold></label>
+          </div>
+          <div class="row">
+            <span class="small">Jitter now (last 10 s)</span>
+            <b style="font-weight:500">${spread == null ? '—' : spread.toFixed(1) + '°'}</b>
+          </div>
+          <p class="small">Calibrate: keep the leg still and read the jitter. Set the change to at least 1.5× the jitter (lowest to highest), and above small twitches.
+            ${changed ? `<br><b style="font-weight:500;color:#8A5300">The sketch still uses ${ARC.MOVE_DEFAULTS.moveDeg}° / ${ARC.MOVE_DEFAULTS.moveHoldS} s. Change MOVE_THRESHOLD_DEG and MOVE_HOLD_MS there too.</b>` : ''}</p>
+          ${changed ? '<button class="link" data-move-reset style="align-self:flex-start;padding-left:0;font-size:13px">Back to 8° / 2 s</button>' : ''}
+        </section>`;
+        })()}
+
         <details class="card">
           <summary class="small" style="cursor:pointer">Raw lines from the sleeve (for troubleshooting)</summary>
           <div class="stack-sm" style="margin-top:10px">
@@ -666,6 +690,10 @@
       // keep the raw-lines box open across live redraws
       const det = q('details');
       if (!det) return; // not the clinician
+      const num = (el, lo, hi) => Math.min(hi, Math.max(lo, parseFloat(el.value)));
+      q('[data-move-deg]').onchange = e => { const v = num(e.target, 2, 30); if (!isNaN(v)) ARC.store.set({ moveDeg: v }); };
+      q('[data-move-hold]').onchange = e => { const v = num(e.target, 0, 10); if (!isNaN(v)) ARC.store.set({ moveHoldS: v }); };
+      if (q('[data-move-reset]')) q('[data-move-reset]').onclick = () => ARC.store.set({ moveDeg: null, moveHoldS: null });
       if (S.research._open) det.open = true;
       det.addEventListener('toggle', () => { S.research._open = det.open; });
       const stamp = () => { const p = ARC.tzParts(Date.now()); return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; };

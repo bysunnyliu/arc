@@ -1,5 +1,5 @@
 /* 
-   KNEE SLEEVE PROTOTYPE v3.4 (UNO): Enhanced Air Hold Mode
+   KNEE SLEEVE PROTOTYPE v3.5 (UNO): Enhanced Air Hold Mode, calmer movement detection
    Board: Arduino Uno (or Elegoo UNO R3)
    Serial Monitor: 115200 baud
    
@@ -23,7 +23,11 @@ const uint8_t PUMP_DUTY = 255;       // 0-255 fill/flow speed
 const uint8_t AXIS_ALONG_LEG = 0;   // 0 = X, 1 = Y axis runs along the leg
 
 // ---------------- Behaviour ----------------
-const float MOVE_THRESHOLD_DEG = 3.0;
+// A movement = knee angle changes by more than MOVE_THRESHOLD_DEG and stays
+// changed for MOVE_HOLD_MS. Resting noise was about +/-2-3 deg, so 3 deg
+// counted noise as movement. Keep these equal to the web app (js/device.js).
+const float MOVE_THRESHOLD_DEG = 8.0;
+const unsigned long MOVE_HOLD_MS = 2000;
 const unsigned long INFLATE_MS = 30000;    // Pump ON Duration (30 seconds)
 const unsigned long DEFLATE_MS = 15000;    // Valve Open Deflate Duration (15 seconds)
 const unsigned long SETTLE_MS = 2000;
@@ -46,7 +50,10 @@ float thighTilt = 0, shinTilt = 0;
 float kneeZero = 0;
 float kneeAngle = 0;
 float lastMoveAngle = 0;
-const float SMOOTH = 0.2;
+unsigned long moveCandidateMs = 0;  // when the angle first left the band (0 = inside)
+// Low-pass on each tilt, sampled every 20 ms. 0.05 averages over about 1 s
+// (was 0.2, about 0.25 s) to calm the +/-2-3 deg jitter at rest.
+const float SMOOTH = 0.05;
 
 // ---------------- State (Pump & Valve Flow Control) ----------------
 enum AirState { AIR_EMPTY, AIR_PUMP_ON, AIR_PUMP_OFF, AIR_DEFLATING };
@@ -139,7 +146,7 @@ bool imuWrite(uint8_t addr, uint8_t reg, uint8_t val) {
 
 bool imuInit(uint8_t addr) {
   if (!imuWrite(addr, 0x6B, 0x00)) return false;
-  imuWrite(addr, 0x1A, 0x03);
+  imuWrite(addr, 0x1A, 0x05);   // on-chip low-pass ~10 Hz (was 0x03, ~44 Hz): less jitter
   imuWrite(addr, 0x1C, 0x00);
   return true;
 }
@@ -209,12 +216,16 @@ void setup() {
   thighOK = imuInit(ADDR_THIGH);
   shinOK = imuInit(ADDR_SHIN);
   
-  Serial.println(F("\nBooting Knee Sleeve v3.4 [Enhanced Air Hold]"));
+  Serial.println(F("\nBooting Knee Sleeve v3.5 [Enhanced Air Hold]"));
   Serial.print(F("Thigh IMU 0x68: ")); Serial.println(thighOK ? F("OK") : F("NOT FOUND"));
   Serial.print(F("Shin IMU 0x69: "));  Serial.println(shinOK ? F("OK") : F("NOT FOUND"));
   
   if (thighOK && shinOK) {
-    for (int i = 0; i < 50; i++) {
+    // Start the smoothed tilts at a real reading (not 0), then settle for 3 s,
+    // so the slower SMOOTH still gives an accurate straight-leg zero.
+    float t = imuTilt(ADDR_THIGH); if (!isnan(t)) thighTilt = t;
+    t = imuTilt(ADDR_SHIN);        if (!isnan(t)) shinTilt = t;
+    for (int i = 0; i < 150; i++) {
       readIMUs();
       delay(20);
     }
@@ -313,15 +324,23 @@ void loop() {
     bool settling = (air == AIR_PUMP_ON) || (air == AIR_PUMP_OFF && now - airStateStart < SETTLE_MS);
     if (settling) {
       lastMoveAngle = kneeAngle;
+      moveCandidateMs = 0;
     } else if (fabs(kneeAngle - lastMoveAngle) > MOVE_THRESHOLD_DEG) {
-      lastMoveAngle = kneeAngle;
-      lastMoveMs = now;
-      armed = true;
-      
-      // Auto-deflate on movement ONLY if it wasn't triggered manually via 'i'
-      if (!manualControlActive && (air == AIR_PUMP_ON || air == AIR_PUMP_OFF)) {
-        enterAir(AIR_DEFLATING); 
+      // Outside the band: count it only once it has stayed out for MOVE_HOLD_MS
+      if (moveCandidateMs == 0) moveCandidateMs = now;
+      if (now - moveCandidateMs >= MOVE_HOLD_MS) {
+        moveCandidateMs = 0;
+        lastMoveAngle = kneeAngle;
+        lastMoveMs = now;
+        armed = true;
+
+        // Auto-deflate on movement ONLY if it wasn't triggered manually via 'i'
+        if (!manualControlActive && (air == AIR_PUMP_ON || air == AIR_PUMP_OFF)) {
+          enterAir(AIR_DEFLATING);
+        }
       }
+    } else {
+      moveCandidateMs = 0;  // came back inside the band: just a twitch or noise
     }
     
     unsigned long still = now - lastMoveMs;

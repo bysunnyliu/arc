@@ -1,7 +1,14 @@
 /* Link to the knee sleeve (Arduino UNO, airhold1114.ino) over USB with Web Serial.
    Without a sleeve, a simulated one keeps the screens alive. */
 (function (ARC) {
-  const MOVE_DEG = 3;          // same threshold as the sketch
+  // Movement rule, same as the sketch (MOVE_THRESHOLD_DEG / MOVE_HOLD_MS):
+  // the knee angle must change by more than moveDeg and stay changed for moveHoldS.
+  // Defaults 8 deg / 2 s; adjustable on Clinician -> Research data for calibration.
+  ARC.MOVE_DEFAULTS = { moveDeg: 8, moveHoldS: 2 };
+  const moveRule = () => {
+    const s = ARC.store.get();
+    return { deg: s.moveDeg ?? ARC.MOVE_DEFAULTS.moveDeg, holdMs: (s.moveHoldS ?? ARC.MOVE_DEFAULTS.moveHoldS) * 1000 };
+  };
   const SETTLE_MS = 3000;      // ignore angle changes caused by the air cell
 
   const AIR_NAMES = { 0: 'EMPTY', 1: 'PUMP_ON', 2: 'AIR_HOLD', 3: 'DEFLATING' };
@@ -24,6 +31,7 @@
 
   let port = null, reader = null, writer = null;
   let refAngle = null;          // angle at the last detected movement
+  let outSince = 0;             // when the angle first left the band around refAngle (0 = inside)
   let airChangedAt = 0;
   const subs = new Set();
   const emit = () => subs.forEach(fn => fn());
@@ -41,17 +49,32 @@
   }
 
   // Returns true when this reading counts as a movement.
+  // Spread of the knee angle over the last 10 s, to see the sensor noise while the leg is still.
+  const recent = [];
+  dev.spread10s = function () {
+    const cut = Date.now() - 10000;
+    while (recent.length && recent[0].t < cut) recent.shift();
+    if (recent.length < 5) return null;
+    const v = recent.map(r => r.a);
+    return Math.max(...v) - Math.min(...v);
+  };
+
   function onAngle(a) {
     dev.angle = a;
+    const now = Date.now();
+    recent.push({ t: now, a });
+    if (recent.length > 400) recent.shift();
     if (refAngle === null) { refAngle = a; return false; }
-    const settling = dev.air === 'PUMP_ON' || dev.air === 'DEFLATING' || Date.now() - airChangedAt < SETTLE_MS;
-    if (settling) { refAngle = a; return false; }
-    if (Math.abs(a - refAngle) > MOVE_DEG) {
-      refAngle = a;
-      ARC.recordMove('move', a);
-      return true;
-    }
-    return false;
+    const settling = dev.air === 'PUMP_ON' || dev.air === 'DEFLATING' || now - airChangedAt < SETTLE_MS;
+    if (settling) { refAngle = a; outSince = 0; return false; }
+    const rule = moveRule();
+    if (Math.abs(a - refAngle) <= rule.deg) { outSince = 0; return false; } // noise or a twitch that came back
+    if (!outSince) outSince = now;
+    if (now - outSince < rule.holdMs) return false;                         // not held long enough yet
+    outSince = 0;
+    refAngle = a;
+    ARC.recordMove('move', a);
+    return true;
   }
 
   // Every reading from the real sleeve goes into the angle log.
