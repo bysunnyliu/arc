@@ -66,7 +66,9 @@ window.ARC = window.ARC || {};
       const moves = 6 + Math.floor(r() * 5);
       for (let i = 0; i < moves; i++) {
         const t = day0 + 8 * HOUR + ((i + r() * 0.8) / moves) * 13.5 * HOUR;
-        if (t < now - 104 * MIN) events.push({ t, type: 'move', angle: Math.round(6 + r() * 40) });
+        // about 4 in 10 daytime moves are turns by a carer
+        const helped = r() < 0.4;
+        if (t < now - 104 * MIN) events.push({ t, type: 'move', angle: Math.round(6 + r() * 40), ...(helped ? { helped: true } : {}) });
       }
       // night wakes: the night that starts at 22:00 on this day
       if (d >= 1) {
@@ -77,6 +79,8 @@ window.ARC = window.ARC || {};
           events.push({ t, type: 'move', angle: Math.round(8 + r() * 10) });
           events.push({ t: t + (3 + r() * 8) * MIN, type: 'move', angle: Math.round(8 + r() * 10) });
         }
+        // one night turn by a carer around 2 am (not a wake)
+        events.push({ t: night0 + (3.5 + r()) * HOUR, type: 'assist', angle: Math.round(10 + r() * 8) });
       }
       // one guided session most days
       if (d >= 1 && r() > 0.3) {

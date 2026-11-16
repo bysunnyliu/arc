@@ -380,6 +380,7 @@
     start() {
       this.run = { t0: Date.now(), step: 0, min: ARC.device.angle, max: ARC.device.angle };
     },
+    // sensor moves while the session screen is open count as helped
     render() {
       const stage = ARC.stage();
       if (!stage.guided) {
@@ -394,6 +395,7 @@
         </div>${ARC.nav('session')}`;
       }
       if (!this.run) this.start();
+      ARC.sessionActive = true;
       const r = this.run;
       const a = ARC.device.angle;
       r.min = Math.min(r.min, a); r.max = Math.max(r.max, a);
@@ -444,10 +446,11 @@
         ARC.device.simTarget = null;
         ARC.lastSession = { ev, prev };
         this.run = null;
+        ARC.sessionActive = false;
         go('summary');
       };
     },
-    leave() { ARC.device.simTarget = null; },
+    leave() { ARC.device.simTarget = null; ARC.sessionActive = false; },
   };
 
   S.summary = {
@@ -517,30 +520,40 @@
       });
       S.history._days = days;
       const done = days.slice(0, 6);
-      const avgMoves = (done.reduce((a, d) => a + d.dayMoves, 0) / done.length).toFixed(1);
+      const avgOf = f => (done.reduce((a, d) => a + f(d), 0) / done.length).toFixed(1);
+      const avgMoves = avgOf(d => d.dayMoves.all);
+      const avgOwn = avgOf(d => d.dayMoves.own);
       const nightsDone = days.map(d => d.night).filter(n => n && !n.inProgress);
       const avgWakes = nightsDone.length ? (nightsDone.reduce((a, n) => a + n.wakes, 0) / nightsDone.length).toFixed(1) : '–';
-      const maxMoves = Math.max(1, ...days.map(d => d.dayMoves));
+      const maxMoves = Math.max(1, ...days.map(d => d.dayMoves.all));
       const maxW = Math.max(3, ...days.map(d => d.night ? d.night.wakes : 0));
       const wd = t => new Date(t).toLocaleDateString('en-US', { timeZone: ARC.TZ, weekday: 'short' });
       const evs = s.events.filter(e => e.t >= today0).slice().reverse().slice(0, 8);
       const evLabel = e => e.type === 'session' ? ['Guided session', `Reached ${e.min}°–${e.max}° · ${Math.round(e.dur / 60000)} min`]
-        : e.type === 'assist' ? ['Moved', 'Logged by you'] : ['Moved', e.angle != null ? `Knee at ${e.angle}°` : 'Sensor'];
+        : e.type === 'assist' ? ['Helped to move', 'Logged by you']
+        : [e.helped ? 'Moved with help' : 'Moved on their own', e.angle != null ? `Knee at ${e.angle}°` : 'Sensor'];
+      const tag = e => ARC.isOwn(e)
+        ? '<span class="pill" style="background:var(--mint);color:var(--green-d);height:22px;font-size:11px">Own</span>'
+        : '<span class="pill" style="background:var(--surface);color:var(--muted);height:22px;font-size:11px">Helped</span>';
       return `
       <div class="screen with-nav">
         <div class="row"><h1 class="h1">History</h1>
           <span class="chip" style="background:#fff;border:1px solid var(--line);gap:6px"><span style="width:24px;height:24px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:12px">${ARC.esc(s.patient[0])}</span>${ARC.esc(s.patient)}</span></div>
 
         <section class="card stack">
-          <div class="row" style="justify-content:flex-start;gap:24px">
-            <div><div class="tile-num">${avgMoves}</div><div class="small"><i class="key" style="background:#7BE0A6"></i>moves a day</div></div>
+          <div class="row" style="justify-content:flex-start;gap:16px;white-space:nowrap">
+            <div><div class="tile-num">${avgMoves}</div><div class="small">moves a day</div></div>
+            <div><div class="tile-num">${avgOwn}</div><div class="small"><i class="key" style="background:#2FA58A"></i>on their own</div></div>
             <div><div class="tile-num">${avgWakes}</div><div class="small"><i class="key" style="background:#C9D2F2"></i>wakes a night</div></div>
           </div>
           <div class="dn-chart" role="img" aria-label="Daytime moves above the line, night wakes below, last 7 days">
             ${days.map((d, i) => `
               <div class="dn-col">
-                <span class="dn-num">${d.dayMoves}</span>
-                <div class="dn-up"><i class="${i === 6 ? 'today' : ''}" style="height:${Math.max(3, d.dayMoves / maxMoves * 64)}px"></i></div>
+                <span class="dn-num">${d.dayMoves.all}</span>
+                <div class="dn-up" title="${d.dayMoves.own} on their own, ${d.dayMoves.helped} with help">
+                  <span class="dn-stack" style="height:${Math.max(3, d.dayMoves.all / maxMoves * 64)}px">
+                    <i class="helped" style="flex:${d.dayMoves.helped}"></i><i class="own" style="flex:${d.dayMoves.own}"></i>
+                  </span></div>
                 <div class="dn-line"></div>
                 ${d.night
                   ? `<button class="dn-down" data-night="${i}" aria-label="Night of ${wd(d.t)}: ${d.night.wakes} wakes. Show details">
@@ -550,7 +563,8 @@
                 <span class="dn-day">${i === 6 ? 'Today' : wd(d.t)}</span>
               </div>`).join('')}
           </div>
-          <p class="small">Tap a night to see when the knee moved.</p>
+          <div class="legend"><span><i style="background:#2FA58A"></i>On their own</span><span><i style="background:#C7EFD8"></i>With help</span><span><i style="background:#C9D2F2"></i>Woke</span></div>
+          <p class="small">Tap a night to see when the knee moved. A turn by the carer at night is not counted as waking.</p>
         </section>
 
         <section class="card stack">
@@ -563,7 +577,8 @@
           <b style="font-weight:500">Today</b>
           <div class="list">${evs.length ? evs.map(e => {
             const [a, b] = evLabel(e);
-            return `<div class="item"><span class="ico">${e.type === 'session' ? ARC.icon.play : '↻'}</span><div class="grow"><div>${a}</div><div class="small">${b}</div></div><span class="small">${ARC.fmtTime(e.t)}</span></div>`;
+            return `<div class="item"><span class="ico">${e.type === 'session' ? ARC.icon.play : '↻'}</span><div class="grow"><div>${a}</div><div class="small">${b}</div></div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${tag(e)}<span class="small">${ARC.fmtTime(e.t)}</span></div></div>`;
           }).join('') : '<p class="small" style="padding:12px 0">No movement logged yet today.</p>'}</div>
         </section>
       </div>
@@ -578,7 +593,7 @@
     // Details of one night, opened from the chart
     nightSheet(day0, n) {
       const wd = t => new Date(t).toLocaleDateString('en-US', { timeZone: ARC.TZ, weekday: 'short' });
-      const moves = st().events.filter(e => (e.type === 'move' || e.type === 'assist' || e.type === 'session') && e.t >= n.start && e.t < n.end);
+      const moves = n.ownMoves;
       ARC.openSheet(`
         <div class="row"><b style="font-weight:500;display:flex;gap:6px;align-items:center">${ARC.icon.moon} ${n.inProgress ? 'Tonight' : `Night of ${wd(day0)}`}</b>
           <button class="icon-btn sm" data-close aria-label="Close">${ARC.icon.close}</button></div>
@@ -589,7 +604,8 @@
         ${sleepStrip(n)}
         <div class="axis" style="justify-content:space-between"><span style="flex:none">10 pm</span><span style="flex:none">2 am</span><span style="flex:none">6 am ET</span></div>
         <div class="legend"><span><i style="background:#D3E6DF"></i>Still</span><span><i style="background:#F3C98B"></i>Moving</span></div>
-        ${moves.length ? `<p class="small">Moved at ${moves.map(e => ARC.fmtTime(e.t)).join(', ')}</p>` : '<p class="small">No movement all night.</p>'}
+        ${moves.length ? `<p class="small">Moved on their own at ${moves.map(e => ARC.fmtTime(e.t)).join(', ')}</p>` : '<p class="small">No movement of their own all night.</p>'}
+        ${n.helpedTurns ? `<p class="small">Turned with help ${n.helpedTurns} time${n.helpedTurns === 1 ? '' : 's'} (not counted as waking)</p>` : ''}
         <p class="small">Movement between 10 pm and 6 am ET counts as awake. An estimate, not a sleep study.</p>`);
     },
   };
@@ -891,13 +907,13 @@
       for (let i = 6; i >= 0; i--) days.push({ t: ARC.startOfDay(today0 - i * DAY + 2 * HOUR), ...ARC.dayStats(ARC.startOfDay(today0 - i * DAY + 2 * HOUR)) });
       const full = days.slice(0, 6); // finished days
       const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-      const movesPerDay = avg(full.map(d => d.moves));
+      const movesPerDay = avg(full.map(d => d.own)); // own moves: what the person still does
       const longest = avg(full.map(d => d.longest));
       const nights = ARC.recentNights(7);
       const wakes = avg(nights.map(n => n.wakes));
       // stage review hint: own moves in the last 3 days vs the 3 before
-      const early = avg(full.slice(0, 3).map(d => d.moves));
-      const late = avg(full.slice(3).map(d => d.moves));
+      const early = avg(full.slice(0, 3).map(d => d.own));
+      const late = avg(full.slice(3).map(d => d.own));
       const drop = early > 0 ? (early - late) / early : 0;
       const nextStage = stage.code === 'C1' ? 'C2' : stage.code === 'C2' ? 'C3' : null;
       const wd = t => new Date(t).toLocaleDateString('en-US', { timeZone: ARC.TZ, weekday: 'narrow' });
@@ -939,7 +955,7 @@
         </section>
 
         <div class="tiles two">
-          <div class="tile"><div class="tile-num">${movesPerDay.toFixed(1)}</div><div class="small">moves per day</div></div>
+          <div class="tile"><div class="tile-num">${movesPerDay.toFixed(1)}</div><div class="small">own moves per day</div></div>
           <div class="tile"><div class="tile-num">${ARC.fmtDur(longest)}</div><div class="small">avg longest still</div></div>
           <div class="tile"><div class="tile-num">${s.restingAngle}°</div><div class="small">resting angle</div></div>
           <div class="tile" style="background:var(--night-bg)"><div class="tile-num">${wakes.toFixed(1)}</div><div class="small">night wakes (avg)</div></div>

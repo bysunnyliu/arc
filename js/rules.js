@@ -102,6 +102,16 @@
   /* ---------- day stats ---------- */
   const isMove = e => e.type === 'move' || e.type === 'assist' || e.type === 'session';
 
+  /* Own vs helped. A move the carer logs ('assist'), a guided session, and any
+     sensor move within HELP_WINDOW of either (or during a session) counts as
+     helped; every other sensor move is the person's own. Rhythm and night-wake
+     measures use own moves only, so they reflect the person, not the care
+     schedule. */
+  const HELP_WINDOW = 2 * MIN;
+  ARC.HELP_WINDOW = HELP_WINDOW;
+  ARC.isHelped = e => e.type === 'assist' || e.type === 'session' || (e.type === 'move' && !!e.helped);
+  ARC.isOwn = e => e.type === 'move' && !e.helped;
+
   ARC.dayStats = function (day0) {
     const s = ARC.store.get();
     const end = Math.min(day0 + DAY, Date.now());
@@ -121,6 +131,8 @@
     sess.forEach(x => { angles.push(x.min, x.max); });
     return {
       moves: evs.length,
+      own: evs.filter(ARC.isOwn).length,
+      helped: evs.filter(ARC.isHelped).length,
       longest,
       straightest: angles.length ? Math.min(...angles) : null,
       mostBent: angles.length ? Math.max(...angles) : null,
@@ -146,11 +158,13 @@
     return ARC.tzTime(p.y, p.m, p.d, NIGHT_START);
   };
 
-  // Moves during the daytime (06:00–22:00 ET) of the day that starts at day0
+  // Moves during the daytime (06:00–22:00 ET) of the day that starts at day0: { all, own, helped }
   ARC.dayMoves = function (day0) {
     const p = ARC.tzParts(day0 + 12 * HOUR);
     const a = ARC.tzTime(p.y, p.m, p.d, NIGHT_END), b = ARC.tzTime(p.y, p.m, p.d, NIGHT_START);
-    return ARC.store.get().events.filter(e => isMove(e) && e.t >= a && e.t < b).length;
+    const evs = ARC.store.get().events.filter(e => isMove(e) && e.t >= a && e.t < b);
+    const own = evs.filter(ARC.isOwn).length;
+    return { all: evs.length, own, helped: evs.length - own };
   };
 
   // 06:00 ET the morning after a night that started at n0
@@ -169,7 +183,9 @@
     const s = ARC.store.get();
     const n1 = ARC.nightEnd(n0);
     const until = Math.min(n1, Date.now());
-    const moves = s.events.filter(e => isMove(e) && e.t >= n0 && e.t < until);
+    const inNight = s.events.filter(e => isMove(e) && e.t >= n0 && e.t < until);
+    const moves = inNight.filter(ARC.isOwn);             // a night-time turn by the carer is not a wake
+    const helpedTurns = inNight.filter(ARC.isHelped).length;
     const blocks = [];
     for (let t = n0; t < n1; t += BLOCK) {
       const future = t >= until;
@@ -180,7 +196,7 @@
     blocks.forEach((b, i) => { if (b === 'awake' && blocks[i - 1] !== 'awake') wakes++; });
     const awakeMs = blocks.filter(b => b === 'awake').length * BLOCK;
     const asleepMs = blocks.filter(b => b === 'asleep').length * BLOCK;
-    return { start: n0, end: n1, blocks, wakes, awakeMs, asleepMs, inProgress: until < n1 };
+    return { start: n0, end: n1, blocks, wakes, awakeMs, asleepMs, helpedTurns, ownMoves: moves, inProgress: until < n1 };
   };
 
   ARC.recentNights = function (count = 7) {
@@ -191,13 +207,25 @@
   };
 
   /* ---------- recording a movement ---------- */
+  // type: 'move' (sensor), 'assist' (carer logged it) or 'session' (guided session)
   ARC.recordMove = function (type, angle) {
     const s = ARC.store.get();
     const now = Date.now();
+    const ev = { t: now, type, angle: angle == null ? undefined : Math.round(angle) };
+    if (type === 'move') {
+      // helped if a session is running or the carer logged help in the last 2 minutes
+      const lastHelp = s.events.filter(e => e.type === 'assist' || e.type === 'session').pop();
+      if (ARC.sessionActive || (lastHelp && now - lastHelp.t <= HELP_WINDOW)) ev.helped = true;
+    } else {
+      // the carer logged help: sensor moves in the 2 minutes before were that help
+      s.events.forEach(e => { if (e.type === 'move' && now - e.t <= HELP_WINDOW && e.t <= now) e.helped = true; });
+    }
     const last = s.events[s.events.length - 1];
-    // one entry per minute while the leg keeps moving
-    if (!(last && isMove(last) && now - last.t < MIN && type === 'move')) {
-      ARC.store.addEvent({ t: now, type, angle: angle == null ? undefined : Math.round(angle) });
+    // one entry per minute while the leg keeps moving (merge, keeping "helped" if either was)
+    if (type === 'move' && last && last.type === 'move' && now - last.t < MIN) {
+      if (ev.helped) last.helped = true;
+    } else {
+      ARC.store.addEvent(ev);
     }
     ARC.store.set({ lastMoveAt: now, snoozeUntil: 0 });
   };

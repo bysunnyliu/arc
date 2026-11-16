@@ -206,6 +206,10 @@ h1, h2, h3, p { margin: 0; }
 .dn-up { height: 66px; width: 100%; display: flex; align-items: flex-end; }
 .dn-up i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: #7BE0A6; }
 .dn-up i.today { background: #2FA58A; }
+.dn-stack { display: flex; flex-direction: column; width: 100%; border-radius: 6px 6px 0 0; overflow: hidden; }
+.dn-stack i { display: block; width: 100%; min-height: 0; border-radius: 0; }
+.dn-stack i.own { background: #2FA58A; }
+.dn-stack i.helped { background: #C7EFD8; }
 .dn-line { width: 100%; height: 1px; background: var(--line-2); }
 .dn-down { height: 50px; width: 100%; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: stretch; }
 button.dn-down { cursor: pointer; border-radius: 0 0 6px 6px; }
