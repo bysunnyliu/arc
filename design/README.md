@@ -1,6 +1,6 @@
 # arc — design files
 
-Renders, Rhino files, brand assets and wiring diagrams for the arc controller pod. No code here.
+Renders, Rhino files, the Phygital Studio project, brand assets and wiring diagrams for the arc controller pod.
 
 ## renders/
 | File | What it shows |
@@ -26,6 +26,13 @@ The firmware these diagrams match is on the [`crowpanel-pebbles`](https://github
 |---|---|
 | `arc_controller_enclosure.3dm` | Rhino: controller enclosure in mm, with PRINT / OPTIONAL PRINT / REFERENCE layers (2.8" layout). See `3d/README.md`. |
 | `QuickSketch_Inflatable-Silicone.3dm` | Rhino: quick sketch of the inflatable silicone cushion |
+
+## phygital/
+| File | What it is |
+|---|---|
+| `arc-controller.phygital.json` | Phygital Studio project, current (v4): every part, position and wire. Import it in Phygital Studio. See `phygital/README.md`. |
+| `arc-controller-cables.csv`, `WIRING.md` | Cable list and the wiring in text |
+| `archive/`, `source/` | Earlier versions (v1–v3), and the script and layout that generate the project |
 
 ## brand/
 | Path | What it is |

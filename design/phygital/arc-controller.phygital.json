@@ -1,0 +1,2579 @@
+{
+  "version": 1,
+  "name": "Arc controller pod · final cart build v4",
+  "preset": "blank",
+  "instances": [
+    {
+      "id": "custom-crowpanel-35",
+      "position": [
+        -24.7,
+        55.5,
+        -11.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        59.5,
+        101.5,
+        12
+      ]
+    },
+    {
+      "id": "custom-mcp23017",
+      "position": [
+        -24.7,
+        52,
+        17
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        26,
+        20,
+        5
+      ]
+    },
+    {
+      "id": "custom-pump-6v",
+      "position": [
+        35.5,
+        56.5,
+        6.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        25.4,
+        61,
+        25.4
+      ]
+    },
+    {
+      "id": "custom-valve-3way",
+      "position": [
+        12.5,
+        26,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        15,
+        27,
+        12
+      ]
+    },
+    {
+      "id": "custom-mt3608",
+      "position": [
+        2.5,
+        75,
+        -1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        37,
+        17,
+        6
+      ]
+    },
+    {
+      "id": "custom-logic-board",
+      "position": [
+        -37.5,
+        29.5,
+        17.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        22,
+        22,
+        5.5
+      ]
+    },
+    {
+      "id": "custom-irf520-pump",
+      "position": [
+        -4.5,
+        90,
+        13
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        33,
+        24,
+        13
+      ]
+    },
+    {
+      "id": "custom-irf520-valve",
+      "position": [
+        -38,
+        90,
+        13
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        33,
+        24,
+        13
+      ]
+    },
+    {
+      "id": "custom-button-pcb",
+      "position": [
+        35.5,
+        55,
+        -7.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        34,
+        80,
+        1.6
+      ]
+    },
+    {
+      "id": "custom-neopixel-ring",
+      "position": [
+        35.5,
+        77,
+        -10.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        36.8,
+        36.8,
+        3.3
+      ]
+    },
+    {
+      "id": "custom-switch-power",
+      "position": [
+        35.5,
+        77,
+        -10.9
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        6,
+        6,
+        4.8
+      ]
+    },
+    {
+      "id": "custom-switch-inflate",
+      "position": [
+        35.5,
+        32.8,
+        -10.9
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        6,
+        6,
+        4.8
+      ]
+    },
+    {
+      "id": "custom-adapter-5v",
+      "position": [
+        145,
+        80,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        100,
+        32,
+        48
+      ]
+    },
+    {
+      "id": "custom-dc-jack",
+      "position": [
+        58.5,
+        32.8,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        14,
+        12,
+        12
+      ]
+    },
+    {
+      "id": "custom-ptc-5v",
+      "position": [
+        -3,
+        72,
+        17
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        8,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "custom-usbc-pigtail",
+      "position": [
+        -24.7,
+        9.5,
+        -1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        12,
+        8,
+        8
+      ]
+    },
+    {
+      "id": "custom-buzzer",
+      "position": [
+        12.5,
+        93,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        12,
+        12,
+        9
+      ]
+    },
+    {
+      "id": "custom-luer-port",
+      "position": [
+        -61.5,
+        32.8,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        8,
+        9.5,
+        9.5
+      ]
+    },
+    {
+      "id": "custom-pebble-thigh",
+      "position": [
+        110,
+        20,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        21,
+        8,
+        17.8
+      ]
+    },
+    {
+      "id": "custom-pebble-shin",
+      "position": [
+        -110,
+        20,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        21,
+        8,
+        17.8
+      ]
+    }
+  ],
+  "enclosure": [
+    131,
+    106.5,
+    45
+  ],
+  "enclosureVisible": true,
+  "lockCore": false,
+  "notes": [
+    {
+      "text": "OWNED. Powered through its USB-C by a right-angle pigtail. Board 101.5 × 59.5 mm plus the plug does not fit the v1 enclosure: positions are provisional until enclosure v2.",
+      "part": "custom-crowpanel-35",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "OWNED. Wall power replaces the LiPo, Y-harness, 5 V boost and USB-C extension. Power cut = device off, valve shut, cushion keeps its air. Sits outside the case on purpose.",
+      "part": "custom-adapter-5v",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "Keep this fuse: the adapter can push 6 A into thin internal wires if anything shorts.",
+      "part": "custom-ptc-5v",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "Owned IRF520 modules: gates driven at 5 V via the 74AHCT125 on the logic board.",
+      "part": "custom-irf520-pump",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "Keeps the owned 12 V valve. Set to 12.0 V before connecting the valve.",
+      "part": "custom-mt3608",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "WS2812B (RGB): set NEO_GRB in code; warm white is mixed. Ring overlap with the power switch is a false positive (switch sits in the hole).",
+      "part": "custom-neopixel-ring",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "Power-only: program with the case open or over Wi-Fi (OTA).",
+      "part": "custom-usbc-pigtail",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "Owned XIAO MG24 Sense. Pebbles are worn on the leg — outside-enclosure warnings are expected. BLE only. They still need their own small LiPos.",
+      "part": "custom-pebble-thigh",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "NO PRESSURE SENSOR in v4: inflation is timed. Firmware does vent-then-fill (valve open a few s to empty, then pump a calibrated time) plus a hard cap on total pump time. Supervised prototype only until a ~1 psi relief valve (or the MPRLS) is added.",
+      "part": "custom-valve-3way",
+      "at": "2026-11-18T18:00:00.000Z"
+    },
+    {
+      "text": "Air path: pump nozzle → valve P; valve A → Luer barb (inside) → Hynec female Luer bulkhead → MEETOOT male Luer-to-barb → tube → cushion. Valve R = exhaust inside the case. No tee needed.",
+      "part": "custom-luer-port",
+      "at": "2026-11-18T18:00:00.000Z"
+    }
+  ],
+  "decisions": {
+    "custom-crowpanel-35": "Approve",
+    "custom-adapter-5v": "Approve",
+    "custom-dc-jack": "Investigate",
+    "custom-ptc-5v": "Approve",
+    "custom-usbc-pigtail": "Investigate",
+    "custom-pump-6v": "Approve",
+    "custom-valve-3way": "Investigate",
+    "custom-mt3608": "Investigate",
+    "custom-mcp23017": "Investigate",
+    "custom-logic-board": "Investigate",
+    "custom-irf520-pump": "Investigate",
+    "custom-irf520-valve": "Investigate",
+    "custom-neopixel-ring": "Investigate",
+    "custom-luer-port": "Investigate",
+    "custom-buzzer": "Investigate",
+    "custom-pebble-thigh": "Approve",
+    "custom-pebble-shin": "Approve"
+  },
+  "custom": [
+    {
+      "model": null,
+      "id": "custom-crowpanel-35",
+      "name": "Elecrow CrowPanel ESP32 3.5\" HMI (ESP32-WROVER-B, DIS05035H) · owned",
+      "short": "CrowPanel 3.5\" · owned",
+      "dimensions": [
+        59.5,
+        101.5,
+        12
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "screen",
+      "color": "#1b1e20",
+      "confidence": "listing",
+      "dimensionNote": "Elecrow outline drawing: 101.5 × 59.5 mm board, 4 × Ø3.2 mounting holes on 94.5 × 52.5 mm. Active area 48.96 × 73.44 mm. Thickness incl. connectors (~12 mm) is an estimate — measure. Does NOT fit the v1 enclosure corners (designed for the 2.8\"): enclosure v2 needed.",
+      "interface": "ESP32-WROVER-B · Wi-Fi + BLE · 480×320 ILI9488 SPI TFT · resistive touch · LiPo charger · USB-C (CH340 serial)",
+      "summary": "Screen + main controller in one, powered with 5 V through its USB-C. BLE central for the pebbles. Its battery charger (J5) is unused in the wall-power build.",
+      "placement": "Portrait behind the front panel window, USB-C edge down; ESP32 antenna end at the top — keep ~10 mm clear behind it.",
+      "electrical": "Free I/O: J6 I2C (IO21 SCL, IO22 SDA), J7 GPIO_D (IO25, IO32). J8 SPK has an on-board amplifier (IO26). J10 UART0 = USB serial, leave free. Board v2.0 vs v2.2 swaps TFT MISO / touch CS (12 ↔ 33) — code only.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [
+        [
+          "Elecrow wiki",
+          "https://elecrow.com/wiki/esp32-display-352727-intelligent-touch-screen-wi-fi26ble-320480-hmi-display.html"
+        ]
+      ],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "bat-pos",
+          "label": "J5 · BAT + (unused)",
+          "signal": "power",
+          "group": "J5 BAT (PH2.0-2P)",
+          "anchor": [
+            -0.6,
+            -1,
+            1
+          ],
+          "rail": "cell"
+        },
+        {
+          "id": "bat-neg",
+          "label": "J5 · BAT − (unused)",
+          "signal": "ground",
+          "group": "J5 BAT (PH2.0-2P)",
+          "anchor": [
+            -0.4,
+            -1,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "j6-scl",
+          "label": "J6 · IO21 SCL",
+          "signal": "scl",
+          "group": "J6 I2C (HY2.0-4P)",
+          "anchor": [
+            -1,
+            0.3,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "j6-sda",
+          "label": "J6 · IO22 SDA",
+          "signal": "sda",
+          "group": "J6 I2C (HY2.0-4P)",
+          "anchor": [
+            -1,
+            0.25,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "j6-3v3",
+          "label": "J6 · 3V3",
+          "signal": "power",
+          "group": "J6 I2C (HY2.0-4P)",
+          "anchor": [
+            -1,
+            0.2,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "j6-gnd",
+          "label": "J6 · GND",
+          "signal": "ground",
+          "group": "J6 I2C (HY2.0-4P)",
+          "anchor": [
+            -1,
+            0.15,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "j7-io25",
+          "label": "J7 · IO25",
+          "signal": "gpio",
+          "group": "J7 GPIO_D (HY2.0-4P)",
+          "anchor": [
+            -1,
+            -0.2,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "j7-io32",
+          "label": "J7 · IO32 (RTC, wake)",
+          "signal": "gpio",
+          "group": "J7 GPIO_D (HY2.0-4P)",
+          "anchor": [
+            -1,
+            -0.25,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "j7-3v3",
+          "label": "J7 · 3V3 (unused)",
+          "signal": "power",
+          "group": "J7 GPIO_D (HY2.0-4P)",
+          "anchor": [
+            -1,
+            -0.3,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "j7-gnd",
+          "label": "J7 · GND",
+          "signal": "ground",
+          "group": "J7 GPIO_D (HY2.0-4P)",
+          "anchor": [
+            -1,
+            -0.35,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "j8-p",
+          "label": "J8 · SPK VOP+",
+          "signal": "motor",
+          "group": "J8 SPK (PH2.0-2P)",
+          "anchor": [
+            0.6,
+            -1,
+            1
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "j8-n",
+          "label": "J8 · SPK VON−",
+          "signal": "motor",
+          "group": "J8 SPK (PH2.0-2P)",
+          "anchor": [
+            0.8,
+            -1,
+            1
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "usb",
+          "label": "USB-C · 5 V in / program",
+          "signal": "power",
+          "group": "USB-C",
+          "anchor": [
+            0,
+            -1,
+            0.5
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-mcp23017",
+      "name": "MCP23017 I²C GPIO expander module (0x20, dual 3.3/5 V)",
+      "short": "MCP23017 expander · in cart",
+      "dimensions": [
+        26,
+        20,
+        5
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#1f6f8b",
+      "confidence": "estimate",
+      "dimensionNote": "Envelope estimate until a specific breakout is chosen.",
+      "interface": "I²C 0x20 · 16 push-pull GPIO · two 4-pin I²C connectors (pass-through)",
+      "summary": "Adds inputs/outputs: the CrowPanel 3.5 only exposes two free GPIO (IO25, IO32) plus I²C. Generic dual-voltage module, header pins pre-soldered. A pressure sensor can be added later on the same I²C bus.",
+      "placement": "Behind the CrowPanel, centred.",
+      "electrical": "Chosen over PCF8574: MCP23017 pins power up as high-Z inputs, so the 100 k gate pull-downs keep pump and valve OFF at boot. CrowPanel J6 is HY2.0-4P: use the included Crowtail→DuPont cable onto soldered header pins.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "in-sda",
+          "label": "SDA",
+          "signal": "sda",
+          "group": "I²C in (from CrowPanel J6)",
+          "anchor": [
+            -1,
+            0,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "in-scl",
+          "label": "SCL",
+          "signal": "scl",
+          "group": "I²C in (from CrowPanel J6)",
+          "anchor": [
+            -1,
+            0.2,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "in-vcc",
+          "label": "3.3 V",
+          "signal": "power",
+          "group": "I²C in (from CrowPanel J6)",
+          "anchor": [
+            -1,
+            0.4,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "in-gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "I²C in (from CrowPanel J6)",
+          "anchor": [
+            -1,
+            0.6,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "out-sda",
+          "label": "SDA",
+          "signal": "sda",
+          "group": "I²C out (to MPRLS)",
+          "anchor": [
+            1,
+            0,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "out-scl",
+          "label": "SCL",
+          "signal": "scl",
+          "group": "I²C out (to MPRLS)",
+          "anchor": [
+            1,
+            0.2,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "out-vcc",
+          "label": "3.3 V",
+          "signal": "power",
+          "group": "I²C out (to MPRLS)",
+          "anchor": [
+            1,
+            0.4,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "out-gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "I²C out (to MPRLS)",
+          "anchor": [
+            1,
+            0.6,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "gpa0",
+          "label": "GPA0 · inflate button in",
+          "signal": "gpio",
+          "group": "GPIO",
+          "anchor": [
+            0,
+            -1,
+            -0.6
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gpa1",
+          "label": "GPA1 · pump gate",
+          "signal": "gpio",
+          "group": "GPIO",
+          "anchor": [
+            0,
+            -1,
+            -0.2
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gpa2",
+          "label": "GPA2 · valve gate",
+          "signal": "gpio",
+          "group": "GPIO",
+          "anchor": [
+            0,
+            -1,
+            0.2
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gpa3",
+          "label": "GPA3 · spare",
+          "signal": "gpio",
+          "group": "GPIO",
+          "anchor": [
+            0,
+            -1,
+            0.6
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gnd2",
+          "label": "GND (button / logic return)",
+          "signal": "ground",
+          "group": "GPIO",
+          "anchor": [
+            0.4,
+            -1,
+            0.8
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-pump-6v",
+      "name": "Micro air pump DC 6 V (owned, 2 pcs)",
+      "short": "Air pump 6 V · owned",
+      "dimensions": [
+        25.4,
+        61,
+        25.4
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "motor",
+      "color": "#b8bcc2",
+      "confidence": "sourced",
+      "dimensionNote": "User-measured: body 2.2 × 1 in (56 × 25.4 mm) + 0.2 in (5 mm) nozzle. Envelope includes the nozzle (pointing down).",
+      "interface": "DC 6 V diaphragm pump · run from the 5 V rail (~80 % flow, to verify)",
+      "summary": "Inflates the knee cushion through the 3-way valve.",
+      "placement": "Upright in the left column behind the button PCB; nozzle down.",
+      "electrical": "Switched by the owned IRF520 module (gate driven at 5 V). Kit diode soldered across the leads (stripe to +). Measure start/stall current at 5 V.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "pos",
+          "label": "Motor + (red)",
+          "signal": "motor",
+          "group": "Pump leads",
+          "anchor": [
+            0,
+            1,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "neg",
+          "label": "Motor − (black)",
+          "signal": "motor",
+          "group": "Pump leads",
+          "anchor": [
+            0.3,
+            1,
+            0
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-valve-3way",
+      "name": "uxcell 2-position 3-way solenoid valve 12 V 0.2 A (FA0520E) · owned",
+      "short": "3-way valve 12 V · owned",
+      "dimensions": [
+        15,
+        27,
+        12
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "motor",
+      "color": "#2b2b2b",
+      "confidence": "estimate",
+      "dimensionNote": "Body envelope estimated; ports measured by user: 3.5 mm OD barbs (fit 3 mm ID tube).",
+      "interface": "2/3 valve · P (pump), A (cushion), R (exhaust) · 12 V coil",
+      "summary": "Unpowered: pump → cushion, exhaust closed (holds air through power loss). Powered: cushion → exhaust (controlled deflate only). Owned valve kept: powered from a small MT3608 12 V boost instead of buying a 6 V valve.",
+      "placement": "Left column, beside the pump; P and A barbs down, R up.",
+      "electrical": "Coil 12 V / 0.2 A from the MT3608, switched by the second IRF520 module. Kit diode across the coil. Confirm which port pair connects unpowered (blow test) before plumbing.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "pos",
+          "label": "Coil +",
+          "signal": "motor",
+          "group": "Coil leads",
+          "anchor": [
+            0,
+            1,
+            0
+          ],
+          "rail": "12"
+        },
+        {
+          "id": "neg",
+          "label": "Coil −",
+          "signal": "motor",
+          "group": "Coil leads",
+          "anchor": [
+            0.3,
+            1,
+            0
+          ],
+          "rail": "12"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-mt3608",
+      "name": "MT3608 adjustable boost module, set to 12 V (valve supply)",
+      "short": "12 V boost MT3608 · in cart",
+      "dimensions": [
+        37,
+        17,
+        6
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#1f4e9c",
+      "confidence": "listing",
+      "dimensionNote": "Common MT3608 module ≈ 37 × 17 × 6 mm (listing; varies by seller).",
+      "interface": "2–24 V in → adjustable out (pot) · ~2 A switch",
+      "summary": "Lets you keep the owned 12 V valve. Fed from the 5 V bus.",
+      "placement": "Behind the CrowPanel, upper-left, above the 5 V boost.",
+      "electrical": "Turn the pot to 12.0 V with a multimeter BEFORE connecting the valve (modules ship at random voltages). Valve draw ≈ 0.5 A from the 5 V rail while deflating.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "in-pos",
+          "label": "IN+ (5 V)",
+          "signal": "power",
+          "group": "Input",
+          "anchor": [
+            -1,
+            0.3,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "in-neg",
+          "label": "IN−",
+          "signal": "ground",
+          "group": "Input",
+          "anchor": [
+            -1,
+            -0.3,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "out-pos",
+          "label": "OUT+ (12 V)",
+          "signal": "power",
+          "group": "Output",
+          "anchor": [
+            1,
+            0.3,
+            0
+          ],
+          "rail": "12"
+        },
+        {
+          "id": "out-neg",
+          "label": "OUT−",
+          "signal": "ground",
+          "group": "Output",
+          "anchor": [
+            1,
+            -0.3,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-logic-board",
+      "name": "Logic board: 74AHCT125 + 100 k pull-downs + 330 Ω + 1000 µF (perfboard)",
+      "short": "Logic board · to build (74AHCT125N in cart)",
+      "dimensions": [
+        22,
+        22,
+        6
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#3d6b35",
+      "confidence": "estimate",
+      "dimensionNote": "Planning envelope, behind the battery, bottom-right.",
+      "interface": "5 V in · 3 × 3.3 V → 5 V buffered outputs (pump gate, valve gate, LED data)",
+      "summary": "Also the 5 V distribution point (screw terminals or a header block). Lifts the MCP23017 gate signals to 5 V so your IRF520 modules switch properly, and level-shifts the NeoPixel data. Resistors from your Elegoo kit.",
+      "placement": "Behind the CrowPanel, bottom-right, above the cushion tube.",
+      "electrical": "74AHCT125 powered from the 5 V rail; OE pins to GND. 100 k pull-downs on the two gate inputs keep pump/valve OFF while the MCP23017 is high-Z at boot. 330 Ω in series with the LED data; 1000 µF across the ring supply.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "v5-in",
+          "label": "5 V in (from DC jack via PTC)",
+          "signal": "power",
+          "group": "5 V input",
+          "anchor": [
+            -1,
+            1,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "5 V input",
+          "anchor": [
+            -1,
+            0.8,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "in-pump",
+          "label": "Pump in (3.3 V)",
+          "signal": "gpio",
+          "group": "Logic in",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "in-valve",
+          "label": "Valve in (3.3 V)",
+          "signal": "gpio",
+          "group": "Logic in",
+          "anchor": [
+            -1,
+            -0.2,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "din-in",
+          "label": "LED data in (3.3 V)",
+          "signal": "gpio",
+          "group": "Logic in",
+          "anchor": [
+            -1,
+            -0.4,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gnd-logic",
+          "label": "Logic GND",
+          "signal": "ground",
+          "group": "Logic in",
+          "anchor": [
+            -1,
+            -0.6,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "sig-pump",
+          "label": "Pump SIG out (5 V)",
+          "signal": "gpio",
+          "group": "Outputs",
+          "anchor": [
+            1,
+            0.6,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "sig-valve",
+          "label": "Valve SIG out (5 V)",
+          "signal": "gpio",
+          "group": "Outputs",
+          "anchor": [
+            1,
+            0.4,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "sig-gnd",
+          "label": "GND to modules",
+          "signal": "ground",
+          "group": "Outputs",
+          "anchor": [
+            1,
+            0.2,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "v5-cp",
+          "label": "5 V out → CrowPanel (USB-C pigtail)",
+          "signal": "power",
+          "group": "5 V distribution",
+          "anchor": [
+            -0.4,
+            1,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd-cp",
+          "label": "GND → CrowPanel",
+          "signal": "ground",
+          "group": "5 V distribution",
+          "anchor": [
+            -0.2,
+            1,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "v5-pump",
+          "label": "5 V out → pump module VIN",
+          "signal": "power",
+          "group": "5 V distribution",
+          "anchor": [
+            0,
+            1,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd-pump",
+          "label": "GND → pump module",
+          "signal": "ground",
+          "group": "5 V distribution",
+          "anchor": [
+            0.2,
+            1,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "v5-mt",
+          "label": "5 V out → MT3608 IN+",
+          "signal": "power",
+          "group": "5 V distribution",
+          "anchor": [
+            0.4,
+            1,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd-mt",
+          "label": "GND → MT3608 IN−",
+          "signal": "ground",
+          "group": "5 V distribution",
+          "anchor": [
+            0.6,
+            1,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "led-5v",
+          "label": "LED ring 5 V",
+          "signal": "power",
+          "group": "LED output",
+          "anchor": [
+            1,
+            -0.5,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "led-gnd",
+          "label": "LED ring GND",
+          "signal": "ground",
+          "group": "LED output",
+          "anchor": [
+            1,
+            -0.7,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "din-out",
+          "label": "LED data out (5 V)",
+          "signal": "gpio",
+          "group": "LED output",
+          "anchor": [
+            1,
+            -0.9,
+            0
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-irf520-pump",
+      "name": "IRF520 MOSFET driver module (pump) · owned",
+      "short": "IRF520 · pump · owned",
+      "dimensions": [
+        33,
+        24,
+        13
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#7a1f2b",
+      "confidence": "estimate",
+      "dimensionNote": "Common IRF520 module ≈ 33 × 24 mm board; ~13 mm tall with the TO-220 and screw terminals (estimate — measure yours).",
+      "interface": "SIG / VCC / GND header · screw terminals VIN, GND (load supply) and V+, V− (load)",
+      "summary": "Switches the pump on its low side. Uses the modules you own instead of buying logic-level MOSFETs.",
+      "placement": "Upper area, behind the CrowPanel — NOTE: close to the ESP32 antenna end; re-place in enclosure v2.",
+      "electrical": "IRF520 is not logic-level: its gate is driven at 5 V from the 74AHCT125 (never straight from 3.3 V). Fine for this <1 A load; measure the voltage drop on the bench. Load supply 5 V. Add the kit diode across the load.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "sig",
+          "label": "SIG (gate, 5 V)",
+          "signal": "gpio",
+          "group": "Header",
+          "anchor": [
+            -1,
+            0.6,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "sig-gnd",
+          "label": "GND (header)",
+          "signal": "ground",
+          "group": "Header",
+          "anchor": [
+            -1,
+            0.4,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "vin",
+          "label": "VIN (5 V load supply)",
+          "signal": "power",
+          "group": "Screw terminal in",
+          "anchor": [
+            -1,
+            -0.4,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd",
+          "label": "GND (load supply)",
+          "signal": "ground",
+          "group": "Screw terminal in",
+          "anchor": [
+            -1,
+            -0.6,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "vplus",
+          "label": "V+ (to load +)",
+          "signal": "motor",
+          "group": "Screw terminal out",
+          "anchor": [
+            1,
+            -0.4,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "vminus",
+          "label": "V− (to load −, switched)",
+          "signal": "motor",
+          "group": "Screw terminal out",
+          "anchor": [
+            1,
+            -0.6,
+            0
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-irf520-valve",
+      "name": "IRF520 MOSFET driver module (valve) · owned",
+      "short": "IRF520 · valve · owned",
+      "dimensions": [
+        33,
+        24,
+        13
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#7a1f2b",
+      "confidence": "estimate",
+      "dimensionNote": "Common IRF520 module ≈ 33 × 24 mm board; ~13 mm tall with the TO-220 and screw terminals (estimate — measure yours).",
+      "interface": "SIG / VCC / GND header · screw terminals VIN, GND (load supply) and V+, V− (load)",
+      "summary": "Switches the valve on its low side. Uses the modules you own instead of buying logic-level MOSFETs.",
+      "placement": "Upper area, behind the CrowPanel — NOTE: close to the ESP32 antenna end; re-place in enclosure v2.",
+      "electrical": "IRF520 is not logic-level: its gate is driven at 5 V from the 74AHCT125 (never straight from 3.3 V). Fine for this <1 A load; measure the voltage drop on the bench. Load supply 12 V. Add the kit diode across the load.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "sig",
+          "label": "SIG (gate, 5 V)",
+          "signal": "gpio",
+          "group": "Header",
+          "anchor": [
+            -1,
+            0.6,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "sig-gnd",
+          "label": "GND (header)",
+          "signal": "ground",
+          "group": "Header",
+          "anchor": [
+            -1,
+            0.4,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "vin",
+          "label": "VIN (12 V load supply)",
+          "signal": "power",
+          "group": "Screw terminal in",
+          "anchor": [
+            -1,
+            -0.4,
+            0
+          ],
+          "rail": "12"
+        },
+        {
+          "id": "gnd",
+          "label": "GND (load supply)",
+          "signal": "ground",
+          "group": "Screw terminal in",
+          "anchor": [
+            -1,
+            -0.6,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "vplus",
+          "label": "V+ (to load +)",
+          "signal": "motor",
+          "group": "Screw terminal out",
+          "anchor": [
+            1,
+            -0.4,
+            0
+          ],
+          "rail": "12"
+        },
+        {
+          "id": "vminus",
+          "label": "V− (to load −, switched)",
+          "signal": "motor",
+          "group": "Screw terminal out",
+          "anchor": [
+            1,
+            -0.6,
+            0
+          ],
+          "rail": "12"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-button-pcb",
+      "name": "Button carrier PCB (mounts both 6 × 6 mm switches)",
+      "short": "Button PCB · Phase B",
+      "dimensions": [
+        34,
+        80,
+        1.6
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#2e7d32",
+      "confidence": "estimate",
+      "dimensionNote": "Mechanical carrier, envelope estimate.",
+      "interface": "Mechanical only (switch leads wired directly)",
+      "summary": "Holds both switches at identical height so both caps share the same travel and feel.",
+      "placement": "Behind the front panel, left column; NeoPixel ring sits in front of it around the power switch.",
+      "electrical": "No active parts.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-neopixel-ring",
+      "name": "DIYmall WS2812B RGB LED ring, 12 LEDs (5050, 5 V)",
+      "short": "WS2812B LED ring · in cart",
+      "dimensions": [
+        36.8,
+        36.8,
+        3.3
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#111111",
+      "confidence": "listing",
+      "dimensionNote": "ID 0.9 in (22.9 mm, user); OD ~37 mm and thickness ~3.3 mm assumed — confirm OD on arrival (LEDs must sit under the Ø30–35.6 mm light pipe). Annulus — the power switch sits inside its hole, so the box check reports a false overlap.",
+      "interface": "WS2812B RGB (GRB order) · 5 V · single-wire data · pads 5V, GND, DI, DO",
+      "summary": "Status halo behind the light pipe around the power button. RGB only: warm white is mixed (≈ R255 G120 B30) and tuned in firmware.",
+      "placement": "Directly behind the panel, concentric with the power button.",
+      "electrical": "5 V supply from the logic board; data from CrowPanel IO25 through the 74AHCT125 (3.3 V data is marginal for a 5 V ring). Budget up to ~60–80 mA/pixel at full white (estimate); firmware caps brightness. Your kit RGB LED is fine for bench tests, but cannot make the warm-white halo.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "v5",
+          "label": "5V",
+          "signal": "power",
+          "group": "Ring pads",
+          "anchor": [
+            0,
+            0,
+            1
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "Ring pads",
+          "anchor": [
+            0.2,
+            0,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "din",
+          "label": "Data in",
+          "signal": "gpio",
+          "group": "Ring pads",
+          "anchor": [
+            0.4,
+            0,
+            1
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-switch-power",
+      "name": "6 × 6 mm tact switch (power) · owned (Elegoo kit)",
+      "short": "Switch · power",
+      "dimensions": [
+        6,
+        6,
+        4.8
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "other",
+      "color": "#444444",
+      "confidence": "listing",
+      "dimensionNote": "Standard 6 × 6 mm tact switch envelope incl. actuator.",
+      "interface": "SPST momentary",
+      "summary": "Power button. Wakes the ESP32 from deep sleep (IO32 is RTC-capable).",
+      "placement": "On the button PCB behind the cap stem.",
+      "electrical": "Switch to GND; internal pull-up on the input.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "a",
+          "label": "Contact A (input)",
+          "signal": "gpio",
+          "group": "Switch",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "b",
+          "label": "Contact B (GND)",
+          "signal": "ground",
+          "group": "Switch",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-switch-inflate",
+      "name": "6 × 6 mm tact switch (inflate) · owned (Elegoo kit)",
+      "short": "Switch · inflate",
+      "dimensions": [
+        6,
+        6,
+        4.8
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "other",
+      "color": "#444444",
+      "confidence": "listing",
+      "dimensionNote": "Standard 6 × 6 mm tact switch envelope incl. actuator.",
+      "interface": "SPST momentary",
+      "summary": "Inflate button. Read through the MCP23017.",
+      "placement": "On the button PCB behind the cap stem.",
+      "electrical": "Switch to GND; internal pull-up on the input.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "a",
+          "label": "Contact A (input)",
+          "signal": "gpio",
+          "group": "Switch",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "b",
+          "label": "Contact B (GND)",
+          "signal": "ground",
+          "group": "Switch",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-adapter-5v",
+      "name": "BTF-LIGHTING 5 V 6 A 30 W power adapter (ETL listed, Class 2) · owned",
+      "short": "5 V 6 A wall adapter · owned",
+      "dimensions": [
+        100,
+        32,
+        48
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "battery",
+      "color": "#2b2b2b",
+      "confidence": "estimate",
+      "dimensionNote": "Brick size estimated — it sits OUTSIDE the controller (by the outlet), so the fit check flags it as outside on purpose.",
+      "interface": "100–240 V AC in → 5 V DC 6 A out · 5.5 × 2.1 mm barrel plug (confirm)",
+      "summary": "Powers the whole controller from the wall. No battery to charge or run flat. On a power cut the valve stays shut, so the cushion keeps its air.",
+      "placement": "Plugged into the wall outlet; cable runs up to the controller hanging above the bed.",
+      "electrical": "Regulated 5 V, far more current than needed (~2 A peak with the pump). Check the barrel size and centre-positive marking on the label.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "plus",
+          "label": "DC + (centre pin)",
+          "signal": "power",
+          "group": "Barrel plug",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "minus",
+          "label": "DC − (sleeve)",
+          "signal": "ground",
+          "group": "Barrel plug",
+          "anchor": [
+            1,
+            -0.4,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-dc-jack",
+      "name": "Panel-mount DC barrel jack 5.5 × 2.1 mm",
+      "short": "DC jack · in cart",
+      "dimensions": [
+        14,
+        12,
+        12
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "connector",
+      "color": "#444444",
+      "confidence": "estimate",
+      "dimensionNote": "Typical panel-mount barrel jack, nut outside the wall (estimate). Uses the left-side port opening instead of USB-C.",
+      "interface": "5.5 × 2.1 mm socket · solder tabs",
+      "summary": "Where the wall adapter plugs into the controller (left side).",
+      "placement": "Left wall at air-port height (the old USB-C opening, enlarged to ~8 mm).",
+      "electrical": "Solder two wires to the tip (+) and sleeve (−) tabs.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "tip",
+          "label": "Tip + (from adapter)",
+          "signal": "power",
+          "group": "Outside",
+          "anchor": [
+            -1,
+            0.2,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "sleeve",
+          "label": "Sleeve − (from adapter)",
+          "signal": "ground",
+          "group": "Outside",
+          "anchor": [
+            -1,
+            -0.2,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "tip-out",
+          "label": "Tip + tab",
+          "signal": "power",
+          "group": "Inside",
+          "anchor": [
+            1,
+            0.2,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "sleeve-out",
+          "label": "Sleeve − tab",
+          "signal": "ground",
+          "group": "Inside",
+          "anchor": [
+            1,
+            -0.2,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-ptc-5v",
+      "name": "PTC resettable fuse ~2 A hold (5 V input)",
+      "short": "PTC fuse · still to buy",
+      "dimensions": [
+        8,
+        8,
+        5
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "other",
+      "color": "#c0392b",
+      "confidence": "estimate",
+      "dimensionNote": "Radial polyfuse (estimate).",
+      "interface": "Inline on the 5 V lead",
+      "summary": "Protects the thin internal wires if something shorts: the adapter could otherwise push 6 A into them.",
+      "placement": "Inline on the + wire just after the DC jack.",
+      "electrical": "~2 A hold / ~4 A trip, ≥ 6 V rating. Heat-shrink it.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "in",
+          "label": "In (from jack +)",
+          "signal": "power",
+          "group": "Leads",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "out",
+          "label": "Out (to 5 V bus)",
+          "signal": "power",
+          "group": "Leads",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-usbc-pigtail",
+      "name": "Right-angle USB-C plug pigtail (power only) → CrowPanel",
+      "short": "USB-C power pigtail · in cart",
+      "dimensions": [
+        12,
+        8,
+        8
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "connector",
+      "color": "#555555",
+      "confidence": "estimate",
+      "dimensionNote": "Right-angle plug so the cable turns behind the board. The board edge still needs ~8 mm extra clearance — enclosure v2.",
+      "interface": "USB-C male · VBUS + GND wires",
+      "summary": "Feeds the 5 V bus into the CrowPanel, which only takes 5 V through its USB-C.",
+      "placement": "CrowPanel USB-C edge (bottom), cable folded behind the board.",
+      "electrical": "Power only: to program, unplug it and use a laptop cable (case open), or flash over Wi-Fi (OTA).",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "in-pos",
+          "label": "+5 V wire",
+          "signal": "power",
+          "group": "Wires",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "in-neg",
+          "label": "GND wire",
+          "signal": "ground",
+          "group": "Wires",
+          "anchor": [
+            1,
+            -0.4,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "plug",
+          "label": "USB-C plug",
+          "signal": "power",
+          "group": "Plug",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-buzzer",
+      "name": "Passive buzzer from the Elegoo kit (optional alert chime) · owned",
+      "short": "Buzzer · owned · optional",
+      "dimensions": [
+        12,
+        12,
+        9
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "other",
+      "color": "#222222",
+      "confidence": "estimate",
+      "dimensionNote": "Typical 12 mm passive buzzer (estimate).",
+      "interface": "Driven by the CrowPanel speaker amplifier (J8, IO26)",
+      "summary": "Optional audible alerts (e.g. turn reminders). Saves buying a speaker.",
+      "placement": "Upper-left behind the panel; a few small holes in the shell if used.",
+      "electrical": "Solder its leads to a PH2.0 2-pin pigtail for J8. Keep volume low in firmware.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "a",
+          "label": "Lead +",
+          "signal": "motor",
+          "group": "Leads",
+          "anchor": [
+            0,
+            0,
+            1
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "b",
+          "label": "Lead −",
+          "signal": "motor",
+          "group": "Leads",
+          "anchor": [
+            0.3,
+            0,
+            1
+          ],
+          "rail": "unknown"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-luer-port",
+      "name": "Nordson female Luer panel mount, 1/4-28 UNF → 1/8\" (3.2 mm) barb (FTLLB230)",
+      "short": "Luer air port · Phase B",
+      "dimensions": [
+        8,
+        9.5,
+        9.5
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "connector",
+      "color": "#f2f2f2",
+      "confidence": "listing",
+      "dimensionNote": "Interior portion only (barb + nut, x = 57.5–65.5 mm). Exterior Luer face ~7 mm proud of the right wall is part of the enclosure model. Nut size estimated.",
+      "interface": "Female Luer lock (cushion side) · 1/8\" barb inside (3 mm ID silicone tube)",
+      "summary": "Cushion connection. Twisting the tube off lets the cushion deflate manually.",
+      "placement": "Right wall at air-port height.",
+      "electrical": "Pneumatic only.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [
+        [
+          "Nordson Luer fittings",
+          "https://fluid-components.nordsonmedical.com/shop/fluid-components/Luer%20Fitting/FTLLB210-J2A"
+        ]
+      ],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-pebble-thigh",
+      "name": "Pebble (thigh): Seeed XIAO MG24 Sense (owned) + small LiPo",
+      "short": "Pebble · thigh · owned",
+      "dimensions": [
+        21,
+        8,
+        17.8
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#7be0a6",
+      "confidence": "partial",
+      "dimensionNote": "XIAO is 21 × 17.8 mm; height includes an estimated 100–150 mAh cell. Placed OUTSIDE the controller on purpose — it is worn on the leg, so the fit check flags it as outside.",
+      "interface": "EFR32MG24 · BLE 5.3 · on-board LSM6DS3TR-C 6-axis IMU · on-board LiPo charger · mic unused",
+      "summary": "Wireless thigh sensor. Advertises segment angle/motion; the CrowPanel ESP32 is the BLE central for both pebbles. No cable to the controller.",
+      "placement": "On the thigh, outer side of the leg.",
+      "electrical": "Cell on BAT+/BAT− pads (solder); verify charge current vs the chosen cell. Small LiPo still to buy.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-pebble-shin",
+      "name": "Pebble (shin): Seeed XIAO MG24 Sense (owned) + small LiPo",
+      "short": "Pebble · shin · owned",
+      "dimensions": [
+        21,
+        8,
+        17.8
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#7be0a6",
+      "confidence": "partial",
+      "dimensionNote": "XIAO is 21 × 17.8 mm; height includes an estimated 100–150 mAh cell. Placed OUTSIDE the controller on purpose — it is worn on the leg, so the fit check flags it as outside.",
+      "interface": "EFR32MG24 · BLE 5.3 · on-board LSM6DS3TR-C 6-axis IMU · on-board LiPo charger · mic unused",
+      "summary": "Wireless shin sensor. Advertises segment angle/motion; the CrowPanel ESP32 is the BLE central for both pebbles. No cable to the controller.",
+      "placement": "On the shin, outer side of the leg.",
+      "electrical": "Cell on BAT+/BAT− pads (solder); verify charge current vs the chosen cell. Small LiPo still to buy.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [],
+      "tags": [
+        "Custom"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "dc-pos",
+      "from": "custom-adapter-5v:plus",
+      "to": "custom-dc-jack:tip",
+      "type": "5.5 × 2.1 mm DC barrel plug (adapter cable)",
+      "bundle": "Wall power",
+      "length": 170,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Centre-positive — confirm on the adapter label."
+    },
+    {
+      "id": "dc-neg",
+      "from": "custom-adapter-5v:minus",
+      "to": "custom-dc-jack:sleeve",
+      "type": "5.5 × 2.1 mm DC barrel plug (adapter cable)",
+      "bundle": "Wall power",
+      "length": 170,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "jack-to-ptc",
+      "from": "custom-dc-jack:tip-out",
+      "to": "custom-ptc-5v:in",
+      "type": "20 AWG",
+      "bundle": "5 V input",
+      "length": 135,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Polyfuse protects the internal wiring: the adapter can deliver 6 A."
+    },
+    {
+      "id": "ptc-to-logic",
+      "from": "custom-ptc-5v:out",
+      "to": "custom-logic-board:v5-in",
+      "type": "20 AWG",
+      "bundle": "5 V input",
+      "length": 105,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "5 V bus: CrowPanel, LED ring, pump module, MT3608."
+    },
+    {
+      "id": "jack-gnd-to-logic",
+      "from": "custom-dc-jack:sleeve-out",
+      "to": "custom-logic-board:gnd",
+      "type": "20 AWG",
+      "bundle": "5 V input",
+      "length": 165,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Common ground for everything."
+    },
+    {
+      "id": "5v-to-crowpanel",
+      "from": "custom-logic-board:v5-cp",
+      "to": "custom-usbc-pigtail:in-pos",
+      "type": "22 AWG",
+      "bundle": "5 V bus",
+      "length": 70,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "CrowPanel can only take 5 V through its USB-C."
+    },
+    {
+      "id": "gnd-to-crowpanel",
+      "from": "custom-logic-board:gnd-cp",
+      "to": "custom-usbc-pigtail:in-neg",
+      "type": "22 AWG",
+      "bundle": "5 V bus",
+      "length": 70,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "pigtail-to-cp",
+      "from": "custom-usbc-pigtail:plug",
+      "to": "custom-crowpanel-35:usb",
+      "type": "Right-angle USB-C plug",
+      "bundle": "5 V bus",
+      "length": 95,
+      "color": "#dddddd",
+      "status": "Planned",
+      "note": "Unplug this and plug in a laptop to program (case open), or update over Wi-Fi (OTA)."
+    },
+    {
+      "id": "5v-to-pump-mod",
+      "from": "custom-logic-board:v5-pump",
+      "to": "custom-irf520-pump:vin",
+      "type": "22 AWG",
+      "bundle": "5 V bus",
+      "length": 125,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Pump load supply into the IRF520 screw terminal."
+    },
+    {
+      "id": "gnd-to-pump-mod",
+      "from": "custom-logic-board:gnd-pump",
+      "to": "custom-irf520-pump:gnd",
+      "type": "22 AWG",
+      "bundle": "5 V bus",
+      "length": 125,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "5v-to-mt3608",
+      "from": "custom-logic-board:v5-mt",
+      "to": "custom-mt3608:in-pos",
+      "type": "22 AWG",
+      "bundle": "5 V bus",
+      "length": 120,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "gnd-to-mt3608",
+      "from": "custom-logic-board:gnd-mt",
+      "to": "custom-mt3608:in-neg",
+      "type": "22 AWG",
+      "bundle": "5 V bus",
+      "length": 120,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "12v-to-valve-mod",
+      "from": "custom-mt3608:out-pos",
+      "to": "custom-irf520-valve:vin",
+      "type": "22 AWG",
+      "bundle": "12 V valve rail",
+      "length": 95,
+      "color": "#a61e4d",
+      "status": "Planned",
+      "note": "Set MT3608 to 12.0 V BEFORE connecting."
+    },
+    {
+      "id": "12v-gnd-valve-mod",
+      "from": "custom-mt3608:out-neg",
+      "to": "custom-irf520-valve:gnd",
+      "type": "22 AWG",
+      "bundle": "12 V valve rail",
+      "length": 95,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "i2c-scl",
+      "from": "custom-crowpanel-35:j6-scl",
+      "to": "custom-mcp23017:in-scl",
+      "type": "HY2.0-4P → DuPont (included Crowtail cable)",
+      "bundle": "I²C bus",
+      "length": 70,
+      "color": "#f2c94c",
+      "status": "Planned",
+      "note": "J6 IO21 = SCL. Check pin order on the silkscreen."
+    },
+    {
+      "id": "i2c-sda",
+      "from": "custom-crowpanel-35:j6-sda",
+      "to": "custom-mcp23017:in-sda",
+      "type": "HY2.0-4P → DuPont",
+      "bundle": "I²C bus",
+      "length": 70,
+      "color": "#2f6fdb",
+      "status": "Planned",
+      "note": "J6 IO22 = SDA."
+    },
+    {
+      "id": "i2c-3v3",
+      "from": "custom-crowpanel-35:j6-3v3",
+      "to": "custom-mcp23017:in-vcc",
+      "type": "HY2.0-4P → DuPont",
+      "bundle": "I²C bus",
+      "length": 70,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Meter 3.3 V before connecting the breakouts."
+    },
+    {
+      "id": "i2c-gnd",
+      "from": "custom-crowpanel-35:j6-gnd",
+      "to": "custom-mcp23017:in-gnd",
+      "type": "HY2.0-4P → DuPont",
+      "bundle": "I²C bus",
+      "length": 70,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "led-data-in",
+      "from": "custom-crowpanel-35:j7-io25",
+      "to": "custom-logic-board:din-in",
+      "type": "HY2.0-4P → DuPont (2nd cable)",
+      "bundle": "LED ring",
+      "length": 85,
+      "color": "#7a3fb8",
+      "status": "Planned",
+      "note": "IO25 = NeoPixel data (3.3 V), shifted to 5 V on the logic board."
+    },
+    {
+      "id": "led-data-out",
+      "from": "custom-logic-board:din-out",
+      "to": "custom-neopixel-ring:din",
+      "type": "26 AWG",
+      "bundle": "LED ring",
+      "length": 160,
+      "color": "#7a3fb8",
+      "status": "Planned",
+      "note": "330 Ω series resistor (kit) on the logic board."
+    },
+    {
+      "id": "led-5v",
+      "from": "custom-logic-board:led-5v",
+      "to": "custom-neopixel-ring:v5",
+      "type": "26 AWG",
+      "bundle": "LED ring",
+      "length": 160,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "1000 µF across 5 V/GND at the ring; firmware brightness cap."
+    },
+    {
+      "id": "led-gnd",
+      "from": "custom-logic-board:led-gnd",
+      "to": "custom-neopixel-ring:gnd",
+      "type": "26 AWG",
+      "bundle": "LED ring",
+      "length": 160,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "pwr-btn-sig",
+      "from": "custom-crowpanel-35:j7-io32",
+      "to": "custom-switch-power:a",
+      "type": "HY2.0-4P → DuPont (2nd cable)",
+      "bundle": "Buttons",
+      "length": 120,
+      "color": "#f2994a",
+      "status": "Planned",
+      "note": "IO32 (RTC GPIO): ext0 wake from deep sleep, internal pull-up."
+    },
+    {
+      "id": "pwr-btn-gnd",
+      "from": "custom-crowpanel-35:j7-gnd",
+      "to": "custom-switch-power:b",
+      "type": "HY2.0-4P → DuPont (2nd cable)",
+      "bundle": "Buttons",
+      "length": 120,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "inf-btn-sig",
+      "from": "custom-mcp23017:gpa0",
+      "to": "custom-switch-inflate:a",
+      "type": "26 AWG",
+      "bundle": "Buttons",
+      "length": 125,
+      "color": "#f2994a",
+      "status": "Planned",
+      "note": "MCP23017 GPA0 input with pull-up enabled."
+    },
+    {
+      "id": "inf-btn-gnd",
+      "from": "custom-mcp23017:gnd2",
+      "to": "custom-switch-inflate:b",
+      "type": "26 AWG",
+      "bundle": "Buttons",
+      "length": 125,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "gate-pump",
+      "from": "custom-mcp23017:gpa1",
+      "to": "custom-logic-board:in-pump",
+      "type": "26 AWG",
+      "bundle": "Drivers",
+      "length": 65,
+      "color": "#dddddd",
+      "status": "Planned",
+      "note": "100 k pull-down on the logic board: pump OFF at boot. On/off only."
+    },
+    {
+      "id": "gate-valve",
+      "from": "custom-mcp23017:gpa2",
+      "to": "custom-logic-board:in-valve",
+      "type": "26 AWG",
+      "bundle": "Drivers",
+      "length": 65,
+      "color": "#dddddd",
+      "status": "Planned",
+      "note": "100 k pull-down: valve unpowered = holds air."
+    },
+    {
+      "id": "logic-gnd",
+      "from": "custom-mcp23017:gnd2",
+      "to": "custom-logic-board:gnd-logic",
+      "type": "26 AWG",
+      "bundle": "Drivers",
+      "length": 65,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Common ground between 3.3 V logic and the 5 V / 12 V power stage."
+    },
+    {
+      "id": "sig-pump",
+      "from": "custom-logic-board:sig-pump",
+      "to": "custom-irf520-pump:sig",
+      "type": "DuPont jumper",
+      "bundle": "Drivers",
+      "length": 125,
+      "color": "#dddddd",
+      "status": "Planned",
+      "note": "5 V gate drive from the 74AHCT125."
+    },
+    {
+      "id": "sig-pump-gnd",
+      "from": "custom-logic-board:sig-gnd",
+      "to": "custom-irf520-pump:sig-gnd",
+      "type": "DuPont jumper",
+      "bundle": "Drivers",
+      "length": 125,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "sig-valve",
+      "from": "custom-logic-board:sig-valve",
+      "to": "custom-irf520-valve:sig",
+      "type": "DuPont jumper",
+      "bundle": "Drivers",
+      "length": 115,
+      "color": "#dddddd",
+      "status": "Planned",
+      "note": "5 V gate drive from the 74AHCT125."
+    },
+    {
+      "id": "sig-valve-gnd",
+      "from": "custom-logic-board:sig-gnd",
+      "to": "custom-irf520-valve:sig-gnd",
+      "type": "DuPont jumper",
+      "bundle": "Drivers",
+      "length": 115,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "pump-pos",
+      "from": "custom-irf520-pump:vplus",
+      "to": "custom-pump-6v:pos",
+      "type": "22 AWG pair → screw terminal",
+      "bundle": "Pump",
+      "length": 105,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Kit diode across the pump leads (stripe to +)."
+    },
+    {
+      "id": "pump-neg",
+      "from": "custom-irf520-pump:vminus",
+      "to": "custom-pump-6v:neg",
+      "type": "22 AWG pair → screw terminal",
+      "bundle": "Pump",
+      "length": 105,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Low-side switched."
+    },
+    {
+      "id": "valve-pos",
+      "from": "custom-irf520-valve:vplus",
+      "to": "custom-valve-3way:pos",
+      "type": "22 AWG pair → screw terminal",
+      "bundle": "Valve",
+      "length": 145,
+      "color": "#a61e4d",
+      "status": "Planned",
+      "note": "Kit diode across the coil (stripe to +)."
+    },
+    {
+      "id": "valve-neg",
+      "from": "custom-irf520-valve:vminus",
+      "to": "custom-valve-3way:neg",
+      "type": "22 AWG pair → screw terminal",
+      "bundle": "Valve",
+      "length": 145,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Low-side switched."
+    },
+    {
+      "id": "buzzer-p",
+      "from": "custom-crowpanel-35:j8-p",
+      "to": "custom-buzzer:a",
+      "type": "PH2.0 2-pin pigtail",
+      "bundle": "Buzzer (optional)",
+      "length": 105,
+      "color": "#2fa58a",
+      "status": "Planned",
+      "note": "Optional alert chime from the on-board amplifier."
+    },
+    {
+      "id": "buzzer-n",
+      "from": "custom-crowpanel-35:j8-n",
+      "to": "custom-buzzer:b",
+      "type": "PH2.0 2-pin pigtail",
+      "bundle": "Buzzer (optional)",
+      "length": 105,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    }
+  ],
+  "assumptions": {
+    "current": 200,
+    "usable": 80
+  },
+  "updatedAt": "2026-11-18T18:00:00.000Z",
+  "brief": "Arc controller pod, v4 (final cart): wall-powered by the owned BTF-LIGHTING 5 V 6 A adapter, timed vent-then-fill inflation (no pressure sensor yet), WS2812B ring. Owned parts: CrowPanel ESP32 3.5\" HMI, XIAO MG24 Sense pebbles, 6 V pump, uxcell 12 V valve (via MT3608), IRF520 modules, Elegoo kit switches/diodes/resistors/buzzer. Positions provisional until enclosure v2.",
+  "projectLinks": []
+}

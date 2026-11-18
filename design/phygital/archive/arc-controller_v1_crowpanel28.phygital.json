@@ -1,0 +1,2004 @@
+{
+  "version": 1,
+  "name": "Arc controller pod · fit study v1",
+  "preset": "blank",
+  "instances": [
+    {
+      "id": "crowpanel-advance-28",
+      "position": [
+        -24.7,
+        56,
+        -9.2
+      ],
+      "rotation": [
+        -90,
+        90,
+        0
+      ],
+      "dimensions": [
+        81,
+        15.92,
+        54.37
+      ]
+    },
+    {
+      "id": "custom-lipo-2500",
+      "position": [
+        -24.7,
+        47.5,
+        10.6
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        50,
+        60,
+        7.3
+      ]
+    },
+    {
+      "id": "custom-batt-split",
+      "position": [
+        -3,
+        72,
+        17
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        10,
+        10,
+        5
+      ]
+    },
+    {
+      "id": "custom-mcp23017",
+      "position": [
+        -24.7,
+        52,
+        17
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        26,
+        20,
+        5
+      ]
+    },
+    {
+      "id": "custom-mprls",
+      "position": [
+        -14,
+        27.5,
+        17.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        18,
+        20,
+        5.5
+      ]
+    },
+    {
+      "id": "custom-pump-6v",
+      "position": [
+        35.5,
+        56.5,
+        6.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        25.4,
+        61,
+        25.4
+      ]
+    },
+    {
+      "id": "custom-valve-3way",
+      "position": [
+        12.5,
+        26,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        15,
+        27,
+        12
+      ]
+    },
+    {
+      "id": "custom-boost-5v",
+      "position": [
+        12.5,
+        56,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        15,
+        18,
+        5
+      ]
+    },
+    {
+      "id": "custom-driver-board",
+      "position": [
+        -37.5,
+        29.5,
+        17.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        22,
+        22,
+        5.5
+      ]
+    },
+    {
+      "id": "custom-button-pcb",
+      "position": [
+        35.5,
+        55,
+        -7.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        34,
+        80,
+        1.6
+      ]
+    },
+    {
+      "id": "custom-neopixel-ring",
+      "position": [
+        35.5,
+        77,
+        -10.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        36.8,
+        36.8,
+        3.3
+      ]
+    },
+    {
+      "id": "custom-switch-power",
+      "position": [
+        35.5,
+        77,
+        -10.9
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        6,
+        6,
+        4.8
+      ]
+    },
+    {
+      "id": "custom-switch-inflate",
+      "position": [
+        35.5,
+        32.8,
+        -10.9
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        6,
+        6,
+        4.8
+      ]
+    },
+    {
+      "id": "custom-usbc-breakout",
+      "position": [
+        58.5,
+        32.8,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        14,
+        5.6,
+        10
+      ]
+    },
+    {
+      "id": "custom-luer-port",
+      "position": [
+        -61.5,
+        32.8,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        8,
+        9.5,
+        9.5
+      ]
+    },
+    {
+      "id": "custom-pebble-thigh",
+      "position": [
+        110,
+        20,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        21,
+        8,
+        17.8
+      ]
+    },
+    {
+      "id": "custom-pebble-shin",
+      "position": [
+        -110,
+        20,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        21,
+        8,
+        17.8
+      ]
+    }
+  ],
+  "enclosure": [
+    131,
+    106.5,
+    45
+  ],
+  "enclosureVisible": true,
+  "lockCore": false,
+  "notes": [
+    {
+      "text": "Portrait, antenna end at the top, display toward the front (-Z). Battery kept >10 mm below the antenna end. USB-C J3/J4 face down and are only reachable with the case open.",
+      "part": "crowpanel-advance-28",
+      "at": "2026-11-15T15:00:00.000Z"
+    },
+    {
+      "text": "Meter JST-PH polarity against CrowPanel J10 before connecting.",
+      "part": "custom-lipo-2500",
+      "at": "2026-11-15T15:00:00.000Z"
+    },
+    {
+      "text": "Bench-confirm that J5 +5V_IN charges the battery (TP4059 charge LED).",
+      "part": "custom-usbc-breakout",
+      "at": "2026-11-15T15:00:00.000Z"
+    },
+    {
+      "text": "Ring overlap with the power switch is a false positive: the switch sits inside the annulus hole.",
+      "part": "custom-neopixel-ring",
+      "at": "2026-11-15T15:00:00.000Z"
+    },
+    {
+      "text": "Pebbles are worn on the leg — outside-enclosure warnings are expected. BLE only, no cables.",
+      "part": "custom-pebble-thigh",
+      "at": "2026-11-15T15:00:00.000Z"
+    },
+    {
+      "text": "Not yet in the Blender fit model; proposed position behind the battery, bottom-right.",
+      "part": "custom-driver-board",
+      "at": "2026-11-15T15:00:00.000Z"
+    },
+    {
+      "text": "Air path (not modelled as cables): pump nozzle → valve P; valve A → tee → (MPRLS port, Luer barb); valve R → exhaust inside case. ~1 psi relief valve to be added on the cushion line after cushion tests.",
+      "part": "custom-mprls",
+      "at": "2026-11-15T15:00:00.000Z"
+    },
+    {
+      "text": "Bench: owned 12 V valve needs a 12 V supply; final: 6 V valve on the 5 V rail (verify it switches) or a dedicated small 12 V boost.",
+      "part": "custom-valve-3way",
+      "at": "2026-11-15T15:00:00.000Z"
+    }
+  ],
+  "decisions": {
+    "crowpanel-advance-28": "Approve",
+    "custom-lipo-2500": "Investigate",
+    "custom-mprls": "Approve",
+    "custom-pump-6v": "Approve",
+    "custom-valve-3way": "Investigate",
+    "custom-boost-5v": "Investigate",
+    "custom-mcp23017": "Investigate",
+    "custom-driver-board": "Investigate",
+    "custom-neopixel-ring": "Investigate",
+    "custom-usbc-breakout": "Investigate",
+    "custom-luer-port": "Investigate",
+    "custom-pebble-thigh": "Approve",
+    "custom-pebble-shin": "Approve"
+  },
+  "custom": [
+    {
+      "model": null,
+      "id": "custom-lipo-2500",
+      "name": "Adafruit LiPo 3.7 V 2500 mAh (#328)",
+      "short": "LiPo 2500 mAh · Phase B · to buy",
+      "dimensions": [
+        50,
+        60,
+        7.3
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "battery",
+      "color": "#9aa3ad",
+      "confidence": "listing",
+      "dimensionNote": "Adafruit lists 50 × 60 × 7.3 mm; resellers list 47–51 × 60–65 × 5.5–8 mm. Measure the delivered cell. Kept >10 mm below the CrowPanel ESP32 antenna end.",
+      "interface": "1S LiPo · 3.7 V nominal / 4.2 V full · JST-PH 2-pin",
+      "summary": "Main controller battery. Charged by the CrowPanel on-board TP4059 through J10.",
+      "placement": "Behind the CrowPanel with ~8 mm clearance for the J5/J6/J7 plugs; foam pad on the cell.",
+      "electrical": "Adafruit and Elecrow JST-PH pinouts can differ. METER polarity against CrowPanel J10 (pin 1 VBAT, pin 2 GND) before plugging in. Single charging path: CrowPanel TP4059 only.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [
+        [
+          "Adafruit #328",
+          "https://www.adafruit.com/products/328"
+        ]
+      ],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "pos",
+          "label": "Pack + · meter polarity",
+          "signal": "power",
+          "group": "JST-PH 2-pin",
+          "anchor": [
+            0,
+            1,
+            -0.9
+          ],
+          "rail": "cell"
+        },
+        {
+          "id": "neg",
+          "label": "Pack − · meter polarity",
+          "signal": "ground",
+          "group": "JST-PH 2-pin",
+          "anchor": [
+            0.2,
+            1,
+            -0.9
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-batt-split",
+      "name": "Battery Y-harness with PTC polyfuse (boost branch)",
+      "short": "Battery Y + polyfuse · Phase B",
+      "dimensions": [
+        10,
+        10,
+        5
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "connector",
+      "color": "#c0392b",
+      "confidence": "estimate",
+      "dimensionNote": "Planning envelope for a short inline harness and PTC (layout.json battery_harness).",
+      "interface": "JST-PH in → JST-PH out (CrowPanel J10) + fused branch (boost VIN)",
+      "summary": "Lets one cell feed the CrowPanel (which also charges it) and the 5 V boost for pump, valve and LEDs.",
+      "placement": "Behind the battery, top-left corner, clear of the antenna end.",
+      "electrical": "Size the PTC for pump + valve + LED peak at cell voltage (estimate ~1.5–2 A hold). Boost draws from the cell side, so charging current is shared; confirm TP4059 behaviour with load attached.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "in-pos",
+          "label": "From pack +",
+          "signal": "power",
+          "group": "Input",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "cell"
+        },
+        {
+          "id": "in-neg",
+          "label": "From pack −",
+          "signal": "ground",
+          "group": "Input",
+          "anchor": [
+            -1,
+            0.5,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "a-pos",
+          "label": "To CrowPanel J10-1",
+          "signal": "power",
+          "group": "Branch A",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "cell"
+        },
+        {
+          "id": "a-neg",
+          "label": "To CrowPanel J10-2",
+          "signal": "ground",
+          "group": "Branch A",
+          "anchor": [
+            1,
+            0.5,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "b-pos",
+          "label": "To boost VIN via PTC",
+          "signal": "power",
+          "group": "Branch B (fused)",
+          "anchor": [
+            0,
+            -1,
+            0
+          ],
+          "rail": "cell"
+        },
+        {
+          "id": "b-neg",
+          "label": "To boost GND",
+          "signal": "ground",
+          "group": "Branch B (fused)",
+          "anchor": [
+            0.5,
+            -1,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-mcp23017",
+      "name": "MCP23017 I²C GPIO expander breakout (0x20)",
+      "short": "MCP23017 expander · Phase B",
+      "dimensions": [
+        26,
+        20,
+        5
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#1f6f8b",
+      "confidence": "estimate",
+      "dimensionNote": "Envelope estimate until a specific breakout is chosen.",
+      "interface": "I²C 0x20 · 16 push-pull GPIO · two 4-pin I²C connectors (pass-through)",
+      "summary": "Adds inputs/outputs because the CrowPanel only exposes four free GPIO (15/16 I²C, 17/18 UART1).",
+      "placement": "Behind the battery, centred.",
+      "electrical": "Chosen over PCF8574: MCP23017 pins power up as high-Z inputs, so the 100 k gate pull-downs keep pump and valve OFF at boot. CrowPanel J7 is HY2.0-4P; STEMMA QT/Qwiic breakouts use JST-SH 1.0 mm — needs an HY2.0→JST-SH adapter cable.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "in-sda",
+          "label": "SDA",
+          "signal": "sda",
+          "group": "I²C in (from CrowPanel J7)",
+          "anchor": [
+            -1,
+            0,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "in-scl",
+          "label": "SCL",
+          "signal": "scl",
+          "group": "I²C in (from CrowPanel J7)",
+          "anchor": [
+            -1,
+            0.2,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "in-vcc",
+          "label": "3.3 V",
+          "signal": "power",
+          "group": "I²C in (from CrowPanel J7)",
+          "anchor": [
+            -1,
+            0.4,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "in-gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "I²C in (from CrowPanel J7)",
+          "anchor": [
+            -1,
+            0.6,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "out-sda",
+          "label": "SDA",
+          "signal": "sda",
+          "group": "I²C out (to MPRLS)",
+          "anchor": [
+            1,
+            0,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "out-scl",
+          "label": "SCL",
+          "signal": "scl",
+          "group": "I²C out (to MPRLS)",
+          "anchor": [
+            1,
+            0.2,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "out-vcc",
+          "label": "3.3 V",
+          "signal": "power",
+          "group": "I²C out (to MPRLS)",
+          "anchor": [
+            1,
+            0.4,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "out-gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "I²C out (to MPRLS)",
+          "anchor": [
+            1,
+            0.6,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "gpa0",
+          "label": "GPA0 · inflate button in",
+          "signal": "gpio",
+          "group": "GPIO",
+          "anchor": [
+            0,
+            -1,
+            -0.6
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gpa1",
+          "label": "GPA1 · pump gate",
+          "signal": "gpio",
+          "group": "GPIO",
+          "anchor": [
+            0,
+            -1,
+            -0.2
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gpa2",
+          "label": "GPA2 · valve gate",
+          "signal": "gpio",
+          "group": "GPIO",
+          "anchor": [
+            0,
+            -1,
+            0.2
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gpa3",
+          "label": "GPA3 · boost EN",
+          "signal": "gpio",
+          "group": "GPIO",
+          "anchor": [
+            0,
+            -1,
+            0.6
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gnd2",
+          "label": "GND (button / logic return)",
+          "signal": "ground",
+          "group": "GPIO",
+          "anchor": [
+            0.4,
+            -1,
+            0.8
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-mprls",
+      "name": "Adafruit MPRLS ported pressure sensor 0–25 PSI (#3965)",
+      "short": "MPRLS pressure · Phase A · to buy",
+      "dimensions": [
+        18,
+        20,
+        5.5
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#1a1a1a",
+      "confidence": "estimate",
+      "dimensionNote": "Board envelope estimated. Port: 2.5 mm OD stainless tube, 3.7 mm long (listing) — needs a short ~2 mm ID silicone sleeve to step to the 3 mm ID line.",
+      "interface": "I²C 0x18 · 3.3/5 V tolerant breakout · absolute pressure",
+      "summary": "Primary over-inflation cutoff (firmware). Backed up by a max-pump-time limit and a ~1 psi mechanical relief valve on the line (bought after cushion tests).",
+      "placement": "Behind the battery, bottom-left; port points down to the tee on the cushion line.",
+      "electrical": "Absolute sensor: subtract ambient taken at power-up with the valve venting.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [
+        [
+          "Adafruit MPRLS guide",
+          "https://learn.adafruit.com/adafruit-mprls-ported-pressure-sensor-breakout/overview"
+        ]
+      ],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "sda",
+          "label": "SDA",
+          "signal": "sda",
+          "group": "I²C",
+          "anchor": [
+            -1,
+            0,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "scl",
+          "label": "SCL",
+          "signal": "scl",
+          "group": "I²C",
+          "anchor": [
+            -1,
+            0.2,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "vin",
+          "label": "VIN · 3.3 V",
+          "signal": "power",
+          "group": "I²C",
+          "anchor": [
+            -1,
+            0.4,
+            1
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "I²C",
+          "anchor": [
+            -1,
+            0.6,
+            1
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-pump-6v",
+      "name": "Micro air pump DC 6 V (owned, 2 pcs)",
+      "short": "Air pump 6 V · owned",
+      "dimensions": [
+        25.4,
+        61,
+        25.4
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "motor",
+      "color": "#b8bcc2",
+      "confidence": "sourced",
+      "dimensionNote": "User-measured: body 2.2 × 1 in (56 × 25.4 mm) + 0.2 in (5 mm) nozzle. Envelope includes the nozzle (pointing down).",
+      "interface": "DC 6 V diaphragm pump · run from the 5 V rail (~80 % flow, to verify)",
+      "summary": "Inflates the knee cushion through the 3-way valve.",
+      "placement": "Upright in the left column behind the button PCB; nozzle down.",
+      "electrical": "Inductive load: flyback diode across terminals (on the driver board). Measure start/stall current at 5 V on the bench.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "pos",
+          "label": "Motor + (red)",
+          "signal": "motor",
+          "group": "Pump leads",
+          "anchor": [
+            0,
+            1,
+            0
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "neg",
+          "label": "Motor − (black)",
+          "signal": "motor",
+          "group": "Pump leads",
+          "anchor": [
+            0.3,
+            1,
+            0
+          ],
+          "rail": "unknown"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-valve-3way",
+      "name": "2-position 3-way solenoid valve (owned uxcell 12 V FA0520E; final 6 V)",
+      "short": "3-way valve · Phase A",
+      "dimensions": [
+        15,
+        27,
+        12
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "motor",
+      "color": "#2b2b2b",
+      "confidence": "estimate",
+      "dimensionNote": "Body envelope estimated; ports measured by user: 3.5 mm OD barbs (fit 3 mm ID tube).",
+      "interface": "2/3 valve · P (pump), A (cushion), R (exhaust)",
+      "summary": "Unpowered: pump → cushion, exhaust closed (holds air through power loss, zero holding current). Powered: cushion → exhaust (controlled deflate only).",
+      "placement": "Left column, beside the pump; P and A barbs down, R up.",
+      "electrical": "Owned valve is 12 V / 0.2 A — will not switch reliably from 5 V. Final: 6 V valve (~0.38 A listing) tested at 5 V, or add a small 12 V boost. Confirm which port pair connects unpowered (blow test) before plumbing.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [
+        [
+          "DFRobot 6 V 2-position 3-way valve",
+          "https://core-electronics.com.au/6v-2-position-3-way-air-valve-for-arduino.html"
+        ]
+      ],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "pos",
+          "label": "Coil +",
+          "signal": "motor",
+          "group": "Coil leads",
+          "anchor": [
+            0,
+            1,
+            0
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "neg",
+          "label": "Coil −",
+          "signal": "motor",
+          "group": "Coil leads",
+          "anchor": [
+            0.3,
+            1,
+            0
+          ],
+          "rail": "unknown"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-boost-5v",
+      "name": "Pololu 5 V step-up regulator U3V40F5",
+      "short": "5 V boost · Phase B · to buy",
+      "dimensions": [
+        15,
+        18,
+        5
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#1e7d32",
+      "confidence": "estimate",
+      "dimensionNote": "Envelope estimate; check Pololu dimension drawing.",
+      "interface": "VIN 1S cell → 5 V · EN input · ~3 A at 5 V from 3.7 V (scaled from 4 A input rating, estimate)",
+      "summary": "One 5 V rail for pump, valve and NeoPixel ring; disabled when the controller is off.",
+      "placement": "Left column above the valve.",
+      "electrical": "EN driven by MCP23017 GPA3 (EN has an internal pull-up per Pololu — verify, otherwise boost runs while ESP32 sleeps).",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [
+        [
+          "Pololu U3V40F5",
+          "https://www.pololu.com/product/4012"
+        ]
+      ],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "vin",
+          "label": "VIN (cell)",
+          "signal": "power",
+          "group": "Input",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "cell"
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "Input",
+          "anchor": [
+            -1,
+            0.5,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "en",
+          "label": "EN",
+          "signal": "gpio",
+          "group": "Input",
+          "anchor": [
+            -1,
+            -0.5,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "vout",
+          "label": "VOUT 5 V",
+          "signal": "power",
+          "group": "Output",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd-out",
+          "label": "GND (output side)",
+          "signal": "ground",
+          "group": "Output",
+          "anchor": [
+            1,
+            0.5,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-driver-board",
+      "name": "Driver board: 2× logic-level MOSFET + flyback diodes + pull-downs + 74AHCT1G125",
+      "short": "Pump/valve driver + LED level shift · Phase B",
+      "dimensions": [
+        22,
+        22,
+        6
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#3d6b35",
+      "confidence": "estimate",
+      "dimensionNote": "Planning envelope (layout.json driver_board), behind the battery, bottom-right.",
+      "interface": "5 V in · 2 low-side switched outputs · 3.3 V→5 V data buffer",
+      "summary": "Replaces the IRF520 modules (not logic-level at 3.3 V). Low-side switches for pump and valve, flyback diodes, gate pull-downs, and a level shifter for the NeoPixel data line.",
+      "placement": "Behind the battery, bottom-right, above the cushion tube.",
+      "electrical": "MOSFET Vgs(th) must be fully on at 3.3 V (e.g. AO3400-class). 100 k pull-downs keep loads OFF while the MCP23017 is in reset/high-Z. Distributes the 5 V rail to pump, valve and LED ring.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "v5-in",
+          "label": "5 V in (from boost)",
+          "signal": "power",
+          "group": "5 V input",
+          "anchor": [
+            -1,
+            1,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "5 V input",
+          "anchor": [
+            -1,
+            0.8,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "gate-pump",
+          "label": "Pump gate in",
+          "signal": "gpio",
+          "group": "Logic",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gate-valve",
+          "label": "Valve gate in",
+          "signal": "gpio",
+          "group": "Logic",
+          "anchor": [
+            -1,
+            -0.2,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "din-in",
+          "label": "LED data in (3.3 V)",
+          "signal": "gpio",
+          "group": "Logic",
+          "anchor": [
+            -1,
+            -0.4,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "gnd-logic",
+          "label": "Logic GND",
+          "signal": "ground",
+          "group": "Logic",
+          "anchor": [
+            -1,
+            -0.6,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "pump-pos",
+          "label": "Pump + (5 V)",
+          "signal": "motor",
+          "group": "Pump output",
+          "anchor": [
+            1,
+            0.6,
+            0
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "pump-neg",
+          "label": "Pump − (switched)",
+          "signal": "motor",
+          "group": "Pump output",
+          "anchor": [
+            1,
+            0.4,
+            0
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "valve-pos",
+          "label": "Valve + (5 V)",
+          "signal": "motor",
+          "group": "Valve output",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "valve-neg",
+          "label": "Valve − (switched)",
+          "signal": "motor",
+          "group": "Valve output",
+          "anchor": [
+            1,
+            -0.2,
+            0
+          ],
+          "rail": "unknown"
+        },
+        {
+          "id": "led-5v",
+          "label": "LED ring 5 V",
+          "signal": "power",
+          "group": "LED output",
+          "anchor": [
+            1,
+            -0.5,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "led-gnd",
+          "label": "LED ring GND",
+          "signal": "ground",
+          "group": "LED output",
+          "anchor": [
+            1,
+            -0.7,
+            0
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "din-out",
+          "label": "LED data out (5 V)",
+          "signal": "gpio",
+          "group": "LED output",
+          "anchor": [
+            1,
+            -0.9,
+            0
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-button-pcb",
+      "name": "Button carrier PCB (mounts both 6 × 6 mm switches)",
+      "short": "Button PCB · Phase B",
+      "dimensions": [
+        34,
+        80,
+        1.6
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#2e7d32",
+      "confidence": "estimate",
+      "dimensionNote": "Mechanical carrier, envelope estimate.",
+      "interface": "Mechanical only (switch leads wired directly)",
+      "summary": "Holds both switches at identical height so both caps share the same travel and feel.",
+      "placement": "Behind the front panel, left column; NeoPixel ring sits in front of it around the power switch.",
+      "electrical": "No active parts.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-neopixel-ring",
+      "name": "Adafruit NeoPixel Ring 12 × 5050 RGBW Warm White 3000K (#2851)",
+      "short": "NeoPixel ring RGBW · Phase B · to buy",
+      "dimensions": [
+        36.8,
+        36.8,
+        3.3
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#111111",
+      "confidence": "listing",
+      "dimensionNote": "Listing: 36.8 mm OD / 23.3 mm ID (RGB #1643 figures; RGBW listed 3.25 mm thick). Annulus — the power switch sits inside its hole, so the box check reports a false overlap.",
+      "interface": "SK6812 RGBW · 5 V · single-wire data",
+      "summary": "Status halo behind the light pipe around the power button: warm-white channel for normal, colour for modes/alerts.",
+      "placement": "Directly behind the panel, concentric with the power button.",
+      "electrical": "5 V supply from the driver board; data via 74AHCT1G125 (3.3 V GPIO17 is marginal for a 5 V ring). Budget up to ~60–80 mA/pixel at full white (estimate); firmware caps brightness.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [
+        [
+          "Adafruit #2851",
+          "https://www.adafruit.com/product/2851"
+        ]
+      ],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "v5",
+          "label": "5V",
+          "signal": "power",
+          "group": "Ring pads",
+          "anchor": [
+            0,
+            0,
+            1
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "Ring pads",
+          "anchor": [
+            0.2,
+            0,
+            1
+          ],
+          "rail": "0"
+        },
+        {
+          "id": "din",
+          "label": "Data in",
+          "signal": "gpio",
+          "group": "Ring pads",
+          "anchor": [
+            0.4,
+            0,
+            1
+          ],
+          "rail": "5"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-switch-power",
+      "name": "6 × 6 mm tact switch (power)",
+      "short": "Switch · power",
+      "dimensions": [
+        6,
+        6,
+        4.8
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "other",
+      "color": "#444444",
+      "confidence": "listing",
+      "dimensionNote": "Standard 6 × 6 mm tact switch envelope incl. actuator.",
+      "interface": "SPST momentary",
+      "summary": "Power button. Wakes the ESP32 from deep sleep (GPIO18 is RTC-capable).",
+      "placement": "On the button PCB behind the cap stem.",
+      "electrical": "Switch to GND; internal pull-up on the input.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "a",
+          "label": "Contact A (input)",
+          "signal": "gpio",
+          "group": "Switch",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "b",
+          "label": "Contact B (GND)",
+          "signal": "ground",
+          "group": "Switch",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-switch-inflate",
+      "name": "6 × 6 mm tact switch (inflate)",
+      "short": "Switch · inflate",
+      "dimensions": [
+        6,
+        6,
+        4.8
+      ],
+      "owned": true,
+      "category": "Custom",
+      "kind": "other",
+      "color": "#444444",
+      "confidence": "listing",
+      "dimensionNote": "Standard 6 × 6 mm tact switch envelope incl. actuator.",
+      "interface": "SPST momentary",
+      "summary": "Inflate button. Read through the MCP23017.",
+      "placement": "On the button PCB behind the cap stem.",
+      "electrical": "Switch to GND; internal pull-up on the input.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "a",
+          "label": "Contact A (input)",
+          "signal": "gpio",
+          "group": "Switch",
+          "anchor": [
+            -1,
+            0,
+            0
+          ],
+          "rail": "3.3"
+        },
+        {
+          "id": "b",
+          "label": "Contact B (GND)",
+          "signal": "ground",
+          "group": "Switch",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-usbc-breakout",
+      "name": "USB-C power breakout (5.1 k CC pull-downs) → CrowPanel J5 +5V_IN",
+      "short": "USB-C charge port · Phase B",
+      "dimensions": [
+        14,
+        5.6,
+        10
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "connector",
+      "color": "#555555",
+      "confidence": "estimate",
+      "dimensionNote": "Envelope estimate; receptacle sits in the left-side counter-sunk opening.",
+      "interface": "USB-C receptacle · VBUS/GND only (no data)",
+      "summary": "Left-side charging port. Feeds the CrowPanel 5 V input, which appears to feed the on-board TP4059 charger.",
+      "placement": "Against the left wall at air-port height.",
+      "electrical": "CC1/CC2 need 5.1 k pull-downs or USB-C chargers will not supply 5 V. J5 +5V_IN → TP4059 path inferred from schematic net names (diode-OR) — CONFIRM on the bench (charge LED) before relying on it. Firmware is flashed via the CrowPanel's own USB-C (case open) or OTA.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [
+        {
+          "id": "vbus",
+          "label": "VBUS 5 V",
+          "signal": "power",
+          "group": "USB-C",
+          "anchor": [
+            1,
+            0,
+            0
+          ],
+          "rail": "5"
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "signal": "ground",
+          "group": "USB-C",
+          "anchor": [
+            1,
+            0.5,
+            0
+          ],
+          "rail": "0"
+        }
+      ],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-luer-port",
+      "name": "Nordson female Luer panel mount, 1/4-28 UNF → 1/8\" (3.2 mm) barb (FTLLB230)",
+      "short": "Luer air port · Phase B",
+      "dimensions": [
+        8,
+        9.5,
+        9.5
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "connector",
+      "color": "#f2f2f2",
+      "confidence": "listing",
+      "dimensionNote": "Interior portion only (barb + nut, x = 57.5–65.5 mm). Exterior Luer face ~7 mm proud of the right wall is part of the enclosure model. Nut size estimated.",
+      "interface": "Female Luer lock (cushion side) · 1/8\" barb inside (3 mm ID silicone tube)",
+      "summary": "Cushion connection. Twisting the tube off lets the cushion deflate manually.",
+      "placement": "Right wall at air-port height.",
+      "electrical": "Pneumatic only.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [
+        [
+          "Nordson Luer fittings",
+          "https://fluid-components.nordsonmedical.com/shop/fluid-components/Luer%20Fitting/FTLLB210-J2A"
+        ]
+      ],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-pebble-thigh",
+      "name": "Pebble (thigh): Seeed XIAO MG24 Sense + small LiPo",
+      "short": "Pebble · thigh · to buy",
+      "dimensions": [
+        21,
+        8,
+        17.8
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#7be0a6",
+      "confidence": "partial",
+      "dimensionNote": "XIAO is 21 × 17.8 mm; height includes an estimated 100–150 mAh cell. Placed OUTSIDE the controller on purpose — it is worn on the leg, so the fit check flags it as outside.",
+      "interface": "EFR32MG24 · BLE 5.3 · on-board LSM6DS3TR-C 6-axis IMU · on-board LiPo charger · mic unused",
+      "summary": "Wireless thigh sensor. Advertises segment angle/motion; the CrowPanel ESP32-S3 is the BLE central for both pebbles. No cable to the controller.",
+      "placement": "On the thigh, outer side of the leg.",
+      "electrical": "Cell on BAT+/BAT− pads; verify charge current vs the chosen cell.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [],
+      "tags": [
+        "Custom"
+      ]
+    },
+    {
+      "model": null,
+      "id": "custom-pebble-shin",
+      "name": "Pebble (shin): Seeed XIAO MG24 Sense + small LiPo",
+      "short": "Pebble · shin · to buy",
+      "dimensions": [
+        21,
+        8,
+        17.8
+      ],
+      "owned": false,
+      "category": "Custom",
+      "kind": "board",
+      "color": "#7be0a6",
+      "confidence": "partial",
+      "dimensionNote": "XIAO is 21 × 17.8 mm; height includes an estimated 100–150 mAh cell. Placed OUTSIDE the controller on purpose — it is worn on the leg, so the fit check flags it as outside.",
+      "interface": "EFR32MG24 · BLE 5.3 · on-board LSM6DS3TR-C 6-axis IMU · on-board LiPo charger · mic unused",
+      "summary": "Wireless shin sensor. Advertises segment angle/motion; the CrowPanel ESP32-S3 is the BLE central for both pebbles. No cable to the controller.",
+      "placement": "On the shin, outer side of the leg.",
+      "electrical": "Cell on BAT+/BAT− pads; verify charge current vs the chosen cell.",
+      "sources": [],
+      "photo": "User-added component",
+      "modelNote": "Parametric planning envelope; not manufacturer CAD.",
+      "links": [],
+      "purchaseLinks": [],
+      "procurementLabel": "Buy",
+      "procurementLinks": [],
+      "quantity": 1,
+      "ports": [],
+      "tags": [
+        "Custom"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "bat-pos-in",
+      "from": "custom-lipo-2500:pos",
+      "to": "custom-batt-split:in-pos",
+      "type": "JST-PH 2.0 mm 2-pin",
+      "bundle": "Battery",
+      "length": 75,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "METER POLARITY: Adafruit vs Elecrow JST-PH pinouts can be reversed."
+    },
+    {
+      "id": "bat-neg-in",
+      "from": "custom-lipo-2500:neg",
+      "to": "custom-batt-split:in-neg",
+      "type": "JST-PH 2.0 mm 2-pin",
+      "bundle": "Battery",
+      "length": 75,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Same plug as above."
+    },
+    {
+      "id": "bat-to-j10-pos",
+      "from": "custom-batt-split:a-pos",
+      "to": "crowpanel-advance-28:j10-1",
+      "type": "PH2.0 2-pin → CrowPanel J10",
+      "bundle": "Battery",
+      "length": 85,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "J10 pin 1 = VBAT. CrowPanel TP4059 is the only charger."
+    },
+    {
+      "id": "bat-to-j10-neg",
+      "from": "custom-batt-split:a-neg",
+      "to": "crowpanel-advance-28:j10-2",
+      "type": "PH2.0 2-pin → CrowPanel J10",
+      "bundle": "Battery",
+      "length": 85,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "J10 pin 2 = GND."
+    },
+    {
+      "id": "bat-to-boost-pos",
+      "from": "custom-batt-split:b-pos",
+      "to": "custom-boost-5v:vin",
+      "type": "22 AWG pair",
+      "bundle": "Boost supply",
+      "length": 70,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Through PTC polyfuse; size for pump+valve+LED peak (estimate 1.5–2 A)."
+    },
+    {
+      "id": "bat-to-boost-neg",
+      "from": "custom-batt-split:b-neg",
+      "to": "custom-boost-5v:gnd",
+      "type": "22 AWG pair",
+      "bundle": "Boost supply",
+      "length": 70,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Common ground with CrowPanel."
+    },
+    {
+      "id": "boost-to-driver-5v",
+      "from": "custom-boost-5v:vout",
+      "to": "custom-driver-board:v5-in",
+      "type": "22 AWG pair",
+      "bundle": "5 V rail",
+      "length": 110,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "5 V rail for pump, valve and LEDs."
+    },
+    {
+      "id": "boost-to-driver-gnd",
+      "from": "custom-boost-5v:gnd-out",
+      "to": "custom-driver-board:gnd",
+      "type": "22 AWG pair",
+      "bundle": "5 V rail",
+      "length": 110,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "usbc-to-j5-5v",
+      "from": "custom-usbc-breakout:vbus",
+      "to": "crowpanel-advance-28:j5-3",
+      "type": "XH2.54-4P (Elecrow name; CAD pitch 2.5 mm) pigtail",
+      "bundle": "Charging",
+      "length": 150,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Confirm J5 +5V_IN reaches the TP4059 charger on the bench (charge LED). Confirm housing pitch."
+    },
+    {
+      "id": "usbc-to-j5-gnd",
+      "from": "custom-usbc-breakout:gnd",
+      "to": "crowpanel-advance-28:j5-4",
+      "type": "XH2.54-4P pigtail",
+      "bundle": "Charging",
+      "length": 150,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Leave J5 pins 1–2 (UART0 RX/TX) unconnected."
+    },
+    {
+      "id": "i2c-scl",
+      "from": "crowpanel-advance-28:j7-1",
+      "to": "custom-mcp23017:in-scl",
+      "type": "HY2.0-4P → JST-SH 4P adapter",
+      "bundle": "I²C bus",
+      "length": 65,
+      "color": "#f2c94c",
+      "status": "Planned",
+      "note": "J7 pin 1 = SCL/GPIO16. HY2.0 and STEMMA QT housings do not mate directly."
+    },
+    {
+      "id": "i2c-sda",
+      "from": "crowpanel-advance-28:j7-2",
+      "to": "custom-mcp23017:in-sda",
+      "type": "HY2.0-4P → JST-SH 4P adapter",
+      "bundle": "I²C bus",
+      "length": 65,
+      "color": "#2f6fdb",
+      "status": "Planned",
+      "note": "J7 pin 2 = SDA/GPIO15."
+    },
+    {
+      "id": "i2c-3v3",
+      "from": "crowpanel-advance-28:j7-3",
+      "to": "custom-mcp23017:in-vcc",
+      "type": "HY2.0-4P → JST-SH 4P adapter",
+      "bundle": "I²C bus",
+      "length": 65,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "3V3_OUT2 powers MCP23017 and (pass-through) MPRLS."
+    },
+    {
+      "id": "i2c-gnd",
+      "from": "crowpanel-advance-28:j7-4",
+      "to": "custom-mcp23017:in-gnd",
+      "type": "HY2.0-4P → JST-SH 4P adapter",
+      "bundle": "I²C bus",
+      "length": 65,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "i2c2-scl",
+      "from": "custom-mcp23017:out-scl",
+      "to": "custom-mprls:scl",
+      "type": "JST-SH 4P (STEMMA QT)",
+      "bundle": "I²C bus",
+      "length": 65,
+      "color": "#f2c94c",
+      "status": "Planned",
+      "note": "Pass-through chain; MPRLS 0x18, MCP23017 0x20 — no address clash."
+    },
+    {
+      "id": "i2c2-sda",
+      "from": "custom-mcp23017:out-sda",
+      "to": "custom-mprls:sda",
+      "type": "JST-SH 4P (STEMMA QT)",
+      "bundle": "I²C bus",
+      "length": 65,
+      "color": "#2f6fdb",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "i2c2-3v3",
+      "from": "custom-mcp23017:out-vcc",
+      "to": "custom-mprls:vin",
+      "type": "JST-SH 4P (STEMMA QT)",
+      "bundle": "I²C bus",
+      "length": 65,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "i2c2-gnd",
+      "from": "custom-mcp23017:out-gnd",
+      "to": "custom-mprls:gnd",
+      "type": "JST-SH 4P (STEMMA QT)",
+      "bundle": "I²C bus",
+      "length": 65,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "led-data-in",
+      "from": "crowpanel-advance-28:j6-2",
+      "to": "custom-driver-board:din-in",
+      "type": "HY2.0-4P pigtail",
+      "bundle": "LED ring",
+      "length": 85,
+      "color": "#2fa58a",
+      "status": "Planned",
+      "note": "J6 pin 2 = TX/GPIO17 used as NeoPixel data; UART1 not used."
+    },
+    {
+      "id": "led-data-out",
+      "from": "custom-driver-board:din-out",
+      "to": "custom-neopixel-ring:din",
+      "type": "26 AWG",
+      "bundle": "LED ring",
+      "length": 160,
+      "color": "#2fa58a",
+      "status": "Planned",
+      "note": "Level-shifted to 5 V (74AHCT1G125). 300–470 Ω series resistor at the ring."
+    },
+    {
+      "id": "led-5v",
+      "from": "custom-driver-board:led-5v",
+      "to": "custom-neopixel-ring:v5",
+      "type": "26 AWG",
+      "bundle": "LED ring",
+      "length": 160,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "1000 µF across 5 V/GND at the ring (NeoPixel guidance); firmware brightness cap."
+    },
+    {
+      "id": "led-gnd",
+      "from": "custom-driver-board:led-gnd",
+      "to": "custom-neopixel-ring:gnd",
+      "type": "26 AWG",
+      "bundle": "LED ring",
+      "length": 160,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "pwr-btn-sig",
+      "from": "crowpanel-advance-28:j6-1",
+      "to": "custom-switch-power:a",
+      "type": "HY2.0-4P pigtail",
+      "bundle": "Buttons",
+      "length": 120,
+      "color": "#f2994a",
+      "status": "Planned",
+      "note": "J6 pin 1 = RX/GPIO18 (RTC GPIO): ext0 wake from deep sleep, internal pull-up."
+    },
+    {
+      "id": "pwr-btn-gnd",
+      "from": "crowpanel-advance-28:j6-4",
+      "to": "custom-switch-power:b",
+      "type": "HY2.0-4P pigtail",
+      "bundle": "Buttons",
+      "length": 120,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "inf-btn-sig",
+      "from": "custom-mcp23017:gpa0",
+      "to": "custom-switch-inflate:a",
+      "type": "26 AWG",
+      "bundle": "Buttons",
+      "length": 125,
+      "color": "#f2994a",
+      "status": "Planned",
+      "note": "MCP23017 GPA0 input with pull-up enabled."
+    },
+    {
+      "id": "inf-btn-gnd",
+      "from": "custom-mcp23017:gnd2",
+      "to": "custom-switch-inflate:b",
+      "type": "26 AWG",
+      "bundle": "Buttons",
+      "length": 125,
+      "color": "#222222",
+      "status": "Planned",
+      "note": ""
+    },
+    {
+      "id": "gate-pump",
+      "from": "custom-mcp23017:gpa1",
+      "to": "custom-driver-board:gate-pump",
+      "type": "26 AWG",
+      "bundle": "Drivers",
+      "length": 65,
+      "color": "#dddddd",
+      "status": "Planned",
+      "note": "100 k pull-down on the gate: pump OFF at boot/reset. On/off only (no PWM) — soft start not available on the expander."
+    },
+    {
+      "id": "gate-valve",
+      "from": "custom-mcp23017:gpa2",
+      "to": "custom-driver-board:gate-valve",
+      "type": "26 AWG",
+      "bundle": "Drivers",
+      "length": 65,
+      "color": "#dddddd",
+      "status": "Planned",
+      "note": "100 k pull-down: valve unpowered = holds air. Energise only to deflate."
+    },
+    {
+      "id": "logic-gnd",
+      "from": "custom-mcp23017:gnd2",
+      "to": "custom-driver-board:gnd-logic",
+      "type": "26 AWG",
+      "bundle": "Drivers",
+      "length": 65,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Common ground between 3.3 V logic and 5 V power stage."
+    },
+    {
+      "id": "boost-en",
+      "from": "custom-mcp23017:gpa3",
+      "to": "custom-boost-5v:en",
+      "type": "26 AWG",
+      "bundle": "Drivers",
+      "length": 85,
+      "color": "#dddddd",
+      "status": "Planned",
+      "note": "Boost OFF when the controller is off. Verify U3V40F5 EN default state."
+    },
+    {
+      "id": "pump-pos",
+      "from": "custom-driver-board:pump-pos",
+      "to": "custom-pump-6v:pos",
+      "type": "22 AWG pair",
+      "bundle": "Pump",
+      "length": 140,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Flyback Schottky across pump on the driver board. Measure stall current at 5 V."
+    },
+    {
+      "id": "pump-neg",
+      "from": "custom-driver-board:pump-neg",
+      "to": "custom-pump-6v:neg",
+      "type": "22 AWG pair",
+      "bundle": "Pump",
+      "length": 140,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Low-side switched."
+    },
+    {
+      "id": "valve-pos",
+      "from": "custom-driver-board:valve-pos",
+      "to": "custom-valve-3way:pos",
+      "type": "22 AWG pair",
+      "bundle": "Valve",
+      "length": 105,
+      "color": "#d32f2f",
+      "status": "Planned",
+      "note": "Flyback diode across coil. Owned valve is 12 V — final build needs the 6 V valve or a 12 V boost."
+    },
+    {
+      "id": "valve-neg",
+      "from": "custom-driver-board:valve-neg",
+      "to": "custom-valve-3way:neg",
+      "type": "22 AWG pair",
+      "bundle": "Valve",
+      "length": 105,
+      "color": "#222222",
+      "status": "Planned",
+      "note": "Low-side switched."
+    }
+  ],
+  "assumptions": {
+    "current": 200,
+    "usable": 80
+  },
+  "updatedAt": "2026-11-15T15:00:00.000Z",
+  "brief": "Arc controller pod: bedside BLE controller with 2.8\" screen, inflate pump + 3-way valve for a knee cushion, warm-white status halo, USB-C charging. Layout mirrors fit/layout.json (Blender fit model).",
+  "projectLinks": []
+}

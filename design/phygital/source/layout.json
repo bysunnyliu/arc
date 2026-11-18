@@ -1,0 +1,557 @@
+{
+ "_about": "Arc controller internal layout v1 \u2014 single source of truth for the Blender fit model and the Phygital project. Units: cm. Blender axes: X = width (+X = device right side), Y = depth (-Y = FRONT, screen side), Z = up (Z=0 = table). Body centre ZC = 5.6. 'center' and 'size' are axis-aligned boxes unless 'shape' says otherwise. evidence: 'cad' = manufacturer CAD, 'datasheet' = listing/datasheet dims, 'measured' = user measurement, 'estimate' = placeholder envelope to verify.",
+ "enclosure": {
+  "outer_size": [
+   13.5,
+   4.5,
+   10.5
+  ],
+  "outer_center": [
+   0,
+   0,
+   5.6
+  ],
+  "silhouette_corner_r": 2.2,
+  "wall": 0.2,
+  "front_rim_width": 0.75,
+  "panel_indent": 0.3,
+  "panel_thickness": 0.6,
+  "panel_front_y": -1.95,
+  "panel_back_y": -1.35,
+  "cavity": {
+   "x": [
+    -6.55,
+    6.55
+   ],
+   "y": [
+    -1.35,
+    2.05
+   ],
+   "z": [
+    0.55,
+    10.65
+   ],
+   "corner_r": 2.0
+  },
+  "parting_line_y": 1.3,
+  "screen_window": {
+   "center": [
+    2.45,
+    -1.95,
+    5.6
+   ],
+   "size_xz": [
+    5.6,
+    7.5
+   ],
+   "lcd_active_xz": [
+    4.32,
+    5.76
+   ]
+  },
+  "ports": {
+   "usb_c_charge": {
+    "side": "left",
+    "center": [
+     -6.75,
+     0,
+     3.28
+    ]
+   },
+   "air_luer": {
+    "side": "right",
+    "center": [
+     6.75,
+     0,
+     3.28
+    ]
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "crowpanel",
+   "name": "Elecrow CrowPanel Advance 2.8 (ESP32-S3, 2.8in IPS touch)",
+   "owned": false,
+   "phase": "B",
+   "shape": "cad",
+   "cad": "repo/phygital-studio/public/models/crowpanel-advance-28.glb",
+   "transform": "glb(mm) -> rotX(+90) then rotY(+90) -> scale 0.1 -> origin [2.468, -0.923, 5.6]; antenna end at TOP, USB-C edge at BOTTOM, screen faces -Y",
+   "center": [
+    2.47,
+    -0.925,
+    5.6
+   ],
+   "size": [
+    5.44,
+    1.59,
+    8.1
+   ],
+   "evidence": "cad"
+  },
+  {
+   "id": "lipo",
+   "name": "Adafruit LiPo 3.7V 2500mAh (#328), JST-PH 2-pin",
+   "owned": false,
+   "phase": "B",
+   "center": [
+    2.47,
+    1.065,
+    4.75
+   ],
+   "size": [
+    5.0,
+    0.73,
+    6.0
+   ],
+   "evidence": "datasheet",
+   "note": "moved back to y=0.70..1.43 to leave ~8 mm behind the CrowPanel for the J5/J6/J7 top-entry plugs and wire bends; >1 cm below the antenna end"
+  },
+  {
+   "id": "gpio_expander",
+   "name": "MCP23017 I2C GPIO expander breakout",
+   "owned": false,
+   "phase": "B",
+   "center": [
+    2.47,
+    1.7,
+    5.2
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.0
+   ],
+   "evidence": "estimate"
+  },
+  {
+   "id": "pressure_sensor",
+   "name": "Adafruit MPRLS ported pressure sensor (#3965), 0-25 PSI, I2C 0x18",
+   "owned": false,
+   "phase": "A",
+   "center": [
+    1.4,
+    1.725,
+    2.75
+   ],
+   "size": [
+    1.8,
+    0.55,
+    2.0
+   ],
+   "port": [
+    1.4,
+    1.725,
+    1.6
+   ],
+   "evidence": "estimate"
+  },
+  {
+   "id": "pump",
+   "name": "Micro air pump DC 6V (owned)",
+   "owned": true,
+   "phase": "A",
+   "shape": "cylinder_z",
+   "center": [
+    -3.55,
+    0.62,
+    5.9
+   ],
+   "diameter": 2.54,
+   "length": 5.6,
+   "nozzle": {
+    "center": [
+     -3.55,
+     0.62,
+     2.85
+    ],
+    "diameter": 0.5,
+    "length": 0.5,
+    "points": "-Z"
+   },
+   "evidence": "measured"
+  },
+  {
+   "id": "valve",
+   "name": "2-position 3-way solenoid valve (bench: DFRobot 6V / owned uxcell 12V FA0520E)",
+   "owned": true,
+   "phase": "A",
+   "center": [
+    -1.25,
+    0.2,
+    2.6
+   ],
+   "size": [
+    1.5,
+    1.2,
+    2.7
+   ],
+   "ports": {
+    "P_from_pump": [
+     -1.55,
+     0.2,
+     1.25
+    ],
+    "A_to_cushion": [
+     -0.95,
+     0.2,
+     1.25
+    ],
+    "R_exhaust": [
+     -1.25,
+     0.2,
+     3.95
+    ]
+   },
+   "evidence": "estimate (ports measured: 3.5 mm OD barbs)"
+  },
+  {
+   "id": "boost_5v",
+   "name": "Pololu 5V step-up U3V40F5",
+   "owned": false,
+   "phase": "B",
+   "center": [
+    -1.25,
+    0.2,
+    5.6
+   ],
+   "size": [
+    1.5,
+    0.5,
+    1.8
+   ],
+   "evidence": "estimate"
+  },
+  {
+   "id": "button_pcb",
+   "name": "Button carrier PCB (2 x 6x6 mm tact switches)",
+   "owned": false,
+   "phase": "B",
+   "center": [
+    -3.55,
+    -0.75,
+    5.5
+   ],
+   "size": [
+    3.4,
+    0.16,
+    8.0
+   ],
+   "evidence": "estimate"
+  },
+  {
+   "id": "led_ring",
+   "name": "Adafruit NeoPixel Ring 12 RGBW Warm White (#2851)",
+   "owned": false,
+   "phase": "B",
+   "shape": "annulus_y",
+   "center": [
+    -3.55,
+    -1.0075,
+    7.7
+   ],
+   "outer_d": 3.68,
+   "inner_d": 2.33,
+   "thickness": 0.325,
+   "evidence": "datasheet"
+  },
+  {
+   "id": "switch_power",
+   "name": "6x6 mm tact switch (power)",
+   "owned": true,
+   "phase": "A",
+   "center": [
+    -3.55,
+    -1.09,
+    7.7
+   ],
+   "size": [
+    0.6,
+    0.48,
+    0.6
+   ],
+   "evidence": "datasheet"
+  },
+  {
+   "id": "switch_inflate",
+   "name": "6x6 mm tact switch (inflate)",
+   "owned": true,
+   "phase": "A",
+   "center": [
+    -3.55,
+    -1.09,
+    3.28
+   ],
+   "size": [
+    0.6,
+    0.48,
+    0.6
+   ],
+   "evidence": "datasheet"
+  },
+  {
+   "id": "usb_c_breakout",
+   "name": "USB-C power breakout (5.1k CC resistors) -> CrowPanel J5 +5V_IN",
+   "owned": false,
+   "phase": "B",
+   "center": [
+    -5.85,
+    0,
+    3.28
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.56
+   ],
+   "evidence": "estimate"
+  },
+  {
+   "id": "luer_port",
+   "name": "Nordson female Luer panel mount, 1/4-28 UNF to 1/8in barb (FTLLB230)",
+   "owned": false,
+   "phase": "B",
+   "shape": "cylinder_x",
+   "center": [
+    6.6,
+    0,
+    3.28
+   ],
+   "evidence": "datasheet",
+   "note": "outside: Luer face ~7 mm proud of the right wall; inside: barb from x=6.55 to 5.75"
+  },
+  {
+   "id": "driver_board",
+   "name": "Driver board: 2x logic-level MOSFET + flyback diodes + 100k pull-downs + 74AHCT1G125",
+   "owned": false,
+   "phase": "B",
+   "center": [
+    3.75,
+    1.725,
+    2.95
+   ],
+   "size": [
+    2.2,
+    0.55,
+    2.2
+   ],
+   "evidence": "estimate"
+  },
+  {
+   "id": "battery_harness",
+   "name": "Battery Y-harness with PTC polyfuse",
+   "owned": false,
+   "phase": "B",
+   "center": [
+    0.3,
+    1.7,
+    7.2
+   ],
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "evidence": "estimate"
+  }
+ ],
+ "air_path": [
+  {
+   "from": "pump.nozzle",
+   "to": "valve.P_from_pump",
+   "points": [
+    [
+     -3.55,
+     0.62,
+     2.6
+    ],
+    [
+     -3.55,
+     0.62,
+     1.0
+    ],
+    [
+     -1.55,
+     0.2,
+     1.0
+    ],
+    [
+     -1.55,
+     0.2,
+     1.25
+    ]
+   ]
+  },
+  {
+   "from": "valve.A_to_cushion",
+   "to": "tee",
+   "points": [
+    [
+     -0.95,
+     0.2,
+     1.25
+    ],
+    [
+     -0.95,
+     0.2,
+     0.9
+    ],
+    [
+     -0.95,
+     1.15,
+     0.9
+    ],
+    [
+     1.4,
+     1.15,
+     0.9
+    ]
+   ]
+  },
+  {
+   "from": "tee",
+   "to": "pressure_sensor.port",
+   "points": [
+    [
+     1.4,
+     1.15,
+     0.9
+    ],
+    [
+     1.4,
+     1.15,
+     1.1
+    ],
+    [
+     1.4,
+     1.725,
+     1.3
+    ],
+    [
+     1.4,
+     1.725,
+     1.45
+    ]
+   ]
+  },
+  {
+   "from": "tee",
+   "to": "luer_port.barb",
+   "points": [
+    [
+     1.4,
+     1.15,
+     0.9
+    ],
+    [
+     5.6,
+     1.15,
+     0.9
+    ],
+    [
+     5.6,
+     0.35,
+     2.0
+    ],
+    [
+     5.6,
+     0.35,
+     3.28
+    ],
+    [
+     5.75,
+     0.0,
+     3.28
+    ]
+   ]
+  }
+ ],
+ "tube": {
+  "inner_d": 0.3,
+  "outer_d": 0.5,
+  "material": "silicone (owned)"
+ },
+ "wiring_plan": {
+  "power": [
+   "LiPo -> CrowPanel J10 (PH2.0: pin1 VBAT, pin2 GND) \u2014 CHECK POLARITY vs Adafruit JST-PH before plugging in",
+   "LiPo (parallel tap, via polyfuse) -> Pololu U3V40F5 VIN/GND; EN <- MCP23017 GPA3 (boost off when device off)",
+   "U3V40F5 5V -> pump (+) / valve (+) / NeoPixel 5V; pump (-) and valve (-) switched by logic-level N-MOSFETs; flyback diode across pump and valve",
+   "USB-C breakout VBUS/GND -> CrowPanel J5 pin3 +5V_IN / pin4 GND (feeds on-board TP4059 charger \u2014 confirm on bench)",
+   "MPRLS and MCP23017 powered from CrowPanel J7 3V3_OUT2"
+  ],
+  "signals": [
+   "CrowPanel J7 I2C: GPIO16 SCL, GPIO15 SDA -> MPRLS (0x18) + MCP23017 (0x20)",
+   "CrowPanel J6 GPIO17 -> NeoPixel DIN (3.3V data into 5V ring: add 74AHCT1G125 level shifter or verify on bench)",
+   "CrowPanel J6 GPIO18 -> power button (RTC-capable, wakes ESP32 from deep sleep), button to GND, internal pull-up",
+   "MCP23017 GPA0 <- inflate button (input, pull-up)",
+   "MCP23017 GPA1 -> pump MOSFET gate (100k pull-down so pump is OFF at boot)",
+   "MCP23017 GPA2 -> valve MOSFET gate (100k pull-down; valve unpowered = hold air)",
+   "MCP23017 GPA3 -> Pololu EN"
+  ],
+  "pebbles": "2 x Seeed XIAO MG24 Sense (EFR32MG24) (thigh + shin), each with its own small LiPo on BAT+/BAT-; on-board 6-axis IMU; BLE peripherals -> CrowPanel ESP32-S3 BLE central"
+ },
+ "_changelog": [
+  "v1.1: LED ring/button PCB/pump moved back 1.6-1.7 mm for 5050 LED height; cushion tube moved to x=5.6 to clear CrowPanel edge connectors",
+  "v1.2: boost raised to z=5.6 (clears valve exhaust); switches 0.2 mm off panel; LED ring 0.2 mm back; screen window/gasket opening 53x72 mm r3",
+  "v1.3: button PCB -> y=-0.75, pump -> y=0.62 (0.2 mm clearances)",
+  "v1.4: battery moved back for CrowPanel plug clearance; expander/MPRLS/driver/Y-harness behind the battery; connector keep-outs J5/J6/J7/J10 added; cushion tube clears J10 plug"
+ ],
+ "keepouts": [
+  {
+   "id": "plug_J5",
+   "for": "CrowPanel J5 XH2.54-4P top-entry plug + bend",
+   "center": [
+    4.65,
+    0.27,
+    4.29
+   ],
+   "size": [
+    1.3,
+    0.8,
+    1.3
+   ]
+  },
+  {
+   "id": "plug_J6",
+   "for": "CrowPanel J6 HY2.0-4P top-entry plug + bend",
+   "center": [
+    0.28,
+    0.27,
+    6.22
+   ],
+   "size": [
+    1.1,
+    0.8,
+    1.1
+   ]
+  },
+  {
+   "id": "plug_J7",
+   "for": "CrowPanel J7 HY2.0-4P top-entry plug + bend",
+   "center": [
+    4.62,
+    0.27,
+    6.16
+   ],
+   "size": [
+    1.1,
+    0.8,
+    1.1
+   ]
+  },
+  {
+   "id": "plug_J10",
+   "for": "CrowPanel J10 PH2.0 side-entry battery plug (enters from +X edge)",
+   "center": [
+    5.43,
+    -0.38,
+    2.8
+   ],
+   "size": [
+    1.15,
+    0.42,
+    0.6
+   ]
+  }
+ ]
+}
