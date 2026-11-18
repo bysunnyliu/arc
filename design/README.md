@@ -1,6 +1,6 @@
 # arc — design files
 
-Renders, brand assets and wiring diagrams for the arc controller pod. Images only: no code here.
+Renders, Rhino files, brand assets and wiring diagrams for the arc controller pod. No code here.
 
 ## renders/
 | File | What it shows |
@@ -20,6 +20,12 @@ The renders and the fit study were made for the **2.8" CrowPanel Advance**. The 
 | `arc_controller_blueprint.pdf` (+ PNG, SVG) | Dimensioned layout of every part inside the enclosure, drawn at 1:1. Made for the **2.8" layout**, so it's out of date for the 3.5" board. |
 
 The firmware these diagrams match is on the [`crowpanel-pebbles`](https://github.com/bysunnyliu/arc/tree/crowpanel-pebbles/firmware) branch (`firmware/pebble_mg24` and `firmware/controller_crowpanel35`). The web app is on [`web-app`](https://github.com/bysunnyliu/arc/tree/web-app).
+
+## 3d/
+| File | What it is |
+|---|---|
+| `arc_controller_enclosure.3dm` | Rhino: controller enclosure in mm, with PRINT / OPTIONAL PRINT / REFERENCE layers (2.8" layout). See `3d/README.md`. |
+| `QuickSketch_Inflatable-Silicone.3dm` | Rhino: quick sketch of the inflatable silicone cushion |
 
 ## brand/
 | Path | What it is |
