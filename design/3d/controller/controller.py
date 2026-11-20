@@ -116,6 +116,7 @@ STRAP_W, STRAP_GAP = 26.0, 4.0  # strap loop opening (25 mm strap)
 RAIL_W, RAIL_T = 16.0, 5.0      # strap rails on the back (separate parts, so the tray prints flat on its back)
 BED = (220.0, 220.0)           # printer bed, X x Y
 GAP = 6.0                      # space between parts on a plate
+BED_MARGIN = 10.0              # keep parts at least this far inside the bed edge
 
 SEG = 64
 OUT = Path(__file__).resolve().parent
@@ -468,9 +469,15 @@ def layout_plate(meshes, names):
         placed[n] = t
         x += w + GAP
         row_h = max(row_h, d)
+    # centre the whole group on the bed
+    lo = np.min([t.bounds[0] for t in placed.values()], axis=0)
+    hi = np.max([t.bounds[1] for t in placed.values()], axis=0)
+    shift = ((BED[0] - (hi[0] - lo[0])) / 2 - lo[0], (BED[1] - (hi[1] - lo[1])) / 2 - lo[1], 0)
+    for t in placed.values():
+        t.apply_translation(shift)
     for n, t in placed.items():
-        hi = t.bounds[1]
-        assert hi[0] <= BED[0] and hi[1] <= BED[1], f"{n} runs off the {BED[0]:.0f} mm bed"
+        lo, hi = t.bounds
+        assert lo[0] >= BED_MARGIN and lo[1] >= BED_MARGIN and hi[0] <= BED[0] - BED_MARGIN             and hi[1] <= BED[1] - BED_MARGIN, f"{n} is closer than {BED_MARGIN:.0f} mm to the bed edge"
         # compare with the best of the six axis-aligned poses
         best = 0.0
         for rx, ry in ((0, 0), (90, 0), (-90, 0), (180, 0), (0, 90), (0, -90)):
