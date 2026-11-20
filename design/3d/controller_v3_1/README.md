@@ -53,6 +53,7 @@ See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
 | `plate_1_front_shell.3mf` | front shell, face down | off-white |
 | `plate_2_rear_tray.3mf` | rear tray, back down (`_box_only` = empty test version) | off-white |
 | `plate_3_front_panel.3mf` | front panel, face down | white |
+| `plate_2_3_tray_and_panel.3mf` | rear tray + front panel on one plate, both turned 90° (234.5 × 136 mm) | needs a bed of 250 × 210 or bigger (Prusa MK4, Bambu); one filament for both |
 | `plate_4_small_parts.3mf` | caps, light ring, 2 washers, 2 feet, 2 strap mounts, back clip | power cap, mounts and feet grey; clip light grey; inflate cap green; light ring translucent PETG |
 
 Every plate fits a 220 × 220 mm bed. The overhang check reports only the small items listed here:
