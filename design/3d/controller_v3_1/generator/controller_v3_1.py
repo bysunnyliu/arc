@@ -530,7 +530,11 @@ def build(box_only=False):
     # would chamfer the lip's base)
     taper = body_xz(WALL + w, SEAM_Y - 1, SEAM_Y) + hull_slices(
         [SEAM_Y, y2, y2 + 1], lambda y: WALL + w - (w + 0.3) * min(y - SEAM_Y, 2 * w) / (2 * w))
-    lip = lip + (body_xz(WALL - 0.3, SEAM_Y - 0.2, y2) - taper)
+    collar = body_xz(WALL - 0.3, SEAM_Y - 0.2, y2) - taper
+    # the 0.2 mm that overlaps the lip's base must stay inside the lip: in front of the seam the
+    # collar may not reach out past the lip, or it rubs the shell's inner wall (v3.1 fix)
+    collar = collar - (body_xz(0, SEAM_Y - 1, SEAM_Y) - body_xz(WALL + LIP_GAP, SEAM_Y - 2, SEAM_Y + 1))
+    lip = lip + collar
     tray = tray + lip
     yb = Y_BACK - BACK
     tubes = []
@@ -543,7 +547,15 @@ def build(box_only=False):
     for x, z in SCREWS:
         tray = tray - cyl_y(x, z, SEAM_Y - 1, Y_BACK + 1, SCREW_R)
         tray = tray - cyl_y(x, z, Y_BACK - HEAD_DEPTH, Y_BACK + 1, HEAD_R)
-    tray = tray - union([cyl_y(x, z, SEAM_Y - LIP_H - 1, SEAM_Y + 0.5, BOSS_R + 0.4) for x, z in SCREWS])
+    # clear the lip round each front-shell boss AND its corbel web (the web runs 12 mm into the
+    # corner; clearing only the round boss left the lip corners hitting the webs, v3.1 fix)
+    clear = []
+    for (x, z), (_, _, sx, sz) in zip(SCREWS, arc_centres()):
+        d = 12.0 / sqrt(2)
+        ring = [(x + (BOSS_R + 0.4) * np.cos(a), z + (BOSS_R + 0.4) * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 48, endpoint=False)]
+        clear.append(Manifold.hull_points([(u + du, yy, v + dv) for u, v in ring
+                                           for yy in (SEAM_Y - LIP_H - 1, SEAM_Y + 0.5) for du, dv in ((0, 0), (sx * d, sz * d))]))
+    tray = tray - (union(clear) ^ body_xz(WALL - 0.01, SEAM_Y - LIP_H - 2, SEAM_Y + 1))
 
     adds, cuts = [], []
     for name, x0, z0, sx, sz, h in (VALVE, IRF_PUMP, IRF_VALVE, MT3608, MCP):
@@ -618,10 +630,11 @@ def fit_report(printed, refs):
     problems = []
     for i, a in enumerate(names):
         for b in names[i + 1:]:
-            if {a, b} in TOUCHING:
-                continue
+            # parts meant to touch or nest are still checked: touching gives ~0, a real clash
+            # gives volume (v3.1: the tray lip ran into the shell's boss webs, 122 mm3, and was
+            # missed while these pairs were skipped)
             v = (solids[a] ^ solids[b]).volume()
-            if v > 0.5:
+            if v > (2.0 if {a, b} in TOUCHING else 0.5):   # 2 mm3 = surface contact (light ring: ~0.01 mm round its rim)
                 problems.append((v, a, b))
     inside = body_xz(0, Y_FRONT - 2, Y_BACK)
     for n, s in refs.items():
