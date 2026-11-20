@@ -16,7 +16,7 @@ Made for the v4 build in `../phygital/WIRING.md`: CrowPanel ESP32 3.5" (portrait
 | Part | Print | What it holds |
 |---|---|---|
 | `front_shell` | face down, white PLA/PETG | screen window, button holes, 4 standoffs for the CrowPanel (M3 self-tapping), 4 for the button board (M2 self-tapping), 4 corner bosses for M3 heat-set inserts |
-| `rear_tray` | back down | two pump saddles on the round motor, each with a cable-tie channel behind the pump, fences for the valve, IRF520s, MCP23017 and MT3608, 4 M2 standoffs for the logic board, DC jack hole (left), Luer hole (right), exhaust vents (bottom), 4 screw tubes |
+| `rear_tray` | back down | two pump saddles on the round motor with cable-tie slots through the back wall (clear of the strap rails), fences for the valve, IRF520s, MCP23017 and MT3608, 4 M2 standoffs for the logic board, DC jack hole (left), Luer hole (right), exhaust vents (bottom), 4 screw tubes |
 | `strap_rail_left`, `strap_rail_right` | back down | a strap loop each (25 mm strap); the case screws clamp them to the back, so the tray's back stays flat for printing |
 | `power_cap`, `inflate_cap` | face down | button caps; the flange behind the face keeps them in |
 | `light_bezel` | flange down, translucent PETG | ring around the power button; glue the LED ring to its back |
@@ -24,11 +24,13 @@ Made for the v4 build in `../phygital/WIRING.md`: CrowPanel ESP32 3.5" (portrait
 **Assembly**
 1. Press 4 × M3 heat-set inserts into the front shell's corner bosses.
 2. Front shell: screw the CrowPanel on (4 × M3 × 6 self-tapping, screen against the window). Drop in the caps and the bezel, glue the LED ring behind the bezel, then screw the button board on (4 × M2 × 6). Drill the board's two side-middle holes to 2.2 mm: the ring overhangs its top corners.
-3. Rear tray: tie the pump into its saddles and the valve beside it, stick the flat boards into their fences (foam tape), screw the logic board onto its standoffs, fit the DC jack and Luer bulkhead.
+3. Rear tray: tie the pump into its saddles (ties through the back-wall slots), stick the valve and the flat boards into their fences (foam tape), screw the logic board onto its standoffs, fit the DC jack and Luer bulkhead.
 4. Wire between the two halves (the tray lip slides 3 mm into the front shell), lay the strap rails on the back, then close with 4 × M3 × 40 cap screws through the rails and the tray.
 5. Programming: open the case and plug a laptop into the CrowPanel's USB-C, or update over Wi-Fi (WIRING.md).
 
 **Printing: two plates.** `plate_1_front.3mf` (front shell, both caps, bezel) and `plate_2_back.3mf` (rear tray, both strap rails), each laid out on a 220 × 220 mm bed with every part on its widest flat face, no supports. The front shell and the tray are 140 × 128 mm each, so they only share one plate on a bed of about 300 × 300 mm or more. Print the bezel in translucent PETG (a separate plate or a filament change). The Rhino file shows each plate on its own `PRINT - plate_…` layer inside a bed outline.
+
+**Checked in PrusaSlicer** (`prusa-slicer-console --export-gcode --bed-shape 0x0,220x0,220x220,0x220 --dont-arrange plate_….3mf`): both plates slice in place without supports, about 4.6 h and 8.2 h at default settings. The only warning left is the 26 mm bridge over each strap loop, which prints fine as a normal bridge. The caps step out to their flange at 45°, and the tray lip sits on a steep ledge, so nothing starts in mid-air.
 
 **Checks the generator runs.** Every part is watertight, each plate fits the bed with every part on its widest face, and the fit report lists any overlap between printed parts, the reference parts (the pump as square head + round motor) and the plug keep-outs (J6/J7 plugs, 90° USB-C pigtail). It also checks that nothing opens through the back wall under a strap rail. Not checked: wires, air tubes, screw and insert lengths, room for fingers and tools. The current build reports none.
 

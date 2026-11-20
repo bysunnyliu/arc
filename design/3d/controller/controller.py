@@ -89,14 +89,14 @@ M2_PILOT_R = 0.8               # M2 self-tapping
 PUMP_HEAD, PUMP_HEAD_L = 25.4, 25.2    # head: square across, length
 PUMP_MOTOR_D, PUMP_MOTOR_L = 24.6, 30.8
 NOZZLE_L = 5.0
-PUMP_X, PUMP_Z0 = -51.3, 14.0          # axis, bottom of the head
-PUMP_BACK_GAP = 3.0                    # head to back wall: room for the cable ties behind the motor
+PUMP_X, PUMP_Z0 = -35.0, 14.0          # axis, bottom of the head (right of the left strap rail: its ties pass through the back wall)
+PUMP_BACK_GAP = 0.5                    # head to back wall
 TIE = (2.0, 4.0)                       # cable-tie channel: thickness x width (for ties up to 3.6 mm wide)
-VALVE = ("valve", -31.0, 12.0, 15.0, 35.0, 15.0)          # 0520-type mini 3-way valve: 35 x 15 x 15 mm
+VALVE = ("valve", -65.0, 12.0, 15.0, 35.0, 15.0)           # 0520-type mini 3-way valve: 35 x 15 x 15 mm; fence + foam tape
 IRF_PUMP = ("irf520_pump", 2.0, 8.0, 26.0, 34.0, 18.0)     # IRF520 module: 34 x 26 x 18 mm, holes 28.6 mm apart
 IRF_VALVE = ("irf520_valve", 30.0, 8.0, 26.0, 34.0, 18.0)
-MT3608 = ("mt3608", -31.0, 53.0, 17.0, 36.0, 8.0)
-MCP = ("mcp23017", -31.0, 94.0, 21.0, 26.0, 9.0)
+MT3608 = ("mt3608", 28.0, 96.0, 36.0, 17.0, 8.0)          # lying across, above the logic board
+MCP = ("mcp23017", 2.0, 94.0, 21.0, 26.0, 9.0)
 LOGIC = ("logic_board", 2.0, 48.0, 60.0, 40.0, 12.0)    # 4 x 6 cm perfboard, parts side toward the front
 LOGIC_STANDOFF = 3.0
 LOGIC_HOLE_IN = 2.0            # MEASURE: ELEGOO 4 x 6 cm corner holes
@@ -104,7 +104,7 @@ FENCE_T, FENCE_H, FENCE_GAP = 1.2, 2.5, 0.5
 
 DC_JACK = (-67.5, 9.0, 98.0)   # left wall: hole centre (wall, y, z)
 DC_HOLE_D, DC_BODY = 8.2, (15.0, 11.0)   # MEASURE: M8 panel jack; body length, nut across flats
-LUER = (67.5, 0.5, 20.0)       # right wall
+LUER = (67.5, 3.5, 20.0)       # right wall
 LUER_HOLE_D, LUER_BODY = 6.6, (11.0, 12.4)   # MEASURE: bulkhead thread; inside length, flange
 
 SCREWS = [(-63.5, 6.5), (63.5, 6.5), (-63.5, 121.5), (63.5, 121.5)]   # x, z
@@ -134,6 +134,11 @@ def cyl_y(x, z, y0, y1, r):
 
 def cyl_x(y, z, x0, x1, r):
     return Manifold.cylinder(x1 - x0, r, circular_segments=SEG).rotate((0, 90, 0)).translate((x0, y, z))
+
+
+def cone_y(x, z, y0, y1, r0, r1):
+    """Cone along Y: radius r0 at y0, r1 at y1."""
+    return Manifold.cylinder(y1 - y0, r1, r0, circular_segments=SEG).rotate((90, 0, 0)).translate((x, y1, z))
 
 
 def cyl_z(x, y, z0, z1, r):
@@ -264,6 +269,8 @@ def build():
     # buttons: bezel hole (power), cap hole (inflate)
     front = front - cyl_y(BTN_X, BTN_Z_POWER, Y_FRONT - 1, y_face_in + 0.01, BEZEL_D / 2 + 0.2)
     front = front - cyl_y(BTN_X, BTN_Z_INFLATE, Y_FRONT - 1, y_face_in + 0.01, CAP_D / 2 + 0.3)
+    k = (CAP_FLANGE_D - CAP_D) / 2 + 0.3     # countersink for the cap's 45 deg step
+    front = front - cone_y(BTN_X, BTN_Z_INFLATE, y_face_in - k, y_face_in + 0.01, CAP_D / 2 + 0.3, CAP_D / 2 + 0.3 + k + 0.01)
     # CrowPanel standoffs (screen glass rests on the inside of the face)
     y_pcb = y_face_in + LCD_T
     posts = [cyl_y(x, z, y_face_in - 0.5, y_pcb, 2.7) for x, z in holes_xz()]
@@ -286,6 +293,17 @@ def build():
     # ---------------- rear tray
     tray = shell ^ rear_half
     lip = body_xz(WALL + LIP_GAP, SEAM_Y - LIP_H, SEAM_Y + 0.01) - body_xz(WALL + LIP_GAP + LIP_T, SEAM_Y - LIP_H - 1, SEAM_Y + 1)
+    # steep ledge under the lip (about 27 deg from vertical), so it doesn't start in mid-air
+    # when the tray prints back-down
+    w = LIP_GAP + LIP_T
+    ledge_h = 2 * w
+    steps = 10
+    for i in range(steps):
+        inner = WALL + w * (1 - i / steps)
+        # every step starts at the seam, so neighbouring steps overlap instead of touching;
+        # the widest step is the shortest, giving a slope that leans into the wall
+        y1 = SEAM_Y + (i + 1) * ledge_h / steps
+        lip = lip + (body_xz(WALL - 0.3, SEAM_Y - 0.2, y1) - body_xz(inner, SEAM_Y - 1, y1 + 1))
     tray = tray + lip
     yb = Y_BACK - BACK
     tubes = [cyl_y(x, z, SEAM_Y, yb + 0.5, BOSS_R) for x, z in SCREWS]
@@ -309,20 +327,16 @@ def build():
     lh = [(x0 + dx, z0 + dz) for dx in (LOGIC_HOLE_IN, sx - LOGIC_HOLE_IN) for dz in (LOGIC_HOLE_IN, sz - LOGIC_HOLE_IN)]
     adds += [cyl_y(x, z, yb - LOGIC_STANDOFF, yb + 0.5, 2.6) for x, z in lh]
     cuts += [cyl_y(x, z, yb - LOGIC_STANDOFF - 1, yb - 0.6, M2_PILOT_R) for x, z in lh]
-    # pump: two saddles on the round motor (the square head would not fit a round cradle).
-    # Each saddle has a cable-tie channel running sideways through its base, behind the
-    # motor: the tie goes through it and round the front of the pump, so nothing has to
-    # pass through the back wall (where the left strap rail would sit on the knot).
+    # pump: two saddles on the round motor (the square head would not fit a round cradle),
+    # each with a cable-tie slot through the back wall on either side. The pump sits right
+    # of the left strap rail, so the ties' run across the outside of the back stays clear of it.
     yc, r = pump_axis_y(), PUMP_MOTOR_D / 2 + 0.3
     z_motor = PUMP_Z0 + PUMP_HEAD_L
-    for z in (z_motor + 4, z_motor + PUMP_MOTOR_L - 10):
-        saddle = box(PUMP_X - r - 3, yc, z, PUMP_X + r + 3, yb + 0.5, z + 6) - cyl_z(PUMP_X, yc, z - 1, z + 7, r)
-        tie = box(PUMP_X - r - 4, yb - 0.6 - TIE[0], z + 1, PUMP_X + r + 4, yb - 0.6, z + 1 + TIE[1])
-        adds.append(saddle - tie)
-    # cable-tie slots beside the valve
-    n, x0, z0, sx, sz, h = VALVE
-    for xs in (x0 - 3.5, x0 + sx + 0.5):
-        cuts.append(box(xs, yb - 1, z0 + sz / 2 - 2, xs + 3, Y_BACK + 1, z0 + sz / 2 + 2))
+    for z in (z_motor + 10, z_motor + PUMP_MOTOR_L - 10):
+        adds.append(box(PUMP_X - r - 3, yc, z, PUMP_X + r + 3, yb + 0.5, z + 6) - cyl_z(PUMP_X, yc, z - 1, z + 7, r))
+        for sx in (-1, 1):
+            xs = PUMP_X + sx * (r + 4.5)
+            cuts.append(box(xs - TIE[1] / 2 + 0.5, yb - 1, z + 1, xs + TIE[1] / 2 - 0.5, Y_BACK + 1, z + 1 + TIE[1]))
     tray = tray + (union(adds) ^ cavity)
     # DC jack (left wall) and Luer bulkhead (right wall)
     wx, y, z = DC_JACK
@@ -356,13 +370,15 @@ def build():
     for name, z in (("power_cap", BTN_Z_POWER), ("inflate_cap", BTN_Z_INFLATE)):
         y_front = Y_FRONT - CAP_PROUD
         y_back_of_face = y_face_in + (1.0 if name == "power_cap" else 0.0)  # behind the bezel flange
-        head = cyl_y(BTN_X, z, y_front, y_back_of_face, CAP_D / 2)
+        k = (CAP_FLANGE_D - CAP_D) / 2           # 45 deg step from the head out to the flange (prints without support)
+        head = cyl_y(BTN_X, z, y_front, y_back_of_face - k, CAP_D / 2)             + cone_y(BTN_X, z, y_back_of_face - k - 0.01, y_back_of_face, CAP_D / 2, CAP_FLANGE_D / 2)
         flange = cyl_y(BTN_X, z, y_back_of_face, y_back_of_face + 1.0, CAP_FLANGE_D / 2)
         stem = cyl_y(BTN_X, z, y_back_of_face + 1.0, y_act - 0.5, 2.0)
         caps[name] = head + flange + stem
     bezel = cyl_y(BTN_X, BTN_Z_POWER, Y_FRONT, y_face_in, BEZEL_D / 2) \
         + cyl_y(BTN_X, BTN_Z_POWER, y_face_in, y_ring0, BEZEL_FLANGE_D / 2) \
-        - cyl_y(BTN_X, BTN_Z_POWER, Y_FRONT - 1, y_ring0 + 1, BEZEL_ID / 2)
+        - cyl_y(BTN_X, BTN_Z_POWER, Y_FRONT - 1, y_ring0 + 1, BEZEL_ID / 2)         - cone_y(BTN_X, BTN_Z_POWER, y_ring0 - (CAP_FLANGE_D - BEZEL_ID) / 2 - 0.3, y_ring0 + 0.01,
+                 BEZEL_ID / 2, CAP_FLANGE_D / 2 + 0.31)
     # the inflate cap's flange sits right behind the face; the power cap's behind the bezel flange
     printed = {"front_shell": front, "rear_tray": tray, "power_cap": caps["power_cap"],
                "inflate_cap": caps["inflate_cap"], "light_bezel": bezel, **rails}
