@@ -15,7 +15,7 @@ Two shells that close with 4 x M3 screws:
     rear_tray     back wall with every other part on it, DC jack and Luer holes,
                   exhaust vents, 4 screw tubes
     strap_rail_left/right   two strips on the back, each with a strap loop; the case
-                  screws (M3 x 40 from the back) pass through them and clamp them
+                  screws (M3 x 35 from the back) pass through them and clamp them
 plus three small parts: power_cap, inflate_cap, light_bezel (translucent).
 
 Printing: two plates, each part flat on its widest face, no supports:
@@ -46,10 +46,10 @@ from manifold3d import CrossSection, Manifold
 # ---------------------------------------------------------------- body
 W, H = 140.0, 128.0            # outside width (X) and height (Z)
 Y_FRONT, Y_BACK = -26.0, 26.0  # outside front and back faces
-SEAM_Y = -6.0                  # where the front shell meets the rear tray
-WALL = 2.5                     # side, top, bottom walls
-FACE = 2.5                     # front face
-BACK = 2.5                     # back wall
+SEAM_Y = 1.5                   # where the front shell meets the rear tray: both print about 27.5 mm tall
+WALL = 2.0                     # side, top, bottom walls
+FACE = 2.0                     # front face
+BACK = 2.0                     # back wall
 CORNER_R = 9.0                 # rounded corners seen from the front
 LIP_T, LIP_H, LIP_GAP = 1.2, 3.0, 0.2   # tray lip slides into the front shell
 
@@ -102,15 +102,15 @@ LOGIC_STANDOFF = 3.0
 LOGIC_HOLE_IN = 2.0            # MEASURE: ELEGOO 4 x 6 cm corner holes
 FENCE_T, FENCE_H, FENCE_GAP = 1.2, 2.5, 0.5
 
-DC_JACK = (-67.5, 9.0, 98.0)   # left wall: hole centre (wall, y, z)
+DC_JACK = (-68.0, 12.0, 98.0)   # left wall: hole centre (wall, y, z)
 DC_HOLE_D, DC_BODY = 8.2, (15.0, 11.0)   # MEASURE: M8 panel jack; body length, nut across flats
-LUER = (67.5, 3.5, 20.0)       # right wall
+LUER = (68.0, 11.0, 20.0)       # right wall
 LUER_HOLE_D, LUER_BODY = 6.6, (11.0, 12.4)   # MEASURE: bulkhead thread; inside length, flange
 
 SCREWS = [(-63.5, 6.5), (63.5, 6.5), (-63.5, 121.5), (63.5, 121.5)]   # x, z
 BOSS_R = 4.0
 INSERT_R, INSERT_DEPTH = 2.0, 6.0      # M3 heat-set insert (4.0 mm hole)
-SCREW_R, HEAD_R, HEAD_DEPTH = 1.7, 3.1, 3.0   # M3 x 40 cap screw from the back, through a strap rail
+SCREW_R, HEAD_R, HEAD_DEPTH = 1.7, 3.1, 3.0   # M3 x 35 cap screw from the back, through a strap rail
 
 STRAP_W, STRAP_GAP = 26.0, 4.0  # strap loop opening (25 mm strap)
 RAIL_W, RAIL_T = 16.0, 5.0      # strap rails on the back (separate parts, so the tray prints flat on its back)
@@ -247,7 +247,9 @@ def front_ref():
 
 
 # ---------------------------------------------------------------- printed parts
-def build():
+def build(box_only=False):
+    """box_only: the rear tray without the holders inside (fences, pump saddles, logic-board
+    standoffs, tie slots), for a first test print of the box itself."""
     shell = body_xz(0, Y_FRONT, Y_BACK) - body_xz(WALL, Y_FRONT + FACE, Y_BACK - BACK)
     front_half = box(-100, Y_FRONT - 1, -10, 100, SEAM_Y, 200)
     rear_half = box(-100, SEAM_Y, -10, 100, Y_BACK + 1, 200)
@@ -288,6 +290,7 @@ def build():
         front = front - cyl_y(x, z, y_face_in, y_board + 1, M2_PILOT_R)
     for x, z in SCREWS:
         front = front - cyl_y(x, z, SEAM_Y - INSERT_DEPTH, SEAM_Y + 1, INSERT_R)
+        front = front - cyl_y(x, z, SEAM_Y - INSERT_DEPTH - 6, SEAM_Y, SCREW_R)   # room for the screw tip past the insert
     # lip groove is the gap between the shell wall and the tray lip: the tray lip sits inside the wall
 
     # ---------------- rear tray
@@ -337,6 +340,8 @@ def build():
         for sx in (-1, 1):
             xs = PUMP_X + sx * (r + 4.5)
             cuts.append(box(xs - TIE[1] / 2 + 0.5, yb - 1, z + 1, xs + TIE[1] / 2 - 0.5, Y_BACK + 1, z + 1 + TIE[1]))
+    if box_only:
+        adds, cuts = [], []
     tray = tray + (union(adds) ^ cavity)
     # DC jack (left wall) and Luer bulkhead (right wall)
     wx, y, z = DC_JACK
@@ -564,6 +569,13 @@ def main():
         print(f"{plate}: {', '.join(names)} -> fits {BED[0]:.0f} x {BED[1]:.0f} mm, each part on its widest face")
     write_rhino(meshes, ref_meshes, plates)
     print("wrote", RHINO_FILE.name)
+    # first test print: the box without the holders inside
+    box, _ = build(box_only=True)
+    box_meshes = {**meshes, "rear_tray": to_trimesh(box["rear_tray"].simplify(0.005))}
+    box_meshes["rear_tray"].export(OUT / "rear_tray_box_only.stl")
+    placed = layout_plate(box_meshes, dict(PLATES)["plate_2_back"])
+    trimesh.Scene(dict(placed)).export(OUT / "plate_2_back_box_only.3mf")
+    print(f"plate_2_back_box_only: tray without the inside holders, watertight={box_meshes['rear_tray'].is_watertight}")
     problems = fit_report(printed, refs)
     print("\nFit report:", "no overlaps" if not problems else f"{len(problems)} overlap(s)")
     for v, a, b in problems:
