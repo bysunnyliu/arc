@@ -4,6 +4,7 @@
 |---|---|
 | `arc_controller_enclosure.3dm` | Controller pod enclosure, in mm, organised in layers (below) |
 | `QuickSketch_Inflatable-Silicone.3dm` | Quick sketch of the inflatable silicone cushion (53 objects, one layer) |
+| `controller_v3_1/` | **Enclosure v3.1 for the 3.5" CrowPanel: printable, ready to slice.** Rhino file, print plates, generator, renders. See its README. |
 | `arc_pebble_imu.3dm` | The wearable IMU pebble, in mm: one design, printed twice. Generated, don't edit by hand (see below). |
 | `arc_pebble_imu.blend` | Blender scene of the two pebbles, used for `../renders/arc_pebble_v1_*`. Generated. |
 | `pebble/` | The generator scripts and the printable STL / 3MF parts |
