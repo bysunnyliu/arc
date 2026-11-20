@@ -58,16 +58,16 @@ BOARD = (59.5, 101.5)          # PCB, X x Z (portrait, USB-C edge up)
 BOARD_X0, BOARD_Z0 = 4.5, 12.0 # lower-left corner of the PCB, seen from the front
 PCB_T = 1.6
 LCD_T = 4.0                    # MEASURE: PCB front face to screen glass front
-LCD = (55.5, 84.5)             # MEASURE: glass outline, X x Z
-LCD_Z0 = 6.0                   # MEASURE: glass bottom edge above the PCB bottom edge
+LCD = (56.0, 86.4)             # glass outline, X x Z (Elecrow overview drawing, scaled from 101.5 x 59.5)
+LCD_Z0 = 7.6                   # glass bottom edge above the PCB bottom edge (same drawing)
 ACTIVE = (49.5, 74.0)          # visible area (datasheet 48.96 x 73.44) + 0.5 mm
-ACTIVE_DZ = 0.0                # MEASURE: active area offset inside the glass (up = +)
+ACTIVE_DZ = -3.1               # visible area sits 3.1 mm off-centre, away from the USB end (same drawing)
 BACK_KEEP = 10.0               # parts + plugs behind the PCB
-HOLES_IN = 3.2                 # mounting holes: centre this far in from each edge (from the photo)
+HOLES_IN = 3.8                 # mounting holes: centre this far in from each edge (same drawing)
 BOARD_SCREW_R = 1.3            # M3 self-tapping into the standoff
 SIDE_PLUGS = 12.0              # J6 / J7 plugs stick out of the left edge (seen from the front)
 USB_PLUG = 12.0                # 90 deg USB-C power pigtail above the top edge
-USB_X = 0.28                   # MEASURE: USB-C centre across the board width, from the left (front view)
+USB_X = 0.27                   # USB-C centre across the board width, from the left, front view (same drawing)
 
 # ---------------------------------------------------------------- buttons, ring, bezel
 BTN_X = -38.0                  # button column centre
@@ -92,11 +92,11 @@ NOZZLE_L = 5.0
 PUMP_X, PUMP_Z0 = -51.3, 14.0          # axis, bottom of the head
 PUMP_BACK_GAP = 3.0                    # head to back wall: room for the cable ties behind the motor
 TIE = (2.0, 4.0)                       # cable-tie channel: thickness x width (for ties up to 3.6 mm wide)
-VALVE = ("valve", -31.0, 12.0, 15.0, 27.0, 12.0)
-IRF_PUMP = ("irf520_pump", 2.0, 8.0, 24.5, 33.4, 17.0)
-IRF_VALVE = ("irf520_valve", 30.0, 8.0, 24.5, 33.4, 17.0)
-MT3608 = ("mt3608", -31.0, 46.0, 17.0, 36.0, 8.0)
-MCP = ("mcp23017", -31.0, 88.0, 21.0, 26.0, 9.0)
+VALVE = ("valve", -31.0, 12.0, 15.0, 35.0, 15.0)          # 0520-type mini 3-way valve: 35 x 15 x 15 mm
+IRF_PUMP = ("irf520_pump", 2.0, 8.0, 26.0, 34.0, 18.0)     # IRF520 module: 34 x 26 x 18 mm, holes 28.6 mm apart
+IRF_VALVE = ("irf520_valve", 30.0, 8.0, 26.0, 34.0, 18.0)
+MT3608 = ("mt3608", -31.0, 53.0, 17.0, 36.0, 8.0)
+MCP = ("mcp23017", -31.0, 94.0, 21.0, 26.0, 9.0)
 LOGIC = ("logic_board", 2.0, 48.0, 60.0, 40.0, 12.0)    # 4 x 6 cm perfboard, parts side toward the front
 LOGIC_STANDOFF = 3.0
 LOGIC_HOLE_IN = 2.0            # MEASURE: ELEGOO 4 x 6 cm corner holes
@@ -105,7 +105,7 @@ FENCE_T, FENCE_H, FENCE_GAP = 1.2, 2.5, 0.5
 DC_JACK = (-67.5, 9.0, 98.0)   # left wall: hole centre (wall, y, z)
 DC_HOLE_D, DC_BODY = 8.2, (15.0, 11.0)   # MEASURE: M8 panel jack; body length, nut across flats
 LUER = (67.5, 0.5, 20.0)       # right wall
-LUER_HOLE_D, LUER_BODY = 6.6, (12.0, 12.4)   # MEASURE: bulkhead thread; inside length, flange
+LUER_HOLE_D, LUER_BODY = 6.6, (11.0, 12.4)   # MEASURE: bulkhead thread; inside length, flange
 
 SCREWS = [(-63.5, 6.5), (63.5, 6.5), (-63.5, 121.5), (63.5, 121.5)]   # x, z
 BOSS_R = 4.0
@@ -167,7 +167,8 @@ def board_ref():
         "crowpanel_pcb": box(x0, y_pcb, z0, x0 + bx, y_pcb + PCB_T, z0 + bz),
         "crowpanel_lcd": box(lcd_x0, y_glass, z0 + LCD_Z0, lcd_x0 + LCD[0], y_pcb, z0 + LCD_Z0 + LCD[1]),
         "crowpanel_back_parts": box(x0 + 1, y_pcb + PCB_T, z0 + 1, x0 + bx - 1, y_pcb + PCB_T + BACK_KEEP, z0 + bz - 1),
-        "keepout_j6_j7_plugs": box(x0 - SIDE_PLUGS, y_pcb + PCB_T, z0 + 45, x0, y_pcb + PCB_T + 8, z0 + 95),
+        # UART0, I2C (J6), GPIO_D (J7) sit 36, 58 and 78 mm from the USB end, along the left edge
+        "keepout_j6_j7_plugs": box(x0 - SIDE_PLUGS, y_pcb + PCB_T, z0 + 17, x0, y_pcb + PCB_T + 8, z0 + 72),
         "keepout_usb_pigtail": box(x0 + bx * USB_X - 6, y_pcb - 1, z0 + bz, x0 + bx * USB_X + 6,
                                    y_pcb + PCB_T + 8, z0 + bz + USB_PLUG),
     }

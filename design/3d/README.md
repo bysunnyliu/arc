@@ -32,7 +32,9 @@ Made for the v4 build in `../phygital/WIRING.md`: CrowPanel ESP32 3.5" (portrait
 
 **Checks the generator runs.** Every part is watertight, each plate fits the bed with every part on its widest face, and the fit report lists any overlap between printed parts, the reference parts (the pump as square head + round motor) and the plug keep-outs (J6/J7 plugs, 90° USB-C pigtail). It also checks that nothing opens through the back wall under a strap rail. Not checked: wires, air tubes, screw and insert lengths, room for fingers and tools. The current build reports none.
 
-**Before printing, measure these (they are datasheet or v1 numbers, marked `MEASURE` in `controller.py`):** screen glass size and position on the 3.5" board, board thickness from PCB to glass, LED ring diameter, IRF520 / MCP23017 / MT3608 / valve footprints, perfboard hole positions, DC jack thread and body, Luer bulkhead thread.
+**Where the sizes come from.** CrowPanel 3.5": outline, mounting holes (3.8 mm in), screen glass and visible area, connector and USB-C positions from Elecrow's overview drawing. Pump: the measured v1 numbers (25.4 mm square head, 24.6 mm motor, 56 mm). IRF520: 34 × 26 × 18 mm (sellers' listings). Valve: a 0520-type mini 3-way valve, 35 × 15 × 15 mm.
+
+**Still to measure before printing (marked `MEASURE` in `controller.py`):** board thickness from PCB to screen glass, LED ring diameter, the valve you own (if it isn't 0520-type), MCP23017 and MT3608 footprints, perfboard hole positions, DC jack thread and body, Luer bulkhead thread.
 
 ```
 cd design/3d/controller
