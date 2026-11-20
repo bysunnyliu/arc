@@ -16,7 +16,7 @@ Made for the v4 build in `../phygital/WIRING.md`: CrowPanel ESP32 3.5" (portrait
 | Part | Print | What it holds |
 |---|---|---|
 | `front_shell` | face down, white PLA/PETG | screen window, button holes, 4 standoffs for the CrowPanel (M3 self-tapping), 4 for the button board (M2 self-tapping), 4 corner bosses for M3 heat-set inserts |
-| `rear_tray` | back down | pump saddles with cable-tie slots, fences for the valve, IRF520s, MCP23017 and MT3608, 4 M2 standoffs for the logic board, DC jack hole (left), Luer hole (right), exhaust vents (bottom), 4 screw tubes |
+| `rear_tray` | back down | two pump saddles on the round motor, each with a cable-tie channel behind the pump, fences for the valve, IRF520s, MCP23017 and MT3608, 4 M2 standoffs for the logic board, DC jack hole (left), Luer hole (right), exhaust vents (bottom), 4 screw tubes |
 | `strap_rail_left`, `strap_rail_right` | back down | a strap loop each (25 mm strap); the case screws clamp them to the back, so the tray's back stays flat for printing |
 | `power_cap`, `inflate_cap` | face down | button caps; the flange behind the face keeps them in |
 | `light_bezel` | flange down, translucent PETG | ring around the power button; glue the LED ring to its back |
@@ -30,7 +30,7 @@ Made for the v4 build in `../phygital/WIRING.md`: CrowPanel ESP32 3.5" (portrait
 
 **Printing: two plates.** `plate_1_front.3mf` (front shell, both caps, bezel) and `plate_2_back.3mf` (rear tray, both strap rails), each laid out on a 220 × 220 mm bed with every part on its widest flat face, no supports. The front shell and the tray are 140 × 128 mm each, so they only share one plate on a bed of about 300 × 300 mm or more. Print the bezel in translucent PETG (a separate plate or a filament change). The Rhino file shows each plate on its own `PRINT - plate_…` layer inside a bed outline.
 
-**Checks the generator runs.** Every part is watertight, each plate fits the bed with every part on its widest face, and the fit report lists any overlap between printed parts, the reference parts and the plug keep-outs (J6/J7 plugs, 90° USB-C pigtail). The current build reports none.
+**Checks the generator runs.** Every part is watertight, each plate fits the bed with every part on its widest face, and the fit report lists any overlap between printed parts, the reference parts (the pump as square head + round motor) and the plug keep-outs (J6/J7 plugs, 90° USB-C pigtail). It also checks that nothing opens through the back wall under a strap rail. Not checked: wires, air tubes, screw and insert lengths, room for fingers and tools. The current build reports none.
 
 **Before printing, measure these (they are datasheet or v1 numbers, marked `MEASURE` in `controller.py`):** screen glass size and position on the 3.5" board, board thickness from PCB to glass, LED ring diameter, IRF520 / MCP23017 / MT3608 / valve footprints, perfboard hole positions, DC jack thread and body, Luer bulkhead thread.
 

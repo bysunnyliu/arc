@@ -85,8 +85,13 @@ M2_PILOT_R = 0.8               # M2 self-tapping
 
 # ---------------------------------------------------------------- rear tray parts (on the back wall)
 # (name, x0, z0, size_x, size_z, height off the back wall)   MEASURE all of them
-PUMP_D, PUMP_L, NOZZLE_L = 25.4, 56.0, 5.0
-PUMP_X, PUMP_Z0 = -51.3, 14.0  # axis vertical, nozzle down
+# Pump (v1 model, "re-check 56 x 25.4 mm + 5 mm nozzle"): square head, round motor, axis vertical, nozzle down
+PUMP_HEAD, PUMP_HEAD_L = 25.4, 25.2    # head: square across, length
+PUMP_MOTOR_D, PUMP_MOTOR_L = 24.6, 30.8
+NOZZLE_L = 5.0
+PUMP_X, PUMP_Z0 = -51.3, 14.0          # axis, bottom of the head
+PUMP_BACK_GAP = 3.0                    # head to back wall: room for the cable ties behind the motor
+TIE = (2.0, 4.0)                       # cable-tie channel: thickness x width (for ties up to 3.6 mm wide)
 VALVE = ("valve", -31.0, 12.0, 15.0, 27.0, 12.0)
 IRF_PUMP = ("irf520_pump", 2.0, 8.0, 24.5, 33.4, 17.0)
 IRF_VALVE = ("irf520_valve", 30.0, 8.0, 24.5, 33.4, 17.0)
@@ -174,6 +179,11 @@ def holes_xz():
     return [(BOARD_X0 + dx, BOARD_Z0 + dz) for dx in (HOLES_IN, bx - HOLES_IN) for dz in (HOLES_IN, bz - HOLES_IN)]
 
 
+def pump_axis_y():
+    """Pump axis: the square head sits PUMP_BACK_GAP in front of the back wall."""
+    return Y_BACK - BACK - PUMP_BACK_GAP - PUMP_HEAD / 2
+
+
 def button_board_holes():
     """Bottom two corner holes, plus two at the middle of the long sides: the LED ring
     (37 mm) overhangs the top end of the 30 mm board, so posts at the top corners
@@ -201,9 +211,10 @@ def tray_ref():
         parts[name] = box(x0, yb - h, z0, x0 + sx, yb, z0 + sz)
     n, x0, z0, sx, sz, h = LOGIC
     parts[n] = box(x0, yb - LOGIC_STANDOFF - 1.6 - h, z0, x0 + sx, yb - LOGIC_STANDOFF, z0 + sz)
-    r = PUMP_D / 2
-    yc = yb - r - 0.5
-    parts["pump"] = cyl_z(PUMP_X, yc, PUMP_Z0, PUMP_Z0 + PUMP_L, r)
+    yc, h = pump_axis_y(), PUMP_HEAD / 2
+    z_motor = PUMP_Z0 + PUMP_HEAD_L
+    parts["pump_head"] = box(PUMP_X - h, yc - h, PUMP_Z0, PUMP_X + h, yc + h, z_motor)
+    parts["pump_motor"] = cyl_z(PUMP_X, yc, z_motor, z_motor + PUMP_MOTOR_L, PUMP_MOTOR_D / 2)
     parts["pump_nozzle"] = cyl_z(PUMP_X, yc, PUMP_Z0 - NOZZLE_L, PUMP_Z0, 2.5)
     wx, y, z = DC_JACK
     parts["dc_jack_body"] = cyl_x(y, z, wx, wx + DC_BODY[0], DC_BODY[1] / 2)
@@ -296,14 +307,16 @@ def build():
     lh = [(x0 + dx, z0 + dz) for dx in (LOGIC_HOLE_IN, sx - LOGIC_HOLE_IN) for dz in (LOGIC_HOLE_IN, sz - LOGIC_HOLE_IN)]
     adds += [cyl_y(x, z, yb - LOGIC_STANDOFF, yb + 0.5, 2.6) for x, z in lh]
     cuts += [cyl_y(x, z, yb - LOGIC_STANDOFF - 1, yb - 0.6, M2_PILOT_R) for x, z in lh]
-    # pump: two saddles with cable-tie slots through the back wall
-    r = PUMP_D / 2
-    yc = yb - r - 0.5
-    for z in (PUMP_Z0 + 10, PUMP_Z0 + PUMP_L - 12):
-        saddle = box(PUMP_X - r - 3, yc, z, PUMP_X + r + 3, yb + 0.5, z + 6) - cyl_z(PUMP_X, yc, z - 1, z + 7, r + 0.3)
-        adds.append(saddle)
-        for sx in (-1, 1):
-            cuts.append(box(PUMP_X + sx * (r + 4.5) - 1.5, yb - 1, z + 1, PUMP_X + sx * (r + 4.5) + 1.5, Y_BACK + 1, z + 5))
+    # pump: two saddles on the round motor (the square head would not fit a round cradle).
+    # Each saddle has a cable-tie channel running sideways through its base, behind the
+    # motor: the tie goes through it and round the front of the pump, so nothing has to
+    # pass through the back wall (where the left strap rail would sit on the knot).
+    yc, r = pump_axis_y(), PUMP_MOTOR_D / 2 + 0.3
+    z_motor = PUMP_Z0 + PUMP_HEAD_L
+    for z in (z_motor + 4, z_motor + PUMP_MOTOR_L - 10):
+        saddle = box(PUMP_X - r - 3, yc, z, PUMP_X + r + 3, yb + 0.5, z + 6) - cyl_z(PUMP_X, yc, z - 1, z + 7, r)
+        tie = box(PUMP_X - r - 4, yb - 0.6 - TIE[0], z + 1, PUMP_X + r + 4, yb - 0.6, z + 1 + TIE[1])
+        adds.append(saddle - tie)
     # cable-tie slots beside the valve
     n, x0, z0, sx, sz, h = VALVE
     for xs in (x0 - 3.5, x0 + sx + 0.5):
@@ -378,6 +391,16 @@ def fit_report(printed, refs):
         out = s.volume() - (s ^ inside).volume()
         if n not in ("dc_jack_body",) and out > 0.5:
             problems.append((out, n, "outside the case"))
+    # nothing may open through the back wall under a strap rail (a cable-tie knot there
+    # would lift the rail); only the two screw holes are allowed
+    tray = printed["rear_tray"]
+    for name in ("strap_rail_left", "strap_rail_right"):
+        x0, _, z0, x1, _, z1 = printed[name].bounding_box()
+        wall = box(x0, Y_BACK - BACK, z0, x1, Y_BACK, z1) ^ body_xz(0, Y_BACK - BACK, Y_BACK)
+        holes = 2 * np.pi * SCREW_R ** 2 * BACK
+        missing = wall.volume() - (wall ^ tray).volume() - holes
+        if missing > 1.0:
+            problems.append((missing, "rear_tray back wall", f"opening under {name}"))
     return sorted(problems, reverse=True)
 
 
