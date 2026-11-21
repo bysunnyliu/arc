@@ -9,10 +9,10 @@ Renders, Rhino files, the Phygital Studio project, brand assets and wiring diagr
 | `arc_controller_v4_front34L_hq.png` | Same, three-quarter view from the left (USB-C side) |
 | `arc_controller_fit_cutaway_labelled.png` | Inside the pod, rear shell removed, every part labelled |
 | `arc_controller_fit_exploded_labelled.png` | Exploded view: front panel → front shell → boards → rear shell |
-| `arc_pebble_v1_front34_forest_hq.png` | The two IMU pebbles, closed, three-quarter view, LED caps lit. All pebble renders are on the brand Forest backdrop. |
-| `arc_pebble_v1_top_forest_hq.png` | Same two pebbles from the top: the light window is on the top surface only |
-| `arc_pebble_v1_open_forest_hq.png` | One pebble closed, one opened: lid set aside, placeholder IMU board in its pocket |
-| `arc_pebble_v1_leg_forest_hq.png` | The two pebbles worn on a seated mannequin leg, one on the thigh and one on the shin (Clinic-blue straps) |
+| `arc_pebble_v2_front34_forest_hq.png` | The two IMU pebbles, closed, three-quarter view, LED caps lit. All pebble renders are on the brand Forest backdrop. |
+| `arc_pebble_v2_top_forest_hq.png` | Same two pebbles from the top: the light window is on the top surface only |
+| `arc_pebble_v2_open_forest_hq.png` | One pebble closed, one opened: lid set aside, placeholder IMU board in its pocket |
+| `arc_pebble_v2_leg_forest_hq.png` | The two pebbles worn on a seated mannequin leg, one on the thigh and one on the shin (Clinic-blue straps) |
 
 The renders and the fit study were made for the **2.8" CrowPanel Advance**. The build now uses the **CrowPanel ESP32 3.5"**, so the screen window and inside layout will change in the next enclosure version. The hero renders also predate the Luer air port and the printed screen border.
 

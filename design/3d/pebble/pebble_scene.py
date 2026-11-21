@@ -19,7 +19,7 @@ hand and leg default to the Forest backdrop.
 
 --bg picks the backdrop: studio (the controller renders' warm white), or a
 brand colour: forest, mint, teal, blue, linen. Non-studio backdrops add the
-colour to the file name, e.g. arc_pebble_v1_hand_forest_hq.png.
+colour to the file name, e.g. arc_pebble_v2_hand_forest_hq.png.
 
 Style matched to renders/arc_controller_v4_*_hq.png: seamless warm-white to
 cool-grey backdrop, big soft lights, 90 mm lens, 3000 x 2400 PNG. Cycles on
@@ -41,7 +41,7 @@ from pebble_leg import make_leg, mounts  # noqa: E402
 HERE = Path(__file__).resolve().parent
 BLEND = HERE.parent / "arc_pebble_imu.blend"
 RENDERS = HERE.parent.parent / "renders"
-NAME = "arc_pebble_v1_{view}{bg}_hq.png"
+NAME = "arc_pebble_v2_{view}{bg}_hq.png"
 
 # arc palette (design/README.md)
 SHELL = "#EDEAE3"
@@ -136,19 +136,12 @@ def import_part(name, mat):
 
 
 def imu_board(mats):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(1, -9, 2 + 0.8))
-    board = bpy.context.object
+    """XIAO MG24 Sense and its LiPo, from the reference STLs pebble.py writes."""
+    board = import_part("ref_xiao_mg24", mats["pcb"])
     board.name = "imu_board"
-    board.scale = (25, 20, 1.6)
-    board.data.materials.append(mats["pcb"])
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(1, -9, 3.6 + 0.5))
-    chip = bpy.context.object
-    chip.name = "imu_chip"
-    chip.scale = (4, 4, 1)
-    chip.data.materials.append(mats["chip"])
-    chip.parent = board
-    chip.matrix_parent_inverse = board.matrix_world.inverted()
-    return [board, chip]
+    battery = import_part("ref_battery", mats["chip"])
+    battery.name = "battery"
+    return [board, battery]
 
 
 def pebble(tag, mats, x, y, rot, opened=False, matrix=None):
@@ -158,10 +151,10 @@ def pebble(tag, mats, x, y, rot, opened=False, matrix=None):
     base = import_part("pebble_base", mats["shell"])
     lid = import_part("pebble_lid", mats["shell"])
     cap = import_part("pebble_cap", mats["cap"])
-    board, chip = imu_board(mats)
-    for obj in (base, lid, cap, board, chip):
+    board, battery = imu_board(mats)
+    for obj in (base, lid, cap, board, battery):
         obj.name = f"{obj.name}_{tag}"
-    for obj in (base, lid, cap, board):
+    for obj in (base, lid, cap, board, battery):
         obj.parent = root
     if opened:
         # lid lifted off and set down to the left of the base, roof up.
