@@ -75,6 +75,7 @@ WIRE_GAP = 6.0                 # notch at the far end of the frame for the batte
 # the floor above the board. 402025 = 4 x 20 x 25 mm, about 150 mAh: MEASURE yours.
 BATTERY = (25.0, 20.0, 4.0)    # (x, y, z)
 BATTERY_CLEAR = 0.5
+BATTERY_MARGIN = 0.4           # at least this much room to the curved wall: cells vary in size
 BATTERY_FENCE = 1.5            # height of the locating fence around it
 
 BOSSES = [(-15.5, -12.0), (17.5, -12.0)]   # strap-clip bosses, blind holes from the back
@@ -178,7 +179,7 @@ def build():
 
     # XIAO: USB-C end toward the bottom (-Y) wall, receptacle face USB_RECESS
     # behind the outside. The PCB corners then reach into the curved wall, so
-    # the wall gets a shallow relief for them on the inside.
+    # the wall gets a shallow relief for them on the inside, open to the top.
     bx, by, bz = BOARD
     uw, uh = USB
     z_pcb = FLOOR + BOARD_LIFT
@@ -193,7 +194,9 @@ def build():
     thin = (pcb_cs.offset(RELIEF_WALL, JoinType.Miter).translate((BOARD_X, cy))
             - body.slice(z_pcb)).area()
     assert thin < 0.01, f"PCB corners leave less than {RELIEF_WALL} mm of wall ({thin:.1f} mm2)"
-    relief = prism(pcb_cs.offset(0.1, JoinType.Miter), z_pcb - 0.3, z_pcb + bz + 0.3).translate((BOARD_X, cy, 0))
+    # the relief runs up through the lip so the board drops straight in from above
+    relief = prism(pcb_cs.offset(0.1, JoinType.Miter), z_pcb - 0.3,
+                   SEAM_Z + LIP_H + 0.5).translate((BOARD_X, cy, 0))
     recess = USB_RECESS
 
     # base: lower shell + lip + XIAO pocket + battery fence + bosses, minus USB port and clip holes
@@ -204,18 +207,20 @@ def build():
     pocket = (frame + ledge).translate((BOARD_X, cy, 0))
     y_far = cy + by / 2 + POCKET_CLEAR       # frame end toward the battery
     usb_end = Manifold.cube((bx + 4, 6, 10)).translate((BOARD_X - bx / 2 - 2, y_pcb - 6 + 0.5, 0))
-    wires = Manifold.cube((WIRE_GAP, POCKET_WALL + 2, 10)).translate(
-        (BOARD_X - WIRE_GAP / 2, y_far - 1, 0))
+    wires = Manifold.cube((WIRE_GAP, POCKET_WALL + 3, 10)).translate(   # through frame and ledge
+        (BOARD_X - WIRE_GAP / 2, y_far - 2, 0))
     pocket = pocket - usb_end - wires
 
     batx, baty, batz = BATTERY
     bat_cs = CrossSection.square((batx, baty), True)
     floor_cs = cavity.slice(FLOOR + 0.1)
-    yb = y_far + POCKET_WALL + 0.8 + BATTERY_CLEAR + baty / 2
+    yb = y_far + POCKET_WALL + 0.3 + BATTERY_CLEAR + baty / 2
     best = max(np.arange(-8, 8.01, 0.25),
                key=lambda x: -(bat_cs.offset(BATTERY_CLEAR + 0.3, JoinType.Miter)
                                .translate((x, yb)) - floor_cs).area() - abs(x) * 1e-3)
     battery = Manifold.cube(BATTERY, True).translate((best, yb, FLOOR + batz / 2))
+    squeeze = (bat_cs.offset(BATTERY_MARGIN, JoinType.Round).translate((best, yb)) - floor_cs).area()
+    assert squeeze < 0.01, f"battery closer than {BATTERY_MARGIN} mm to the wall ({squeeze:.1f} mm2)"
     hold = bat_cs.offset(BATTERY_CLEAR, JoinType.Miter)
     fence = prism(hold.offset(1.0, JoinType.Miter) - hold, FLOOR, FLOOR + BATTERY_FENCE)
     fence = fence.translate((best, yb, 0))
@@ -272,6 +277,9 @@ def build():
                         (bosses, pocket, "boss / XIAO pocket")):
         clash = (a ^ b).volume()
         assert clash < 0.01, f"{label} overlap {clash:.2f} mm3 at {(a ^ b).bounding_box()}"
+    for dz in np.arange(0.25, SEAM_Z + LIP_H, 0.25):
+        stuck = (xiao.translate((0, 0, dz)) ^ base).volume()
+        assert stuck < 0.01, f"XIAO can't drop into its pocket: hits the base {dz:.2f} mm up ({stuck:.2f} mm3)"
     print(f"XIAO centre ({BOARD_X:.1f}, {cy:.1f}), USB-C {recess:.2f} mm behind the outside, "
           f"battery centre ({best:.2f}, {yb:.1f})")
     spill = (cap_cs.offset(CAP_FIT, JoinType.Round) - body.slice(CAP_MIN_Z)).area()
