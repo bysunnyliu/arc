@@ -707,6 +707,8 @@ PRINT_POSE = {"front_shell": 90, "front_panel": 90, "rear_tray": -90, "power_cap
               "strap_mount_left": (0, 90), "strap_mount_right": (0, -90), "back_clip": (0, 90)}   # (about X, about Y): wall face down
 PLATES = [("plate_1_front_shell", ["front_shell"]),
           ("plate_2_rear_tray", ["rear_tray"]),
+          # breadboard build: reprint the tray with the two strap mounts and the back clip beside it
+          ("plate_2_rear_tray_with_mounts", ["rear_tray", "strap_mount_left", "strap_mount_right", "back_clip"]),
           ("plate_3_front_panel", ["front_panel"]),
           ("plate_4_small_parts", ["power_cap", "inflate_cap", "light_ring", "cap_washer_power", "cap_washer_inflate",
                                    "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip"])]
@@ -769,6 +771,9 @@ def layout_plate(meshes, names):
     x, y, row_h = x0, 0.0, 0.0
     for n in names[1:]:
         t = print_pose(meshes[n], PRINT_POSE[n])
+        if t.bounds[1][0] > BED[0] - 2 * BED_MARGIN - x0:      # too long for the column beside the big part:
+            t.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (0, 0, 1)))   # turn it on the bed
+            t.apply_translation(-t.bounds[0])
         w, d = t.bounds[1][0], t.bounds[1][1]
         if x + w > BED[0] - 2 * BED_MARGIN:
             x, y, row_h = x0, y + row_h + GAP, 0.0
