@@ -14,7 +14,9 @@ as ../arc_pebble_imu.blend and renders into ../../renders/.
 Views: front34 (both closed, three-quarter), top (top-down, caps glowing),
 open (one closed, one open with the IMU board showing), hand (next to an
 adult-size mannequin hand for scale), leg (worn on a seated mannequin leg,
-one pebble on the thigh and one on the shin, on Clinic-blue straps).
+one pebble on the thigh and one on the shin, on Clinic-blue straps),
+sleeve_side / sleeve_front34 / sleeve_detail (the pair on a bent knit knee
+sleeve with no leg inside, ghost-mannequin style; see pebble_sleeve.py).
 hand and leg default to the Forest backdrop.
 
 --bg picks the backdrop: studio (the controller renders' warm white), or a
@@ -37,11 +39,13 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pebble_hand import make_hand  # noqa: E402
 from pebble_leg import make_leg, mounts  # noqa: E402
+import pebble_sleeve  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 BLEND = HERE.parent / "arc_pebble_imu.blend"
 RENDERS = HERE.parent.parent / "renders"
 NAME = "arc_pebble_v2_{view}{bg}_hq.png"
+SLEEVE_VIEWS = ("sleeve_side", "sleeve_front34", "sleeve_detail")
 
 # arc palette (design/README.md)
 SHELL = "#EDEAE3"
@@ -52,6 +56,9 @@ PCB = "#1F6B4F"
 CHIP = "#202422"
 HAND = "#D9C2A7"       # neutral mannequin / clay tone (hand and leg)
 STRAP = "#3466D6"      # Clinic blue, same as the controller strap
+KNIT = ("#B3ADA2", "#CDC8BE")   # linen-grey heather knit: dark and light yarn
+KNIT_INSIDE = "#8A857C"
+SADDLE = "#8E8980"     # silicone saddle under each pebble on the sleeve
 
 # backdrop: (floor colour, world colour) - brand colours from brand/arc_brand_kit_01.png
 BACKDROPS = {
@@ -95,6 +102,92 @@ def principled(name, color, rough, **kw):
     return mat
 
 
+def knit_material(name, dark, light, inside=False):
+    """Heather knit on the sleeve's mm UVs: 1x1 rib with stitch rows, 2x2 rib on the cuffs."""
+    mat = bpy.data.materials.new(name)
+    nt = mat.node_tree
+    nodes, links = nt.nodes, nt.links
+    bsdf = nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 0.9
+    bsdf.inputs["Sheen Weight"].default_value = 0.0 if inside else 0.7
+    bsdf.inputs["Sheen Roughness"].default_value = 0.45
+    bsdf.inputs["Sheen Tint"].default_value = (1.0, 0.98, 0.95, 1.0)
+
+    def node(kind, **inputs):
+        n = nodes.new(kind)
+        for k, v in inputs.items():
+            if k == "operation":
+                n.operation = v
+            else:
+                n.inputs[k].default_value = v
+        return n
+
+    def math_op(op, a, b=None):
+        n = nodes.new("ShaderNodeMath")
+        n.operation = op
+        for i, x in enumerate((a, b)):
+            if x is None:
+                continue
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = x
+            else:
+                links.new(x, n.inputs[i])
+        return n.outputs[0]
+
+    uv = nodes.new("ShaderNodeUVMap")
+    uv.uv_map = "knit"
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(uv.outputs["UV"], sep.inputs[0])
+    u, v = sep.outputs["X"], sep.outputs["Y"]
+
+    def wave(coord, pitch):   # 0..1 ridges
+        s = math_op("SINE", math_op("MULTIPLY", coord, 2 * math.pi / pitch))
+        return math_op("ADD", math_op("MULTIPLY", s, 0.5), 0.5)
+
+    # body: wales 1.5 mm apart, stitch rows 1.1 mm, rows offset per wale reads as V loops
+    wales = math_op("POWER", wave(u, 1.5), 0.6)
+    rows = wave(math_op("ADD", v, math_op("MULTIPLY", wave(u, 3.0), 0.55)), 1.1)
+    body = math_op("MULTIPLY", wales, math_op("ADD", math_op("MULTIPLY", rows, 0.45), 0.55))
+    # cuffs: deeper 2x2 rib, 3.2 mm pitch
+    cuff = math_op("POWER", wave(u, 3.2), 0.8)
+    d_end = math_op("MINIMUM", math_op("SUBTRACT", v, pebble_sleeve.S0), math_op("SUBTRACT", pebble_sleeve.S1, v))
+    in_cuff = math_op("GREATER_THAN", pebble_sleeve.CUFF, d_end)
+    height = nodes.new("ShaderNodeMix")
+    height.data_type = "FLOAT"
+    links.new(in_cuff, height.inputs["Factor"])
+    links.new(body, height.inputs["A"])
+    links.new(cuff, height.inputs["B"])
+
+    # yarn fuzz
+    tex = nodes.new("ShaderNodeTexCoord")
+    fuzz = node("ShaderNodeTexNoise", Scale=4.0, Detail=8.0, Roughness=0.7)
+    links.new(tex.outputs["Object"], fuzz.inputs["Vector"])
+    h = math_op("ADD", height.outputs["Result"], math_op("MULTIPLY", fuzz.outputs["Fac"], 0.25))
+    bump = node("ShaderNodeBump", Strength=0.45 if not inside else 0.25, Distance=0.6)
+    links.new(h, bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    # heather: two yarn tones mixed with a stretched noise, darker in the grooves
+    heather = node("ShaderNodeTexNoise", Scale=1.6, Detail=4.0)
+    mapping = node("ShaderNodeMapping", Scale=(1.0, 0.25, 1.0))
+    links.new(uv.outputs["UV"], mapping.inputs["Vector"])
+    links.new(mapping.outputs["Vector"], heather.inputs["Vector"])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.38
+    ramp.color_ramp.elements[0].color = lin(dark)
+    ramp.color_ramp.elements[1].position = 0.62
+    ramp.color_ramp.elements[1].color = lin(light)
+    links.new(heather.outputs["Fac"], ramp.inputs["Fac"])
+    shade = nodes.new("ShaderNodeMix")
+    shade.data_type = "RGBA"
+    shade.blend_type = "MULTIPLY"
+    links.new(math_op("SUBTRACT", 1.0, math_op("MULTIPLY", h, 0.35)), shade.inputs["Factor"])
+    links.new(ramp.outputs["Color"], shade.inputs["A"])
+    shade.inputs["B"].default_value = (0.55, 0.53, 0.5, 1.0)
+    links.new(shade.outputs["Result"], bsdf.inputs["Base Color"])
+    return mat
+
+
 def materials():
     return {
         # satin printed-and-finished shell; a touch of subsurface so edges read soft
@@ -113,6 +206,11 @@ def materials():
             "Subsurface Weight": 0.35, "Subsurface Radius": (3.0, 1.5, 0.9),
             "Subsurface Scale": 1.0}),
         "strap": principled("strap_silicone", STRAP, 0.5),
+        "knit": knit_material("knit_linen_grey", *KNIT),
+        "knit_inside": knit_material("knit_inside", KNIT_INSIDE, KNIT[0], inside=True),
+        "saddle": principled("saddle_silicone", SADDLE, 0.55, **{
+            "Subsurface Weight": 0.2, "Subsurface Radius": (1.5, 1.0, 0.8),
+            "Subsurface Scale": 1.0}),
     }
 
 
@@ -244,6 +342,12 @@ def camera(scene, view):
     data.clip_end = 10000
     cam = bpy.data.objects.new("cam", data)
     scene.collection.objects.link(cam)
+    if view in SLEEVE_VIEWS:
+        data.lens, loc, target = sleeve_camera(view)
+        cam.location = loc
+        cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+        scene.camera = cam
+        return
     if view == "top":
         data.lens = 90
         cam.location = (0, 0, 470)
@@ -262,6 +366,44 @@ def camera(scene, view):
         target = (-10, 8, 7) if view == "front34" else (-14, 2, 4)
     cam.rotation_euler = (Vector(target) - Vector(cam.location)).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
+
+
+def sleeve_camera(view):
+    """(lens, location, target) in world mm; the sleeve is turned so the knee points to +X."""
+    rot = pebble_sleeve.display_rotation()
+    if view == "sleeve_detail":
+        thigh = rot @ pebble_sleeve.mounts()["thigh"]
+        p = thigh.translation
+        out = thigh.col[2].xyz
+        loc = p + out * 260 + Vector((0, 0, 90)) + thigh.col[1].xyz * -40
+        return 100, loc, p + out * 6
+    centre = sleeve_centre()
+    if view == "sleeve_side":
+        # a little from above and behind, so the thigh opening shows the empty inside
+        return 60, centre + Vector((155, -1090, 520)), centre + Vector((0, 0, -32))
+    return 60, centre + Vector((710, -910, 465)), centre + Vector((-5, 0, -15))
+
+
+def sleeve_centre():
+    """Middle of the turned sleeve's bounding box (the knee sits ~90 mm right of it)."""
+    return pebble_sleeve.display_rotation() @ pebble_sleeve.knee_point() + Vector((-87, 0, 9))
+
+
+def sleeve_scene(mats):
+    """Ghost-mannequin knit sleeve with both pebbles on their saddles, turned for display."""
+    root = bpy.data.objects.new("sleeve_root", None)
+    bpy.context.collection.objects.link(root)
+    parts = [pebble_sleeve.make_sleeve(mats["knit"], mats["knit_inside"])]
+    parts += pebble_sleeve.make_pads(mats["saddle"])
+    for tag, m in zip("AB", pebble_sleeve.mounts().values()):
+        parts.append(pebble(tag, mats, 0, 0, 0, matrix=m))
+    for obj in parts:
+        obj.parent = root
+    root.matrix_world = pebble_sleeve.display_rotation()
+    bpy.context.view_layer.update()
+    sleeve = parts[0]
+    zs = [(sleeve.matrix_world @ Vector(c)).z for c in sleeve.bound_box]
+    return min(zs)
 
 
 def render_settings(scene, samples, width):
@@ -290,7 +432,12 @@ def build(view, samples, width, bg):
     mats = materials()
     floor, sky = BACKDROPS[bg]
     mats["floor"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = lin(floor)
-    if view == "leg":
+    if view in SLEEVE_VIEWS:
+        low = sleeve_scene(mats)
+        centre = sleeve_centre()
+        backdrop(mats, drop=-(low - 80), scale=2.0)
+        lights(scale=2.2, centre=tuple(centre))
+    elif view == "leg":
         make_leg(mats["hand"], mats["strap"])
         for tag, m in zip("AB", mounts().values()):
             pebble(tag, mats, 0, 0, 0, matrix=m)
@@ -308,6 +455,8 @@ def build(view, samples, width, bg):
     world(scene, sky)
     camera(scene, view)
     render_settings(scene, samples, width)
+    if view in SLEEVE_VIEWS:
+        scene.view_settings.exposure = 0.6   # mid-grey knit fills most of the frame
     return scene
 
 

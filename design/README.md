@@ -13,6 +13,9 @@ Renders, Rhino files, the Phygital Studio project, brand assets and wiring diagr
 | `arc_pebble_v2_top_forest_hq.png` | Same two pebbles from the top: the light window is on the top surface only |
 | `arc_pebble_v2_open_forest_hq.png` | One pebble closed, one opened: lid set aside, placeholder IMU board in its pocket |
 | `arc_pebble_v2_leg_forest_hq.png` | The two pebbles worn on a seated mannequin leg, one on the thigh and one on the shin (Clinic-blue straps) |
+| `arc_pebble_v2_sleeve_side_hq.png` | The two pebbles on a bent knit knee sleeve, no leg inside (ghost mannequin), outer side, looking into the empty thigh opening. Linen-grey knit, light studio backdrop. |
+| `arc_pebble_v2_sleeve_front34_hq.png` | Same sleeve from the front three-quarter: kneecap ring, both pebbles on their silicone saddles |
+| `arc_pebble_v2_sleeve_detail_hq.png` | Close-up of the thigh pebble on its saddle, showing the knit |
 
 The renders and the fit study were made for the **2.8" CrowPanel Advance**. The build now uses the **CrowPanel ESP32 3.5"**, so the screen window and inside layout will change in the next enclosure version. The hero renders also predate the Luer air port and the printed screen border.
 
