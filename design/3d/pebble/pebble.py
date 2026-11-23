@@ -370,14 +370,19 @@ def write_plates(meshes):
     plates = {
         "pebble_plate_white": [(n, i) for n in ("pebble_base", "pebble_lid") for i in range(PRINT_QTY)],
         "pebble_plate_cap": [("pebble_cap", i) for i in range(PRINT_QTY)],
+        # everything for a set in one print: bases, lids and caps. In the slicer give the caps
+        # the translucent filament (AMS / MMU), or print them white if you have one filament.
+        "pebble_plate_all": [(n, i) for n in ("pebble_base", "pebble_lid", "pebble_cap") for i in range(PRINT_QTY)],
     }
     for plate, items in plates.items():
         cols = PRINT_QTY
         rows = (len(items) + cols - 1) // cols
         scene, placed = trimesh.Scene(), []
+        # mixed parts: one cell size for all, so a small cap doesn't pull the next row in
+        cell = np.max([flat[n].extents for n, _ in items], axis=0)
         for k, (name, i) in enumerate(items):
             tm = flat[name].copy()
-            size = tm.extents
+            size = tm.extents if len({n for n, _ in items}) <= 2 else cell
             r, c = divmod(k, cols)
             tm.apply_translation(((c - (cols - 1) / 2) * (size[0] + PLATE_GAP),
                                   ((rows - 1) / 2 - r) * (size[1] + PLATE_GAP), 0))
