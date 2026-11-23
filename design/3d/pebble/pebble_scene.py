@@ -16,7 +16,9 @@ open (one closed, one open with the IMU board showing), hand (next to an
 adult-size mannequin hand for scale), leg (worn on a seated mannequin leg,
 one pebble on the thigh and one on the shin, on Clinic-blue straps),
 sleeve_side / sleeve_front34 / sleeve_detail (the pair on a bent knit knee
-sleeve with no leg inside, ghost-mannequin style; see pebble_sleeve.py).
+sleeve with no leg inside, ghost-mannequin style; see pebble_sleeve.py),
+sleeve_cushion (the sleeve lying down over the inflatable knee cushion;
+see pebble_cushion.py).
 hand and leg default to the Forest backdrop.
 
 --bg picks the backdrop: studio (the controller renders' warm white), or a
@@ -39,13 +41,15 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pebble_hand import make_hand  # noqa: E402
 from pebble_leg import make_leg, mounts  # noqa: E402
+import pebble_cushion  # noqa: E402
 import pebble_sleeve  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 BLEND = HERE.parent / "arc_pebble_imu.blend"
 RENDERS = HERE.parent.parent / "renders"
 NAME = "arc_pebble_v2_{view}{bg}_hq.png"
-SLEEVE_VIEWS = ("sleeve_side", "sleeve_front34", "sleeve_detail")
+SLEEVE_VIEWS = ("sleeve_side", "sleeve_front34", "sleeve_detail", "sleeve_cushion")
+CUSHION_BEND = 40.0    # sleeve_cushion: gentle lying-down knee bend over the wedge
 
 # arc palette (design/README.md)
 SHELL = "#EDEAE3"
@@ -59,6 +63,7 @@ STRAP = "#3466D6"      # Clinic blue, same as the controller strap
 KNIT = ("#B3ADA2", "#CDC8BE")   # linen-grey heather knit: dark and light yarn
 KNIT_INSIDE = "#8A857C"
 SADDLE = "#8E8980"     # silicone saddle under each pebble on the sleeve
+CUSHION = "#F5F3EF"    # white inflatable knee cushion
 
 # backdrop: (floor colour, world colour) - brand colours from brand/arc_brand_kit_01.png
 BACKDROPS = {
@@ -208,6 +213,12 @@ def materials():
         "strap": principled("strap_silicone", STRAP, 0.5),
         "knit": knit_material("knit_linen_grey", *KNIT),
         "knit_inside": knit_material("knit_inside", KNIT_INSIDE, KNIT[0], inside=True),
+        "cushion": principled("cushion_inflatable", CUSHION, 0.38, **{
+            "Subsurface Weight": 0.25, "Subsurface Radius": (2.0, 1.6, 1.2),
+            "Subsurface Scale": 1.0, "Coat Weight": 0.25, "Coat Roughness": 0.3}),
+        "seam": principled("cushion_seam", "#ECE9E3", 0.3),
+        "tube": principled("air_tube_clear", "#F4F6F7", 0.08, **{
+            "Transmission Weight": 1.0, "IOR": 1.48}),
         "saddle": principled("saddle_silicone", SADDLE, 0.55, **{
             "Subsurface Weight": 0.2, "Subsurface Radius": (1.5, 1.0, 0.8),
             "Subsurface Scale": 1.0}),
@@ -377,6 +388,8 @@ def sleeve_camera(view):
         out = thigh.col[2].xyz
         loc = p + out * 260 + Vector((0, 0, 90)) + thigh.col[1].xyz * -40
         return 100, loc, p + out * 6
+    if view == "sleeve_cushion":
+        return 55, Vector((420, -900, 270)), Vector((5, -20, 100))
     centre = sleeve_centre()
     if view == "sleeve_side":
         # a little from above and behind, so the thigh opening shows the empty inside
@@ -389,8 +402,12 @@ def sleeve_centre():
     return pebble_sleeve.display_rotation() @ pebble_sleeve.knee_point() + Vector((-87, 0, 9))
 
 
-def sleeve_scene(mats):
-    """Ghost-mannequin knit sleeve with both pebbles on their saddles, turned for display."""
+def sleeve_scene(mats, lying=False):
+    """Ghost-mannequin knit sleeve with both pebbles on their saddles, turned for display.
+
+    lying: gentler bend, lying down over the cushion; returns the cutting solid and the cushion heights.
+    """
+    pebble_sleeve.BEND = CUSHION_BEND if lying else pebble_sleeve.BEND_DEG
     root = bpy.data.objects.new("sleeve_root", None)
     bpy.context.collection.objects.link(root)
     parts = [pebble_sleeve.make_sleeve(mats["knit"], mats["knit_inside"])]
@@ -399,11 +416,44 @@ def sleeve_scene(mats):
         parts.append(pebble(tag, mats, 0, 0, 0, matrix=m))
     for obj in parts:
         obj.parent = root
+    if lying:
+        pose, height, end_h = lying_pose()
+        solid = pebble_sleeve.make_solid()
+        solid.parent = root
+        root.matrix_world = pose
+        bpy.context.view_layer.update()
+        return solid, height, end_h
     root.matrix_world = pebble_sleeve.display_rotation()
     bpy.context.view_layer.update()
     sleeve = parts[0]
     zs = [(sleeve.matrix_world @ Vector(c)).z for c in sleeve.bound_box]
     return min(zs)
+
+
+def lying_pose(floor_clear=8.0, rise=pebble_cushion.RISE):
+    """Lying rotation with the knee over X = 0 and the lowest point of the sleeve just off the floor.
+
+    Returns the matrix and the uncut cushion's (peak, end) heights: RISE above the sleeve's
+    underside at the peak and at the ends, so the sleeve cuts a seat across the whole top.
+    """
+    rot = pebble_sleeve.lying_rotation()
+    knee = rot @ pebble_sleeve.knee_point()
+    pts = []
+    for i in range(0, 221):
+        s = pebble_sleeve.S0 + (pebble_sleeve.S1 - pebble_sleeve.S0) * i / 220
+        for k in range(48):
+            phi = 2 * math.pi * k / 48
+            p = rot @ pebble_sleeve.surface(s, phi, pebble_sleeve._bump(s, phi) + pebble_sleeve.T)[0]
+            pts.append((p.x - knee.x, p.z))
+    lift = floor_clear - min(z for _, z in pts)
+
+    def under(x0):   # sleeve underside height near x0, after lifting
+        return min(z for x, z in pts if abs(x - x0) < 4) + lift
+
+    half = pebble_cushion.HALF_LEN
+    m = rot.copy()
+    m.translation = Vector((-knee.x, 0, lift))
+    return m, under(0) + rise, min(under(-half), under(half)) + rise
 
 
 def render_settings(scene, samples, width):
@@ -432,7 +482,13 @@ def build(view, samples, width, bg):
     mats = materials()
     floor, sky = BACKDROPS[bg]
     mats["floor"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = lin(floor)
-    if view in SLEEVE_VIEWS:
+    if view == "sleeve_cushion":
+        solid, height, end_h = sleeve_scene(mats, lying=True)
+        pebble_cushion.make_cushion(mats["cushion"], mats["seam"], height, end_h, carve=solid)
+        pebble_cushion.make_tube(mats["tube"], mats["cushion"])
+        backdrop(mats, drop=0, scale=2.2)
+        lights(scale=2.2, centre=(0, 0, 90))
+    elif view in SLEEVE_VIEWS:
         low = sleeve_scene(mats)
         centre = sleeve_centre()
         backdrop(mats, drop=-(low - 80), scale=2.0)
@@ -457,6 +513,8 @@ def build(view, samples, width, bg):
     render_settings(scene, samples, width)
     if view in SLEEVE_VIEWS:
         scene.view_settings.exposure = 0.6   # mid-grey knit fills most of the frame
+    if view == "sleeve_cushion":
+        scene.view_settings.exposure = 0.45  # the white cushion takes a lot of the frame
     return scene
 
 

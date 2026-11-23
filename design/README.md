@@ -16,6 +16,7 @@ Renders, Rhino files, the Phygital Studio project, brand assets and wiring diagr
 | `arc_pebble_v2_sleeve_side_hq.png` | The two pebbles on a bent knit knee sleeve, no leg inside (ghost mannequin), outer side, looking into the empty thigh opening. Linen-grey knit, light studio backdrop. |
 | `arc_pebble_v2_sleeve_front34_hq.png` | Same sleeve from the front three-quarter: kneecap ring, both pebbles on their silicone saddles |
 | `arc_pebble_v2_sleeve_detail_hq.png` | Close-up of the thigh pebble on its saddle, showing the knit |
+| `arc_pebble_v2_sleeve_cushion_hq.png` | The sleeve lying down (gentle ~40° knee bend) with the white triangular inflatable bladder attached under the knee, lifting it, and its clear air tube running off toward the pump |
 
 The renders and the fit study were made for the **2.8" CrowPanel Advance**. The build now uses the **CrowPanel ESP32 3.5"**, so the screen window and inside layout will change in the next enclosure version. The hero renders also predate the Luer air port and the printed screen border.
 

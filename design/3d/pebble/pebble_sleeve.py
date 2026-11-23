@@ -25,6 +25,7 @@ import pebble_leg
 from pebble_leg import BEND_DEG, KNEECAP, LATERAL, MOUNTS
 
 GIRTH = 1.25             # the sleeve is fuller than the scale-reference leg
+BEND = BEND_DEG          # knee flexion of the sleeve; the cushion view sets a gentler lying-down bend
 BEND_R = 66.0            # wider bend to suit (keeps the inside of the knee from folding through)
 S0, S1 = -225.0, 215.0   # sleeve ends, distance from the knee along the spine
 T = 2.2                  # knit thickness
@@ -43,13 +44,13 @@ U_LEN = 2 * math.pi * 58.0   # UV length around the sleeve, mm (knit pitch stret
 
 
 def _spine(s):
-    """pebble_leg's bent spine, with the sleeve's own bend radius."""
-    saved = pebble_leg.BEND_R
-    pebble_leg.BEND_R = BEND_R
+    """pebble_leg's bent spine, with the sleeve's own bend angle and radius."""
+    saved = pebble_leg.BEND_DEG, pebble_leg.BEND_R
+    pebble_leg.BEND_DEG, pebble_leg.BEND_R = BEND, BEND_R
     try:
         return pebble_leg._spine(s)
     finally:
-        pebble_leg.BEND_R = saved
+        pebble_leg.BEND_DEG, pebble_leg.BEND_R = saved
 
 
 def _section(s):
@@ -80,6 +81,7 @@ def _bump(s, phi):
     off += RING[2] * math.exp(-(((r - 1) * RING[0]) / RING[3]) ** 2)
     # bunching on the inside of the bend (back, phi = -90)
     h, pitch, spread_s, spread_phi = FOLDS
+    h *= BEND / BEND_DEG                   # less bunching in a gentler bend
     dphi = math.atan2(math.sin(phi + math.pi / 2), math.cos(phi + math.pi / 2))
     off += h * (0.5 + 0.5 * math.cos(2 * math.pi * s / pitch)) \
         * math.exp(-(s / spread_s) ** 2) * math.exp(-(math.degrees(dphi) / spread_phi) ** 2)
@@ -132,6 +134,33 @@ def make_sleeve(knit, knit_inside):
     mesh.materials.append(knit_inside)
     obj = bpy.data.objects.new("knee_sleeve", mesh)
     bpy.context.collection.objects.link(obj)
+    return obj
+
+
+def make_solid(sink=1.0):
+    """The sleeve's outer surface as a closed solid (ends capped), sunk by `sink` mm, for cutting
+    the knee seat into the cushion. Not rendered."""
+    phis = [2 * math.pi * j / SEG for j in range(SEG)]
+    ss = np.arange(S0, S1 + 1e-6, STEP * 2)
+    ss[-1] = S1
+    verts = [_point(s, phi, _thick(s) - sink) for s in ss for phi in phis]
+    faces = [(i * SEG + j, i * SEG + (j + 1) % SEG, (i + 1) * SEG + (j + 1) % SEG, (i + 1) * SEG + j)
+             for i in range(len(ss) - 1) for j in range(SEG)]
+    for ring, s in ((0, ss[0]), (len(ss) - 1, ss[-1])):
+        verts.append(_spine(s)[0])
+        c = len(verts) - 1
+        faces += [(ring * SEG + j, ring * SEG + (j + 1) % SEG, c) for j in range(SEG)]
+    mesh = bpy.data.meshes.new("sleeve_solid")
+    mesh.from_pydata([tuple(v) for v in verts], [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new("sleeve_solid", mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.hide_render = True
+    obj.display_type = "WIRE"
     return obj
 
 
@@ -223,14 +252,21 @@ def make_pads(silicone):
     return pads
 
 
+def _rotation(bisector_angle):
+    """Turn the sleeve about Y so the bisector of thigh and shin (from the knee) points at bisector_angle in XZ."""
+    th = math.radians(BEND)
+    b = (Vector((-1, 0, 0)) + Vector((math.cos(-th), 0, math.sin(-th)))).normalized()
+    return Matrix.Rotation(math.atan2(b.z, b.x) - bisector_angle, 4, "Y")
+
+
 def display_rotation():
-    """Turn the sleeve so the bend opens to -X and the knee points to +X (both limbs equally tilted)."""
-    th = math.radians(BEND_DEG)
-    thigh = Vector((-1, 0, 0))
-    shin = Vector((math.cos(-th), 0, math.sin(-th)))
-    b = (thigh + shin).normalized()
-    ang = math.atan2(b.z, b.x)            # want pi
-    return Matrix.Rotation(-(math.pi - ang), 4, "Y")
+    """Floating display: the bend opens to -X and the knee points to +X (both limbs equally tilted)."""
+    return _rotation(math.pi)
+
+
+def lying_rotation():
+    """Lying down: thigh to -X, shin to +X, knee raised (+Z), outer side still facing -Y."""
+    return _rotation(-math.pi / 2)
 
 
 def knee_point():
