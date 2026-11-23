@@ -108,7 +108,7 @@ def near(a, b, tol):
 body = trimesh.util.concatenate([M["front_shell"], M["rear_tray"]])
 ext = body.bounds[1] - body.bounds[0]
 check(np.allclose(ext, (g.W, g.Y_BACK - g.Y_FRONT, g.H), atol=0.05),
-      f"outside {ext[0]:.1f} x {ext[2]:.1f} x {ext[1]:.1f} mm (W x H x D), expected {g.W:.1f} x {g.H:.1f} x 50.0")
+      f"outside {ext[0]:.1f} x {ext[2]:.1f} x {ext[1]:.1f} mm (W x H x D), expected {g.W:.1f} x {g.H:.1f} x {g.Y_BACK - g.Y_FRONT:.1f}")
 
 # panel in the rim pocket
 y = g.Y_PANEL + 1.0

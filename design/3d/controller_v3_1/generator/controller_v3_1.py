@@ -44,8 +44,12 @@ from manifold3d import CrossSection, Manifold
 
 # ---------------------------------------------------------------- body
 W = 136.0                      # outside width (X); H (height) is set below from the screen margins
-Y_FRONT, Y_BACK = -25.0, 25.0  # outside front and back faces (50 mm deep)
-SEAM_Y = Y_BACK - 9.5          # seam near the back, like v4 (9.5 mm from the back)
+# Breadboard build: the rear tray is EXTRA_DEPTH deeper, so the back wall (and everything on it) moves
+# back and the jumper wires on the breadboard get room. The seam stays put, so the front shell,
+# panel, buttons and strap mounts are unchanged; only the rear tray grows (9.5 -> 17.5 mm).
+EXTRA_DEPTH = 8.0
+Y_FRONT, Y_BACK = -25.0, 25.0 + EXTRA_DEPTH  # outside front and back faces (50 + 8 = 58 mm deep)
+SEAM_Y = 25.0 - 9.5            # seam where it was in v3.1 (15.5), so the front shell doesn't change
 WALL = 2.0                     # side, top, bottom walls
 BACK = 2.0                     # back wall
 CORNER_R = 20.0                # rounded silhouette seen from the front (v4: 22 on 135 x 105)
@@ -108,9 +112,11 @@ IRF_PUMP = ("irf520_pump", 6.0, 74.0, 26.0, 34.0, 18.0)    # IRF520 module: 34 x
 IRF_VALVE = ("irf520_valve", -32.0, 8.0, 26.0, 34.0, 18.0)   # standing
 MT3608 = ("mt3608", 37.5, 22.0, 17.0, 36.0, 8.0)           # 36 x 17 x 6 mm + pot, standing
 MCP = ("mcp23017", -57.0, 16.5, 23.0, 38.0, 9.0)           # Waveshare-type module 38 x 23 mm (PH2.0 + pins), standing
-LOGIC = ("logic_board", -46.0, 55.8, 40.0, 60.0, 12.0)  # top standoffs clear of the back curve     # ELEGOO 4 x 6 cm perfboard, standing, parts toward the front
-LOGIC_STANDOFF = 3.0
-LOGIC_HOLE_IN = 2.0            # MEASURE: ELEGOO corner holes
+# Prototype wiring on a mini breadboard instead of the 4 x 6 cm perfboard: no soldering, so the
+# circuit can still change. 170-point mini breadboard, 47 x 35 x 8.5 mm (MEASURE yours), standing in
+# the old perfboard slot in portrait, its sticky back on the back wall inside a locating fence.
+BREADBOARD = ("breadboard", -43.5, 62.0, 35.0, 47.0, 8.5)
+BB_WIRES = 20.0                # room in front of the breadboard face for jumper wires and leads (DuPont jumpers stand ~15-20 mm)
 FENCE_T, FENCE_H, FENCE_GAP = 1.2, 2.5, 0.5
 
 Z_PORT = None                  # set below: DC jack and Luer at inflate-button height (v4)
@@ -121,7 +127,7 @@ LUER_HOLE_D, LUER_BODY = 6.6, (11.0, 12.4)   # 1/4-28 UNF bulkhead (Hynec)
 BOSS_R = 3.2                   # M3 heat-set insert boss
 BOSS_D_DIAG = 11.0             # boss centre from the corner-arc centre, along the diagonal
 INSERT_R, INSERT_DEPTH = 2.0, 6.0
-SCREW_R, HEAD_R, HEAD_DEPTH = 1.7, 3.2, 3.2   # M3 x 14 cap screws from the back
+SCREW_R, HEAD_R, HEAD_DEPTH = 1.7, 3.2, 3.2 + EXTRA_DEPTH   # M3 x 12 cap screws from the back; the counterbore deepens with the tray so the screws stay the same
 BOSS_Y0 = 6.0                  # bosses start here (insert + screw tip fit above); a 45 deg corbel
                                # under each one runs into the corner wall, so they print without support
 
@@ -339,8 +345,9 @@ def tray_ref():
     parts = {}
     for name, x0, z0, sx, sz, h in (VALVE, IRF_PUMP, IRF_VALVE, MT3608, MCP):
         parts[name] = box(x0, yb - h, z0, x0 + sx, yb, z0 + sz)
-    n, x0, z0, sx, sz, h = LOGIC
-    parts[n] = box(x0, yb - LOGIC_STANDOFF - 1.6 - h, z0, x0 + sx, yb - LOGIC_STANDOFF, z0 + sz)
+    n, x0, z0, sx, sz, h = BREADBOARD
+    parts[n] = box(x0, yb - h, z0, x0 + sx, yb, z0 + sz)
+    parts["keepout_breadboard_wires"] = box(x0, yb - h - BB_WIRES, z0, x0 + sx, yb - h, z0 + sz)
     yc, h = pump_axis_y(), PUMP_HEAD / 2
     z_motor = PUMP_Z0 + PUMP_HEAD_L
     parts["pump_head"] = box(PUMP_X - h, yc - h, PUMP_Z0, PUMP_X + h, yc + h, z_motor)
@@ -558,16 +565,12 @@ def build(box_only=False):
     tray = tray - (union(clear) ^ body_xz(WALL - 0.01, SEAM_Y - LIP_H - 2, SEAM_Y + 1))
 
     adds, cuts = [], []
-    for name, x0, z0, sx, sz, h in (VALVE, IRF_PUMP, IRF_VALVE, MT3608, MCP):
+    for name, x0, z0, sx, sz, h in (VALVE, IRF_PUMP, IRF_VALVE, MT3608, MCP, BREADBOARD):
         g, t = FENCE_GAP, FENCE_T
         outer_f = box(x0 - g - t, yb - FENCE_H, z0 - g - t, x0 + sx + g + t, yb + 0.5, z0 + sz + g + t)
         inner_f = box(x0 - g, yb - FENCE_H - 1, z0 - g, x0 + sx + g, yb + 1, z0 + sz + g)
         gaps = box(x0 + sx * 0.3, yb - FENCE_H - 1, z0 - 5, x0 + sx * 0.7, yb + 1, z0 + sz + 5)
         adds.append(outer_f - inner_f - gaps)
-    n, x0, z0, sx, sz, h = LOGIC
-    lh = [(x0 + dx, z0 + dz) for dx in (LOGIC_HOLE_IN, sx - LOGIC_HOLE_IN) for dz in (LOGIC_HOLE_IN, sz - LOGIC_HOLE_IN)]
-    adds += [cyl_y(x, z, yb - LOGIC_STANDOFF, yb + 0.5, 2.6) for x, z in lh]
-    cuts += [cyl_y(x, z, yb - LOGIC_STANDOFF - 1, yb - 0.6, M2_PILOT_R) for x, z in lh]
     yc, r = pump_axis_y(), PUMP_MOTOR_D / 2 + 0.3
     z_motor = PUMP_Z0 + PUMP_HEAD_L
     for z in (z_motor + 10, z_motor + PUMP_MOTOR_L - 10):

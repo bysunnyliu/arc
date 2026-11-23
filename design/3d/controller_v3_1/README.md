@@ -1,5 +1,7 @@
 # Controller enclosure v3.1: review copy
 
+> **Breadboard build (branch `enclosure-v3.1-breadboard`).** The 4 × 6 cm logic perfboard is replaced by a 170-point mini breadboard (47 × 35 × 8.5 mm), and the rear tray is 8 mm deeper (box 58 mm deep instead of 50) so its jumper wires have about 20 mm of room. The seam didn't move: the front shell, front panel, buttons, strap mounts and feet are the same files as before. **Only the rear tray is new.** Everything on the back wall (pump, valve, modules, breadboard) sits 8 mm further back. `EXTRA_DEPTH` in the generator sets this.
+
 v3.1 is the controller enclosure for the **CrowPanel ESP32 3.5"** build. It's based on Soomin's v2 generator (branch `enclosure-v2`, `design/3d/controller/`). v3 was an intermediate review copy; v3.1 fixes the margins around the screen and buttons and adds the v4 back clip.
 
 See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
@@ -7,7 +9,7 @@ See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
 ## What changed from v3
 | | v3 | v3.1 |
 |---|---|---|
-| Outside (W × H × D) | 122 × 124 × 50 mm | **136 × 120.5 × 50 mm** (v4 concept: 135 × 105 × 45) |
+| Outside (W × H × D) | 122 × 124 × 50 mm | **136 × 120.5 × 58 mm** (breadboard build: rear tray 8 mm deeper) (v4 concept: 135 × 105 × 45) |
 | Panel margin, top | 24 mm | **13 mm** |
 | Panel margin, bottom | 10.5 mm | **18 mm** (a little heavier, like a picture frame) |
 | Panel margin, sides | 5 mm right, 3 mm left | **11.5 mm both** |
@@ -40,7 +42,8 @@ See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
 | IRF520 modules | 34 × 26 × 18 | listings, **MEASURE** |
 | MCP23017 module | 38 × 23 | listing type (Waveshare-style), **MEASURE** |
 | MT3608 | 36 × 17 × 6 | listing |
-| Logic board / button board | 4 × 6 cm / 3 × 7 cm ELEGOO perfboard | listing |
+| Mini breadboard (in place of the logic perfboard) | 47 × 35 × 8.5, 170 points | typical listing, **MEASURE** |
+| Button board | 3 × 7 cm ELEGOO perfboard | listing |
 | Tact switch | 6 × 6, body 3.5 + actuator 1.5 | **MEASURE** |
 | DC jack | Ø8.2 hole (fits M8) | thread not listed: **drill out** if yours is bigger |
 | Luer bulkhead | Ø6.6 hole (1/4-28 UNF) | Hynec listing |
@@ -75,7 +78,7 @@ On every plate, the parts sit inside the 10 mm bed margin and don't overlap.
 
 | Check | Measured |
 |---|---|
-| Outside | 136.0 × 120.5 × 50.0 mm |
+| Outside | 136.0 × 120.5 × 58.0 mm (rear tray 17.5 mm deep instead of 9.5) |
 | Front panel in the rim | 0.25 mm gap all round; rests on 0.95 mm of ledge |
 | Screen window | 52.5 × 77.0 mm (picture 48.96 × 73.44 + 1.8 mm dark edge) |
 | Glass pocket | 56.6 × 87.0 for the 56.0 × 86.4 glass; 0.8 mm front skin |
@@ -97,13 +100,12 @@ On every plate, the parts sit inside the 10 mm bed margin and don't overlap.
 - exports weld anything under 0.01 mm, and the generator refuses to write an STL that doesn't read back as one closed body.
 
 ## Hardware to assemble
-- 4 × M3 heat-set inserts + 4 × M3 × 12 cap screws (case, from the back)
+- 4 × M3 heat-set inserts + 4 × M3 × 12 cap screws (case, from the back; the counterbores are 11.2 mm deep so the same screws still reach, use a long hex key)
 - 4 × M3 heat-set inserts + 4 × M3 × 6 screws (strap mounts, from inside)
 - **2 × M3 heat-set inserts + 2 × M3 × 8 button-head screws (back clip, from inside)**
 - 4 × M3 × 5 self-tapping (CrowPanel → panel posts)
 - 4 × M2 × 6 self-tapping (button board)
-- 4 × M2 × 6 self-tapping (logic board)
-- Glue or VHB tape (panel on its ledge, LED ring on the light ring, washers on the cap stems)
+- Glue or VHB tape (panel on its ledge, LED ring on the light ring, washers on the cap stems); the breadboard's own sticky back holds it in its fence
 - Cable ties for the pump
 - 20 mm webbing for the strap
 
@@ -117,7 +119,7 @@ On every plate, the parts sit inside the 10 mm bed margin and don't overlap.
 **Behind the buttons:**
 - valve's IRF520, standing, bottom;
 - MCP23017, standing, against the left wall;
-- logic board, standing, at the top.
+- mini breadboard, standing in portrait at the top, sticky back on the back wall inside a 2.5 mm locating fence. The fence has gaps top and bottom for wires, and 20 mm in front of the board is kept clear for jumper wires (checked against the button board).
 
 **Back wall:** a clear strip in the middle for the clip screws.
 
