@@ -104,7 +104,8 @@ for n in ("pebble_base", "pebble_lid", "pebble_cap"):
     a = T[n]; p = trimesh.load(d / "print" / f"{n}_print.stl")
     same = abs(a.volume - p.volume) < 1e-3 * a.volume and np.allclose(a.extents, p.extents, atol=1e-3) and abs(p.bounds[0][2]) < 1e-6
     report(f"{n}_print.stl matches (volume diff)", abs(a.volume - p.volume), same)
-for plate, want in (("pebble_plate_white", {"pebble_base": 2, "pebble_lid": 2}), ("pebble_plate_cap", {"pebble_cap": 2})):
+for plate, want in (("pebble_plate_white", {"pebble_base": 2, "pebble_lid": 2}), ("pebble_plate_cap", {"pebble_cap": 2}),
+                    ("pebble_plate_all", {"pebble_base": 2, "pebble_lid": 2, "pebble_cap": 2})):
     sc = trimesh.load(d / "print" / f"{plate}.3mf")
     vols = sorted(round(g.volume, 1) for g in sc.geometry.values())
     exp = sorted(round(T[n].volume, 1) for n, k in want.items() for _ in range(k))

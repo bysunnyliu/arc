@@ -357,7 +357,9 @@ def write_rhino(meshes):
 def write_plates(meshes):
     """Ready-to-slice plates in print/: every part already in print orientation
     (base back-down, lid seam-down, cap flange-down), on Z = 0, centred on the bed,
-    PRINT_QTY of each. White parts on one plate, the translucent caps on another."""
+    PRINT_QTY of each. White parts on one plate, the translucent caps on another,
+    and every part together on pebble_plate_all (separate objects, so the slicer
+    can give the caps their own filament)."""
     PRINT.mkdir(exist_ok=True)
     flat = {}
     for name in ("pebble_base", "pebble_lid", "pebble_cap"):
@@ -370,17 +372,24 @@ def write_plates(meshes):
     plates = {
         "pebble_plate_white": [(n, i) for n in ("pebble_base", "pebble_lid") for i in range(PRINT_QTY)],
         "pebble_plate_cap": [("pebble_cap", i) for i in range(PRINT_QTY)],
+        "pebble_plate_all": [(n, i) for n in ("pebble_base", "pebble_lid", "pebble_cap")
+                             for i in range(PRINT_QTY)],
     }
     for plate, items in plates.items():
+        # grid of PRINT_QTY columns; column pitch from the widest part, each row as tall
+        # as its tallest part, so differently sized parts can share a plate
         cols = PRINT_QTY
-        rows = (len(items) + cols - 1) // cols
+        rows = [items[k:k + cols] for k in range(0, len(items), cols)]
+        pitch = max(flat[n].extents[0] for n, _ in items) + PLATE_GAP
+        heights = [max(flat[n].extents[1] for n, _ in row) for row in rows]
+        total = sum(heights) + PLATE_GAP * (len(rows) - 1)
+        centres = [total / 2 - sum(heights[:r]) - PLATE_GAP * r - heights[r] / 2
+                   for r in range(len(rows))]
         scene, placed = trimesh.Scene(), []
         for k, (name, i) in enumerate(items):
             tm = flat[name].copy()
-            size = tm.extents
             r, c = divmod(k, cols)
-            tm.apply_translation(((c - (cols - 1) / 2) * (size[0] + PLATE_GAP),
-                                  ((rows - 1) / 2 - r) * (size[1] + PLATE_GAP), 0))
+            tm.apply_translation(((c - (cols - 1) / 2) * pitch, centres[r], 0))
             scene.add_geometry(tm, node_name=f"{name}_{i + 1}", geom_name=f"{name}_{i + 1}")
             placed.append(tm)
         lo = np.min([m.bounds[0] for m in placed], axis=0)
