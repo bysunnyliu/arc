@@ -30,6 +30,14 @@ See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
 - **Fixing:** 2 M3 heat-set inserts go in the clip's base. 2 M3 × 8 button-head screws go in from inside the rear tray, through the back wall. The spot inside is kept clear for the heads.
 - **Printing:** on its side, so the layers run along the leg. It bends instead of snapping. Use PETG if you have it; it's springier than PLA.
 
+## Carry handle (branch `enclosure-v3.1-handle`)
+A rigid Clinic-blue handle in place of the 20 mm webbing. Same arch as the strap, with about 42 mm of room for your fingers over the top of the case. Renders: `renders/arc_controller_v3_1_handle_front34.png` and `renders/arc_controller_v3_1_handle_snap.png`.
+- **No screws, and nothing else changes.** Each end is a flat 2.8 × 20.6 mm tongue that drops down through the existing strap-mount slot. The leg above it is thicker, so it rests on top of the mount.
+- **How it stays on:** a 0.9 mm barb on the outside of each tongue hooks under the mount's outer edge. The handle is printed with each leg splayed about 1.5 mm outward, so once it's fitted, the arch keeps pushing both barbs out under the mounts.
+- **To fit it or take it off:** squeeze the two legs toward the case, just above the mounts (about 2.7 mm each side), and push it down or lift it out. Squeezed in, the tongue and barb are 3.7 mm across, so they pass the 4 mm slot.
+- **Printing:** flat on its side, no supports. The layers run along the arch, which is the strongest direction for a handle. Use **PETG**: it has to flex every time you fit or remove it, and PLA may crack.
+- `HANDLE_*`, `BARB` and `SNAP_PLAY` in the generator set the sizes. `handle_relaxed()` makes the splayed shape for printing; the assembly file shows it as fitted.
+
 ## Hardware sizes used (MEASURE = not yet measured on your parts)
 | Part | Size | Source |
 |---|---|---|
@@ -59,6 +67,7 @@ See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
 | `plate_3_front_panel.3mf` | front panel, face down | white |
 | `plate_2_3_tray_and_panel.3mf` | rear tray + front panel on one plate, both turned 90° (234.5 × 136 mm) | needs a bed of 250 × 210 or bigger (Prusa MK4, Bambu); one filament for both |
 | `plate_4_small_parts.3mf` | caps, light ring, 2 washers, 2 feet, 2 strap mounts, back clip | power cap, mounts and feet grey; clip light grey; inflate cap green; light ring translucent PETG |
+| `plate_5_handle.3mf` | carry handle, flat on its side, legs splayed (152.5 × 111.2 × 20.6 mm) | Clinic blue PETG |
 
 Every plate fits a 220 × 220 mm bed. The overhang check reports only the small items listed here:
 - the 1.2 mm panel ledge;
@@ -88,6 +97,7 @@ On every plate, the parts sit inside the 10 mm bed margin and don't overlap.
 | Case screws | 4.0 mm insert holes, 3.4 clearance, 6.4 counterbore; all 4 lined up |
 | Back clip | 4.0 mm insert holes 6 mm deep, lined up with the tray's 3.4 holes; leg 3.8 mm off the back |
 | Strap mounts | 4.0 mm insert holes, lined up with the shell's screw holes; slot fits 20 mm webbing |
+| Handle | 2.80 × 20.60 mm tongue in the 4.0 × 21.0 slot; barb hooks 0.85 mm under the mount, 0.3 mm below it; squeezed in, tongue and barb are 3.70 mm and pass the slot with 0.30 mm to spare; printed with each barb 1.52 mm further out; 42 mm of finger room |
 | Feet | Ø3.0 pegs in Ø3.3 holes, lined up |
 | Ports | DC jack Ø8.2, Luer Ø6.6 (teardrop tops) |
 
@@ -108,7 +118,7 @@ On every plate, the parts sit inside the 10 mm bed margin and don't overlap.
 - 4 × M2 × 6 self-tapping (button board)
 - Glue or VHB tape (panel on its ledge, LED ring on the light ring, washers on the cap stems); the breadboard's own sticky back holds it in its fence
 - Cable ties for the pump
-- 20 mm webbing for the strap
+- 20 mm webbing for the strap, or print the carry handle (`plate_5_handle.3mf`) and skip the webbing
 
 ## Inside layout (rearranged for the wider, shorter case)
 **Behind the CrowPanel:**

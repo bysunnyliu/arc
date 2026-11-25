@@ -40,7 +40,7 @@ from pathlib import Path
 import numpy as np
 import rhino3dm
 import trimesh
-from manifold3d import CrossSection, Manifold
+from manifold3d import CrossSection, Manifold, Mesh
 
 # ---------------------------------------------------------------- body
 W = 136.0                      # outside width (X); H (height) is set below from the screen margins
@@ -161,6 +161,20 @@ MOUNT_SCREW_Y = -13.5
 MOUNT_SCREWS_Z = (MOUNT_Z[0] + 5.0, MOUNT_Z[1] - 5.0)
 STRAP_W, STRAP_T = 20.0, 2.5   # 20 mm webbing (v4 strap: 20 mm), not printed
 SLOT = (1.0, 5.0)              # slot across the mount, from the wall outward
+
+# rigid carry handle (Clinic blue), in place of the webbing: each end is a flat tongue that drops
+# down through a strap-mount slot and hooks under it. No screws, no change to the mounts or shell.
+# It is printed with its legs splayed out (HANDLE_SPLAY): squeeze the legs together to drop the
+# tongues in, let go, and the arch springs the barbs out under the mounts. Squeeze to lift it off.
+HANDLE_CLEAR = (0.4, 0.2)      # leg above the slot: in from the slot's inner face (X); tongue in the slot along Y, each side
+HANDLE_TONGUE = 2.8            # tongue thickness: with the barb it still passes the 4 mm slot when squeezed in
+HANDLE_T = (6.1, 9.0)          # thickness of the leg (outer face flush with the mount) and at the grip
+HANDLE_RISE = 48.0             # arch above the legs: about 40 mm of room for the fingers over the top
+HANDLE_TIP = 7.0               # tongue below the mount
+HANDLE_R = (1.5, 3.0)          # edge rounds: bed side (flat face, -Y) and top side (+Y)
+HANDLE_SPLAY = 1.5             # printed shape: each leg leans out this much at the mount, the spring that holds the barbs
+BARB = 0.9                     # hook on the tongue's outer face, under the mount's outer edge
+SNAP_PLAY = 0.3                # barb sits this far below the mount, so it always clicks fully home
 
 FOOT = (24.0, 22.0, 3.5)       # x, y, height below the body
 FOOT_X = 34.0
@@ -452,6 +466,84 @@ def back_clip():
     return m
 
 
+def handle_slot():
+    """The right mount's slot in world coordinates: x0, x1, y0, y1 (the left one is its mirror)."""
+    s0 = MOUNT_Y[1] - 3.5 - (STRAP_W + 1.0)
+    return W / 2 + SLOT[0], W / 2 + SLOT[1], s0, s0 + STRAP_W + 1.0
+
+
+def handle():
+    """Rigid carry handle, as fitted (legs pushed straight): an arch over the top like the v4 strap,
+    swept from a rounded section, with a flat tongue at each end in the strap-mount slot. The leg is
+    thicker above the slot, so its step sits on top of the mount; the tongue rests against the slot's
+    outer face and a barb on it hooks under the mount. Printed on its flat -Y face, so layers run
+    along the arch; the print file is splayed (handle_relaxed), which is what preloads the barbs."""
+    sx0, sx1, sy0, sy1 = handle_slot()
+    cx, cy = HANDLE_CLEAR
+    xi = sx0 + cx                           # inner face of the leg above the mount
+    tt = HANDLE_TONGUE
+    xt = sx1 - 0.05 - tt                    # tongue inner face: tongue against the slot's outer face
+    y0, y1 = sy0 + cy, sy1 - cy             # handle width, everywhere
+    z0, z1 = MOUNT_Z
+    z_top = H - 6.0                         # where the legs turn into the arch (as the strap)
+    t_leg, t_grip = HANDLE_T
+    rb, rt = HANDLE_R
+
+    def ring(p, n, t):
+        """Section corners: p on the inner face, n outward, t thick, rounded across Y."""
+        pts = []
+        for k, (u, v, r) in enumerate(((0, y0, rb), (t, y0, rb), (t, y1, rt), (0, y1, rt))):
+            r = min(r, t / 2 - 0.05)
+            cu, cv = u + (r if u == 0 else -r), v + (r if v == y0 else -r)
+            for a in np.linspace(np.pi + k * np.pi / 2, np.pi + (k + 1) * np.pi / 2, 7):   # corners in order round the section
+                q = np.asarray(p) + n * (cu + r * np.cos(a))
+                pts.append((q[0], cv + r * np.sin(a), q[1]))
+        return pts
+
+    # inner-face path, left leg -> over the top -> right leg, with the outward normal and thickness
+    path = [((-xi, z), np.array((-1.0, 0.0)), t_leg) for z in np.linspace(z1, z_top, 5)]
+    for th in np.linspace(np.pi, 0, 97)[1:-1]:
+        p = (xi * np.cos(th), z_top + HANDLE_RISE * np.sin(th))
+        n = np.array((np.cos(th) / xi, np.sin(th) / HANDLE_RISE))
+        path.append((p, n / np.linalg.norm(n), t_leg + (t_grip - t_leg) * np.sin(th) ** 2))
+    path += [((xi, z), np.array((1.0, 0.0)), t_leg) for z in np.linspace(z_top, z1, 5)]
+    # one lofted tube through the rings (a union of per-segment hulls leaves slivers at the joins)
+    rings = np.array([ring(*s) for s in path])
+    nr, k = rings.shape[:2]
+    faces = []
+    for i in range(nr - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
+            faces += [(a, b, c), (a, c, d)]
+    faces += [(0, j + 1, j) for j in range(1, k - 1)]
+    e = (nr - 1) * k
+    faces += [(e, e + j, e + j + 1) for j in range(1, k - 1)]
+    tube = trimesh.Trimesh(rings.reshape(-1, 3), np.array(faces), process=False)
+    if tube.volume < 0:
+        tube.invert()
+    m = Manifold(Mesh(tube.vertices.astype(np.float32), tube.faces.astype(np.uint32)))
+
+    zb = z0 - SNAP_PLAY                     # barb top, just under the mount
+    z_tip = z0 - HANDLE_TIP
+    xo = xt + tt                            # tongue outer face
+    # front view (x, z), counter-clockwise: flat catch on top, short land, long lead-in ramp to the tip
+    barb = CrossSection([[(xo - 0.01, z_tip + 0.8), (xo + BARB, zb - 1.0), (xo + BARB, zb), (xo - 0.01, zb)]])
+    end = box(xt, y0, z_tip, xo, y1, z1) + barb.extrude(y1 - y0).transform([[1, 0, 0, 0], [0, 0, 1, y0], [0, 1, 0, 0]])
+    return m + end + end.mirror((1, 0, 0))
+
+
+def handle_relaxed(tm):
+    """The handle as printed: each leg leans out by HANDLE_SPLAY at the mount (more at the tip), bent
+    from where the arch starts. Fitting it pulls the legs straight, so they push the barbs outward."""
+    t = tm.copy()
+    z_top, z0 = H - 6.0, MOUNT_Z[0]
+    v = t.vertices.copy()
+    low = v[:, 2] < z_top
+    v[low, 0] += np.sign(v[low, 0]) * HANDLE_SPLAY * (z_top - v[low, 2]) / (z_top - z0)
+    t.vertices = v
+    return t
+
+
 def build(box_only=False):
     outer = outer_body()
     cavity = cavity_body(Y_PANEL_BACK, Y_BACK - BACK)
@@ -612,7 +704,7 @@ def build(box_only=False):
     printed = {"front_shell": front, "front_panel": panel, "rear_tray": tray,
                "power_cap": caps["power_cap"], "inflate_cap": caps["inflate_cap"], "light_ring": halo,
                **washers, **feet, "strap_mount_left": strap_mount(-1), "strap_mount_right": strap_mount(1),
-               "back_clip": back_clip()}
+               "back_clip": back_clip(), "handle": handle()}
     refs = {**board_ref(), **front_ref(), **tray_ref()}
     return printed, refs
 
@@ -624,6 +716,7 @@ TOUCHING = [  # pairs that are meant to touch or nest (checked by eye in the Rhi
     {"cap_washer_power", "power_cap"}, {"cap_washer_inflate", "inflate_cap"},
     {"foot_left", "front_shell"}, {"foot_right", "front_shell"},
     {"strap_mount_left", "front_shell"}, {"strap_mount_right", "front_shell"}, {"back_clip", "rear_tray"},
+    {"handle", "strap_mount_left"}, {"handle", "strap_mount_right"},   # its step sits on top of each mount
 ]
 
 
@@ -704,25 +797,28 @@ def to_rhino(tm, dx=0.0, dy=0.0, dz=0.0):
 # rotation about X: +90 puts the front (-Y) face down, -90 the back (+Y) face down, 0 the bottom
 PRINT_POSE = {"front_shell": 90, "front_panel": 90, "rear_tray": -90, "power_cap": 90, "inflate_cap": 90,
               "light_ring": -90, "cap_washer_power": 90, "cap_washer_inflate": 90, "foot_left": 0, "foot_right": 0,
-              "strap_mount_left": (0, 90), "strap_mount_right": (0, -90), "back_clip": (0, 90)}   # (about X, about Y): wall face down
+              "strap_mount_left": (0, 90), "strap_mount_right": (0, -90), "back_clip": (0, 90),
+              "handle": 90}   # (about X, about Y): wall face down
 PLATES = [("plate_1_front_shell", ["front_shell"]),
           ("plate_2_rear_tray", ["rear_tray"]),
           # breadboard build: reprint the tray with the two strap mounts and the back clip beside it
           ("plate_2_rear_tray_with_mounts", ["rear_tray", "strap_mount_left", "strap_mount_right", "back_clip"]),
           ("plate_3_front_panel", ["front_panel"]),
           ("plate_4_small_parts", ["power_cap", "inflate_cap", "light_ring", "cap_washer_power", "cap_washer_inflate",
-                                   "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip"])]
+                                   "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip"]),
+          ("plate_5_handle", ["handle"])]
 COLOURS = {"front_shell": (237, 234, 227), "rear_tray": (237, 234, 227), "front_panel": (246, 245, 242),
            "power_cap": (178, 184, 190), "inflate_cap": (47, 165, 138), "light_ring": (255, 217, 168),
            "cap_washer_power": (178, 184, 190), "cap_washer_inflate": (178, 184, 190),
            "foot_left": (178, 184, 190), "foot_right": (178, 184, 190),
            "strap_mount_left": (178, 184, 190), "strap_mount_right": (178, 184, 190),
-           "back_clip": (213, 215, 211)}
+           "back_clip": (213, 215, 211), "handle": (52, 102, 214)}
 FILAMENT = {"front_shell": "off-white PLA/PETG", "rear_tray": "off-white PLA/PETG", "front_panel": "white PLA/PETG",
             "power_cap": "cool grey", "inflate_cap": "arc green", "light_ring": "translucent PETG",
             "cap_washer_power": "any", "cap_washer_inflate": "any", "foot_left": "grey (TPU grips best)",
             "foot_right": "grey (TPU grips best)", "strap_mount_left": "cool grey PETG",
-            "strap_mount_right": "cool grey PETG", "back_clip": "light grey PETG (springier than PLA)"}
+            "strap_mount_right": "cool grey PETG", "back_clip": "light grey PETG (springier than PLA)",
+            "handle": "Clinic blue PETG (the snaps flex; PLA may crack)"}
 
 
 def print_pose(tm, pose):
@@ -858,9 +954,11 @@ def main():
     printed, refs = build()
     printed = {k: v.simplify(0.005) for k, v in printed.items()}
     meshes = {k: to_trimesh(v) for k, v in printed.items()}
+    # print files: as fitted, except the handle, which is printed splayed
+    as_printed = {k: handle_relaxed(v) if k == "handle" else v for k, v in meshes.items()}
     for name, tm in meshes.items():
         tm.export(ASM_DIR / f"{name}.stl")
-        posed = print_pose(tm, PRINT_POSE[name])
+        posed = print_pose(as_printed[name], PRINT_POSE[name])
         posed.export(PRINT_DIR / f"{name}.stl")
         assert stl_clean(PRINT_DIR / f"{name}.stl"), f"{name}.stl does not read back as one closed body"
         trimesh.Scene({name: posed}).export(PRINT_DIR / f"{name}.3mf")
@@ -872,13 +970,13 @@ def main():
     strap.export(ASM_DIR / "_ref_strap.stl")
     plates = {}
     for plate, names in PLATES:
-        placed = layout_plate(meshes, names)
+        placed = layout_plate(as_printed, names)
         plates[plate] = placed
         trimesh.Scene(dict(placed)).export(PRINT_DIR / f"{plate}.3mf")
         print(f"{plate}: {', '.join(names)} -> fits {BED[0]:.0f} x {BED[1]:.0f} mm, each part on its widest face")
     print("\nOverhangs steeper than 45 deg, not on the bed (height above bed: area, extent x / y):")
     for n, tm in meshes.items():
-        area, rows = overhangs(print_pose(tm, PRINT_POSE[n]))
+        area, rows = overhangs(print_pose(as_printed[n], PRINT_POSE[n]))
         print(f"  {n:20s} {area:7.1f} mm2")
         for zk, a, ex, ey in rows:
             if a > 2.0:
@@ -886,7 +984,7 @@ def main():
     write_rhino(meshes, ref_meshes, plates, strap)
     print("wrote", RHINO_FILE.name)
     box_parts, _ = build(box_only=True)
-    box_meshes = {**meshes, "rear_tray": to_trimesh(box_parts["rear_tray"].simplify(0.005))}
+    box_meshes = {**as_printed, "rear_tray": to_trimesh(box_parts["rear_tray"].simplify(0.005))}
     box_meshes["rear_tray"].export(ASM_DIR / "rear_tray_box_only.stl")
     print_pose(box_meshes["rear_tray"], PRINT_POSE["rear_tray"]).export(PRINT_DIR / "rear_tray_box_only.stl")
     assert stl_clean(PRINT_DIR / "rear_tray_box_only.stl"), "rear_tray_box_only.stl does not read back as one closed body"

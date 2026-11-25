@@ -38,7 +38,7 @@ def check(ok, msg):
 # ------------------------------------------------------------------ 1. per-part print files
 print("1. Print files (each part on its own, print pose)")
 POSED = {"front_shell", "front_panel", "rear_tray", "power_cap", "inflate_cap", "light_ring", "cap_washer_power",
-         "cap_washer_inflate", "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip",
+         "cap_washer_inflate", "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip", "handle",
          "rear_tray_box_only"}
 for name in sorted(POSED):
     stl = trimesh.load(P / f"{name}.stl", force="mesh")
@@ -205,6 +205,33 @@ if slot:
     s = size(min(slot, key=lambda l: np.prod(size(l))))
     check(s[0] >= 20.5, f"strap slot {s[0]:.1f} mm long for 20 mm webbing, "
                         f"{g.SLOT[1]-g.SLOT[0]:.1f} mm wide for 2.5 mm webbing")
+
+# carry handle: tongue in the slot, barb under the mount, squeezes in, springs out, room for fingers
+sx0, sx1, sy0, sy1 = g.handle_slot()
+hd = M["handle"]
+zmid = (g.MOUNT_Z[0] + g.MOUNT_Z[1]) / 2
+tongue = [l for l in loops(hd, 2, zmid) if l[:, 0].min() > 0]
+tb = np.r_[tongue[0].min(0), tongue[0].max(0)] if len(tongue) == 1 else None
+check(tb is not None and tb[0] >= sx0 and tb[2] <= sx1 and tb[1] >= sy0 and tb[3] <= sy1,
+      f"handle tongue {tb[2]-tb[0]:.2f} x {tb[3]-tb[1]:.2f} mm inside the {sx1-sx0:.1f} x {sy1-sy0:.1f} mm strap slot")
+barb = [l for l in loops(hd, 2, g.MOUNT_Z[0] - g.SNAP_PLAY - 0.2) if l[:, 0].min() > 0][0]
+hook = barb[:, 0].max() - sx1
+squeezed = barb[:, 0].max() - barb[:, 0].min()
+check(0.6 <= hook <= 1.2, f"handle barb hooks {hook:.2f} mm under the mount's outer edge, "
+      f"{g.SNAP_PLAY:.1f} mm below it")
+check(squeezed <= sx1 - sx0 - 0.2, f"handle squeezed in: tongue + barb {squeezed:.2f} mm pass the {sx1-sx0:.1f} mm slot "
+      f"({sx1-sx0-squeezed:.2f} mm spare)")
+hp = trimesh.load(P / "handle.stl", force="mesh")
+# span across the two barbs just under the mounts, fitted vs printed (print pose: assembled z -> -y)
+zc = g.MOUNT_Z[0] - g.SNAP_PLAY - 0.2
+span_fit = np.ptp(np.vstack(loops(hd, 2, zc))[:, 0])
+span_print = np.ptp(np.vstack(loops(hp, 1, hp.bounds[1][1] - (zc - hd.bounds[0][2])))[:, 0])
+splay = (span_print - span_fit) / 2
+check(splay >= 1.0, f"handle printed with each barb {splay:.2f} mm further out than fitted: the arch holds the barbs "
+      f"out under the mounts; to fit or remove it, squeeze each leg in {splay + tb[0] - sx0:.2f} mm")
+top = [l for l in loops(hd, 0, 0.0)]
+inner = min(l[:, 1].min() for l in top) - g.H
+check(inner >= 38.0, f"handle: {inner:.1f} mm from the top of the case to the inside of the grip (room for fingers)")
 
 # feet pegs into the bottom
 pegs = [l for l in loops(M["foot_left"], 2, 1.0)] + [l for l in loops(M["foot_right"], 2, 1.0)]
