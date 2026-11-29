@@ -12,6 +12,7 @@ d = Path(sys.argv[1])
 def man(tm): return Manifold(Mesh(tm.vertices.astype(np.float32), tm.faces.astype(np.uint32)))
 def load(n): return trimesh.load(d / f"{n}.stl")
 T = {n: load(n) for n in ("pebble_base", "pebble_lid", "pebble_cap", "ref_xiao_mg24", "ref_battery")}
+solid = man(load("pebble_lid_solid"))   # the lid with no light window, used in place of lid + cap
 M = {n: man(t) for n, t in T.items()}
 base, lid, cap, xiao, bat = (M[n] for n in ("pebble_base", "pebble_lid", "pebble_cap", "ref_xiao_mg24", "ref_battery"))
 ok = True
@@ -92,6 +93,20 @@ report("USB-C receptacle face behind the outside surface", recess, 0 <= recess <
 shell = CrossSection.square((8.4, 2.6), True)
 print(f"    receptacle centre x {(ub[0]+ub[2])/2:.2f}, z {zu:.2f}")
 
+print("== 4b. lid with no light window (pebble_lid_solid)")
+for n, part in (("base", base), ("XIAO", xiao), ("battery", bat)):
+    v = (solid ^ part).volume()
+    report(f"solid lid / {n}: no overlap", v, v < 0.02)
+    v = sweep(solid, part, 10)
+    report(f"solid lid pressed straight down over the {n}", v, v < 0.02)
+report("XIAO top to solid lid above it", gap_up(xiao, solid), gap_up(xiao, solid) >= 0.5, "mm")
+solidgap = max(g for g in np.arange(0, 0.4, 0.01) if (sl(base, zl).offset(g, JoinType.Round) ^ sl(solid, zl)).area() < 0.01)
+report(f"solid lid lip-to-groove clearance at z={zl}", solidgap, 0.1 <= solidgap <= 0.3, "mm")
+extra = (lid - solid).volume()   # the solid lid is the normal lid with the window filled in
+same_top = abs(solid.bounding_box()[5] - lid.bounding_box()[5]) < 1e-3
+report("solid lid = the normal lid with the window filled (lid outside it)", extra, extra < 0.5 and same_top)   # STL round-off
+report("solid lid top is closed (genus 0, the lid with a window is 1)", solid.genus(), solid.genus() == 0 and lid.genus() == 1, "")
+
 print("== 5. battery fence")
 bb = T["ref_battery"].bounds
 bz = bb[0][2] + 0.5
@@ -100,12 +115,14 @@ bgap = max(g for g in np.arange(0, 1.5, 0.01) if (bsl.offset(g, JoinType.Miter) 
 report("battery to fence/wall, closest side", bgap, 0.2 <= bgap <= 1.0, "mm")
 
 print("== 6. print files are the same parts")
-for n in ("pebble_base", "pebble_lid", "pebble_cap"):
+T["pebble_lid_solid"] = load("pebble_lid_solid")
+for n in ("pebble_base", "pebble_lid", "pebble_cap", "pebble_lid_solid"):
     a = T[n]; p = trimesh.load(d / "print" / f"{n}_print.stl")
     same = abs(a.volume - p.volume) < 1e-3 * a.volume and np.allclose(a.extents, p.extents, atol=1e-3) and abs(p.bounds[0][2]) < 1e-6
     report(f"{n}_print.stl matches (volume diff)", abs(a.volume - p.volume), same)
 for plate, want in (("pebble_plate_white", {"pebble_base": 2, "pebble_lid": 2}), ("pebble_plate_cap", {"pebble_cap": 2}),
-                    ("pebble_plate_all", {"pebble_base": 2, "pebble_lid": 2, "pebble_cap": 2})):
+                    ("pebble_plate_all", {"pebble_base": 2, "pebble_lid": 2, "pebble_cap": 2}),
+                    ("pebble_plate_solid", {"pebble_base": 2, "pebble_lid_solid": 2})):
     sc = trimesh.load(d / "print" / f"{plate}.3mf")
     vols = sorted(round(g.volume, 1) for g in sc.geometry.values())
     exp = sorted(round(T[n].volume, 1) for n, k in want.items() for _ in range(k))

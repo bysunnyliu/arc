@@ -9,6 +9,7 @@ around a Seeed XIAO MG24 Sense (Bluetooth + IMU) and a small LiPo, and writes
 them next to this script:
 
     pebble_base / pebble_lid / pebble_cap  .stl + .3mf   (assembled position)
+    pebble_lid_solid                       .stl + .3mf   the lid with no light window (no cap needed)
     ../arc_pebble_imu.3dm                  Rhino, mm, ASSEMBLED / PRINT / REFERENCE layers
 
 Run:  uv run pebble.py
@@ -251,6 +252,7 @@ def build():
     window = prism(cap_cs.offset(CAP_FIT, JoinType.Round, circular_segments=SEGMENTS),
                    CAP_BOTTOM_Z - 1, HEIGHT + 2)
     lid = (shell ^ above) - groove - window
+    lid_solid = (shell ^ above) - groove     # same lid, top left closed: no window, no cap, no LED showing
 
     # cap: plug flush with the top surface + glue flange under the roof, LED pocket below
     plug = prism(cap_cs, CAP_BOTTOM_Z + 0.5, HEIGHT + 2) ^ body  # starts inside the flange
@@ -286,7 +288,7 @@ def build():
     assert spill < 0.01, f"cap window runs down onto the side wall ({spill:.1f} mm2)"
     tight = (cap_cs.offset(CAP_FLANGE, JoinType.Round) - cavity.slice(CAP_BOTTOM_Z)).area()
     assert tight < 0.01, f"cap flange hits the inside wall ({tight:.1f} mm2)"
-    return {"pebble_base": base, "pebble_lid": lid, "pebble_cap": cap,
+    return {"pebble_base": base, "pebble_lid": lid, "pebble_cap": cap, "pebble_lid_solid": lid_solid,
             "xiao_mg24": xiao, "battery": battery}
 
 
@@ -351,6 +353,9 @@ def write_rhino(meshes):
         tm = meshes[name].copy()
         tm.apply_translation((0, 0, -tm.bounds[0][2]))
         add(tm, f"{name} (print x{PRINT_QTY})", printed, dx=80.0 + 65.0 * i)
+    tm = meshes["pebble_lid_solid"].copy()
+    tm.apply_translation((0, 0, -tm.bounds[0][2]))
+    add(tm, f"pebble_lid_solid (no light window: print x{PRINT_QTY} in place of lid + cap)", printed, dx=80.0, dy=-75.0)
     model.Write(str(RHINO_FILE), 7)
 
 
@@ -359,10 +364,11 @@ def write_plates(meshes):
     (base back-down, lid seam-down, cap flange-down), on Z = 0, centred on the bed,
     PRINT_QTY of each. White parts on one plate, the translucent caps on another,
     and every part together on pebble_plate_all (separate objects, so the slicer
-    can give the caps their own filament)."""
+    can give the caps their own filament). pebble_plate_solid: bases + lids with no
+    light window, no caps."""
     PRINT.mkdir(exist_ok=True)
     flat = {}
-    for name in ("pebble_base", "pebble_lid", "pebble_cap"):
+    for name in ("pebble_base", "pebble_lid", "pebble_cap", "pebble_lid_solid"):
         tm = meshes[name].copy()
         lo, hi = tm.bounds
         tm.apply_translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
@@ -374,6 +380,7 @@ def write_plates(meshes):
         "pebble_plate_cap": [("pebble_cap", i) for i in range(PRINT_QTY)],
         "pebble_plate_all": [(n, i) for n in ("pebble_base", "pebble_lid", "pebble_cap")
                              for i in range(PRINT_QTY)],
+        "pebble_plate_solid": [(n, i) for n in ("pebble_base", "pebble_lid_solid") for i in range(PRINT_QTY)],
     }
     for plate, items in plates.items():
         # grid of PRINT_QTY columns; column pitch from the widest part, each row as tall
@@ -412,7 +419,7 @@ def main():
     meshes = {k: to_trimesh(v) for k, v in parts.items()}
     for name in ("xiao_mg24", "battery"):   # reference parts, for the renders
         meshes[name].export(OUT / f"ref_{name}.stl")
-    for name in ("pebble_base", "pebble_lid", "pebble_cap"):
+    for name in ("pebble_base", "pebble_lid", "pebble_cap", "pebble_lid_solid"):
         tm = meshes[name]
         tm.export(OUT / f"{name}.stl")
         tm.export(OUT / f"{name}.3mf")
