@@ -709,9 +709,9 @@ PLATES = [("plate_1_front_shell", ["front_shell"]),
           ("plate_2_rear_tray", ["rear_tray"]),
           # breadboard build: reprint the tray with the two strap mounts and the back clip beside it
           ("plate_2_rear_tray_with_mounts", ["rear_tray", "strap_mount_left", "strap_mount_right", "back_clip"]),
-          # front shell with the two button caps beside it (light ring and washers already printed)
-          ("plate_1_front_shell_with_buttons", ["front_shell", "power_cap", "inflate_cap"]),
           ("plate_3_front_panel", ["front_panel"]),
+          # front panel with the two button caps beside it (light ring and washers already printed)
+          ("plate_3_front_panel_with_buttons", ["front_panel", "power_cap", "inflate_cap"]),
           ("plate_4_small_parts", ["power_cap", "inflate_cap", "light_ring", "cap_washer_power", "cap_washer_inflate",
                                    "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip"])]
 COLOURS = {"front_shell": (237, 234, 227), "rear_tray": (237, 234, 227), "front_panel": (246, 245, 242),

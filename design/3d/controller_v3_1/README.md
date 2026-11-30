@@ -54,10 +54,10 @@ See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
 | Plate | Parts | Filament |
 |---|---|---|
 | `plate_1_front_shell.3mf` | front shell, face down | off-white |
-| `plate_1_front_shell_with_buttons.3mf` | front shell + power cap and inflate cap on one 220 × 220 plate (light ring and washers are on plate 4) | off-white for the shell; on an AMS set the power cap grey and the inflate cap green, or print all three in one filament for a test fit |
 | `plate_2_rear_tray.3mf` | rear tray, back down (`_box_only` = empty test version) | off-white |
 | `plate_2_rear_tray_with_mounts.3mf` | breadboard build reprint: rear tray + both strap mounts + back clip on one 220 × 220 plate (clip on its side, mounts wall face down) | one filament for all four (PETG best for the clip), or set the mounts and clip to grey on an AMS |
 | `plate_3_front_panel.3mf` | front panel, face down | white |
+| `plate_3_front_panel_with_buttons.3mf` | front panel + power cap and inflate cap on one 220 × 220 plate (light ring and washers are on plate 4) | white for the panel; on an AMS set the power cap grey and the inflate cap green, or print all three in one filament for a test fit |
 | `plate_2_3_tray_and_panel.3mf` | rear tray + front panel on one plate, both turned 90° (234.5 × 136 mm) | needs a bed of 250 × 210 or bigger (Prusa MK4, Bambu); one filament for both |
 | `plate_4_small_parts.3mf` | caps, light ring, 2 washers, 2 feet, 2 strap mounts, back clip | power cap, mounts and feet grey; clip light grey; inflate cap green; light ring translucent PETG |
 
