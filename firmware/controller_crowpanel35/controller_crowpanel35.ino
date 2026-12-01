@@ -33,7 +33,8 @@
 enum AirState { AIR_EMPTY, AIR_PUMP_ON, AIR_PUMP_OFF, AIR_DEFLATING };
 
 // ---------------- Hardware switches ----------------
-#define HW_MCP23017 0        // 1 = pump/valve/inflate button wired through the MCP23017
+#define HW_MCP23017 1        // 1 = pump/valve/inflate button wired through the MCP23017
+#define MCP23017_ADDR 0x27   // I2C address: SG-IO-E017 address switches A0-A2 all at 1 = 0x27, all at 0 = 0x20
 #define HW_LED_RING 0        // 1 = WS2812B ring wired to IO25 through the 74AHCT125
 #define HW_POWER_BTN 1       // IO32 button to GND (input only, safe to leave on)
 #define SCREEN_ROTATION 0    // 0 = portrait, USB-C edge down. Try 2 if the image is upside down.
@@ -512,13 +513,14 @@ void setup() {
 #endif
 #if HW_MCP23017
   Wire.begin(PIN_SDA, PIN_SCL);
-  if (mcp.begin_I2C(0x20, &Wire)) {
+  if (mcp.begin_I2C(MCP23017_ADDR, &Wire)) {
     mcp.pinMode(MCP_PUMP, OUTPUT);  mcp.digitalWrite(MCP_PUMP, LOW);
     mcp.pinMode(MCP_VALVE, OUTPUT); mcp.digitalWrite(MCP_VALVE, LOW);
     mcp.pinMode(MCP_INFLATE_BTN, INPUT_PULLUP);
     airHwOK = true;
   } else {
-    Serial.println(F("MCP23017 not found at 0x20: pump and valve stay off."));
+    Serial.print(F("MCP23017 not found at 0x")); Serial.print(MCP23017_ADDR, HEX);
+    Serial.println(F(": pump and valve stay off. Check the wiring and the address switches."));
   }
 #endif
 

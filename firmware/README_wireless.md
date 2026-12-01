@@ -20,7 +20,7 @@ Screen: live knee angle on an arc gauge; the mint band is the range of motion re
 
 Extra commands: `r` resets the range of motion; `c` re-zeroes (leg straight). Power button (IO32): short press = screen on/off, hold 3 s = re-zero and reset range.
 
-`HW_MCP23017` and `HW_LED_RING` are `0` until the pump/valve board and LED ring are wired: the air states then run **simulated** (shown on screen) and nothing is switched. Inflation is timed (no pressure sensor): every fill vents first, then pumps `INFLATE_MS`, with a hard cap `MAX_PUMP_MS`. Calibrate `INFLATE_MS` on the real cushion and supervise until a pressure relief valve is fitted.
+`HW_MCP23017` is `1` now: the MCP23017 (SG-IO-E017) is wired and answers at `MCP23017_ADDR` = `0x27` (its three address switches at 1; all at 0 would be `0x20`). If it isn't found, the Serial Monitor says so at boot and the air states run **simulated** (shown on screen). `HW_LED_RING` stays `0` until the LED ring is wired. Inflation is timed (no pressure sensor): every fill vents first, then pumps `INFLATE_MS`, with a hard cap `MAX_PUMP_MS`. Calibrate `INFLATE_MS` on the real cushion and supervise until a pressure relief valve is fitted.
 
 ## Files
 | File | What it does |
