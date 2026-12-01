@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["manifold3d", "trimesh", "numpy", "networkx", "lxml", "scipy", "rhino3dm"]
+# dependencies = ["manifold3d", "trimesh", "numpy", "networkx", "lxml", "scipy", "rhino3dm", "svgelements"]
 # ///
 """IMU pebble case: parametric generator.
 
@@ -9,7 +9,8 @@ around a Seeed XIAO MG24 Sense (Bluetooth + IMU) and a small LiPo, and writes
 them next to this script:
 
     pebble_base / pebble_lid / pebble_cap  .stl + .3mf   (assembled position)
-    pebble_lid_solid                       .stl + .3mf   the lid with no light window (no cap needed)
+    pebble_lid_solid                       .stl + .3mf   the lid with no light window (no cap needed),
+                                                         arc logo debossed in its bottom-right corner
     ../arc_pebble_imu.3dm                  Rhino, mm, ASSEMBLED / PRINT / REFERENCE layers
 
 Run:  uv run pebble.py
@@ -23,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import rhino3dm
 import trimesh
-from manifold3d import CrossSection, JoinType, Manifold
+from manifold3d import CrossSection, FillRule, JoinType, Manifold
 
 # ---------------------------------------------------------------- parameters
 # Outline: hull of three corner circles (x, y, r). Different radii and an
@@ -95,6 +96,15 @@ CAP_MIN_Z = 12.5       # the window must stay on the dome, above this height (si
 LED_D = 3.2            # pocket under the cap for a 3 mm LED (a 5 mm one would hit the battery)
 LED_DEPTH = 1.8
 
+# arc wordmark (../../brand/arc_logo.svg) debossed into the solid lid, in the
+# bottom-right corner of the triangle, following the bottom edge. On the flat
+# top, so it prints cleanly with the lid seam-down (strokes ~1 mm at 18 mm wide).
+LOGO_SVG = Path(__file__).resolve().parents[2] / "brand" / "arc_logo.svg"
+LOGO_W = 18.0          # wordmark width
+LOGO_AT = (6.5, -10.5)  # centre on the top
+LOGO_TURN = -6.0       # degrees, parallel to the bottom edge
+LOGO_DEPTH = 0.6       # 3 layers at 0.2 mm; leaves 1.0 mm of the 1.6 mm roof
+
 PRINT_QTY = 2          # one design, printed twice (one pebble per IMU: thigh + shin)
 PLATE_GAP = 10.0       # space between parts on a print plate
 BED = 220.0            # smallest bed the plates must fit (with a 10 mm margin)
@@ -129,6 +139,33 @@ def outline(corners=CORNERS, roundness=ROUNDNESS):
     r_circle = np.sqrt(abs(area) / np.pi)
     r = r_circle + (1 - roundness) * (r_hull - r_circle)
     return CrossSection([np.column_stack((r * np.cos(t), r * np.sin(t))) + centre])
+
+
+def logo():
+    """arc wordmark as a CrossSection: LOGO_W wide, centred on LOGO_AT, turned LOGO_TURN."""
+    from svgelements import SVG, Close, Move, Path as SvgPath
+    polys, ring = [], []
+    for el in SVG.parse(str(LOGO_SVG)).elements():
+        if not isinstance(el, SvgPath):
+            continue
+        for seg in el.segments():
+            if isinstance(seg, Move):
+                if len(ring) > 2:
+                    polys.append(ring)
+                ring = [seg.end]
+            elif isinstance(seg, Close):
+                continue
+            else:
+                n = 1 if seg.__class__.__name__ == "Line" else 24
+                ring += [seg.point(t) for t in np.linspace(0, 1, n + 1)[1:]]
+    if len(ring) > 2:
+        polys.append(ring)
+    polys = [np.array([(p.x, -p.y) for p in r]) for r in polys]   # SVG y points down
+    lo = np.min([r.min(0) for r in polys], 0)
+    hi = np.max([r.max(0) for r in polys], 0)
+    k = LOGO_W / (hi - lo)[0]
+    cs = CrossSection([(r - (lo + hi) / 2) * k for r in polys], FillRule.EvenOdd)
+    return cs.rotate(LOGO_TURN).translate(LOGO_AT)
 
 
 def inset(cs, d):
@@ -252,7 +289,11 @@ def build():
     window = prism(cap_cs.offset(CAP_FIT, JoinType.Round, circular_segments=SEGMENTS),
                    CAP_BOTTOM_Z - 1, HEIGHT + 2)
     lid = (shell ^ above) - groove - window
-    lid_solid = (shell ^ above) - groove     # same lid, top left closed: no window, no cap, no LED showing
+    # same lid, top left closed: no window, no cap, no LED showing; the arc logo debossed instead.
+    # The deboss follows the dome: the logo prism minus the outer body dropped LOGO_DEPTH.
+    mark = logo()
+    deboss = prism(mark, SEAM_Z, HEIGHT + 2) - body.translate((0, 0, -LOGO_DEPTH))
+    lid_solid = (shell ^ above) - groove - deboss
 
     # cap: plug flush with the top surface + glue flange under the roof, LED pocket below
     plug = prism(cap_cs, CAP_BOTTOM_Z + 0.5, HEIGHT + 2) ^ body  # starts inside the flange
@@ -288,6 +329,12 @@ def build():
     assert spill < 0.01, f"cap window runs down onto the side wall ({spill:.1f} mm2)"
     tight = (cap_cs.offset(CAP_FLANGE, JoinType.Round) - cavity.slice(CAP_BOTTOM_Z)).area()
     assert tight < 0.01, f"cap flange hits the inside wall ({tight:.1f} mm2)"
+    on_top = (mark - body.slice(HEIGHT - 0.5)).area()
+    assert on_top < 0.01, f"logo runs off the flat top ({on_top:.1f} mm2)"
+    through = (deboss ^ cavity).volume()
+    assert through < 0.01, f"logo deboss breaks into the cavity ({through:.2f} mm3)"
+    print(f"arc logo {LOGO_W:.0f} x {mark.bounds()[3] - mark.bounds()[1]:.1f} mm footprint, "
+          f"{LOGO_DEPTH} mm deep, {ROOF - LOGO_DEPTH:.1f} mm roof left under it")
     return {"pebble_base": base, "pebble_lid": lid, "pebble_cap": cap, "pebble_lid_solid": lid_solid,
             "xiao_mg24": xiao, "battery": battery}
 

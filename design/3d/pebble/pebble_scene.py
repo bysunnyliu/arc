@@ -22,6 +22,10 @@ see pebble_cushion.py), cushion (the cushion and its air tube alone, with
 the knee seat the sleeve presses into its top, no sleeve).
 hand and leg default to the Forest backdrop.
 
+--solid swaps in the lid with no light window and the arc logo debossed in
+its bottom-right corner (pebble_lid_solid; no cap), e.g.
+arc_pebble_v2_top_solid_forest_hq.png.
+
 --bg picks the backdrop: studio (the controller renders' warm white), or a
 brand colour: forest, mint, teal, blue, linen. Non-studio backdrops add the
 colour to the file name, e.g. arc_pebble_v2_hand_forest_hq.png.
@@ -255,17 +259,21 @@ def imu_board(mats):
     return [board, battery]
 
 
+SOLID = False          # --solid: lid with no light window, arc logo debossed (no cap)
+
+
 def pebble(tag, mats, x, y, rot, opened=False, matrix=None):
-    """One pebble as a parented group: base + IMU, lid + cap."""
+    """One pebble as a parented group: base + IMU, lid + cap (or the solid logo lid)."""
     root = bpy.data.objects.new(f"pebble_{tag}", None)
     bpy.context.collection.objects.link(root)
     base = import_part("pebble_base", mats["shell"])
-    lid = import_part("pebble_lid", mats["shell"])
-    cap = import_part("pebble_cap", mats["cap"])
+    if SOLID:
+        tops = [import_part("pebble_lid_solid", mats["shell"])]
+    else:
+        tops = [import_part("pebble_lid", mats["shell"]), import_part("pebble_cap", mats["cap"])]
     board, battery = imu_board(mats)
-    for obj in (base, lid, cap, board, battery):
+    for obj in (base, *tops, board, battery):
         obj.name = f"{obj.name}_{tag}"
-    for obj in (base, lid, cap, board, battery):
         obj.parent = root
     if opened:
         # lid lifted off and set down to the left of the base, roof up.
@@ -273,7 +281,7 @@ def pebble(tag, mats, x, y, rot, opened=False, matrix=None):
         dx, dy = LID_OFFSET
         a = math.radians(-rot)
         local = (dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a), -SEAM_Z)
-        for obj in (lid, cap):
+        for obj in tops:
             obj.location = local
             obj.rotation_euler = (0, 0, math.radians(LID_TURN))
     if matrix is not None:
@@ -532,15 +540,18 @@ def main():
     ap.add_argument("--samples", type=int, default=256)   # denoised (OIDN)
     ap.add_argument("--width", type=int, default=3000)
     ap.add_argument("--out", type=Path, default=RENDERS)
+    ap.add_argument("--solid", action="store_true", help="lid with no light window and the arc logo")
     ap.add_argument("--bg", choices=sorted(BACKDROPS), help="backdrop colour (default: studio; forest for hand)")
     args = ap.parse_args(argv)
+    global SOLID
+    SOLID = args.solid
     for view in args.views:
         bg = args.bg or DEFAULT_BG.get(view, "studio")
         scene = build(view, args.samples, args.width, bg)
-        if view == "front34":
+        if view == "front34" and not SOLID:
             bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
             print("saved", BLEND)
-        suffix = "" if bg == "studio" else f"_{bg}"
+        suffix = ("_solid" if SOLID else "") + ("" if bg == "studio" else f"_{bg}")
         scene.render.filepath = str(args.out / NAME.format(view=view, bg=suffix))
         bpy.ops.render.render(write_still=True)
         print("rendered", scene.render.filepath)

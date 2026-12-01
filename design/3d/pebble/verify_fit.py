@@ -102,9 +102,16 @@ for n, part in (("base", base), ("XIAO", xiao), ("battery", bat)):
 report("XIAO top to solid lid above it", gap_up(xiao, solid), gap_up(xiao, solid) >= 0.5, "mm")
 solidgap = max(g for g in np.arange(0, 0.4, 0.01) if (sl(base, zl).offset(g, JoinType.Round) ^ sl(solid, zl)).area() < 0.01)
 report(f"solid lid lip-to-groove clearance at z={zl}", solidgap, 0.1 <= solidgap <= 0.3, "mm")
-extra = (lid - solid).volume()   # the solid lid is the normal lid with the window filled in
+# the solid lid is the normal lid with the window filled in, less the arc logo debossed in the top:
+# anything of the lid missing from it must sit within 0.6 mm under the top surface (the deboss), never deeper
+missing = lid - solid
+skin = solid.translate((0, 0, 0.6 + 0.05)) - solid   # 0.6 mm under the top surface, following the dome
+deep = (missing - skin).volume()
 same_top = abs(solid.bounding_box()[5] - lid.bounding_box()[5]) < 1e-3
-report("solid lid = the normal lid with the window filled (lid outside it)", extra, extra < 0.5 and same_top)   # STL round-off
+report("solid lid = the normal lid with the window filled (lid outside it, below the logo)", deep,
+       deep < 0.5 and same_top)   # STL round-off
+logo = missing.volume() - deep
+report("arc logo debossed in the top (0.6 mm deep)", logo, 3 < logo < 60, "mm3")
 report("solid lid top is closed (genus 0, the lid with a window is 1)", solid.genus(), solid.genus() == 0 and lid.genus() == 1, "")
 
 print("== 5. battery fence")
