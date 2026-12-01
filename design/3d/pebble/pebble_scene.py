@@ -18,7 +18,8 @@ one pebble on the thigh and one on the shin, on Clinic-blue straps),
 sleeve_side / sleeve_front34 / sleeve_detail (the pair on a bent knit knee
 sleeve with no leg inside, ghost-mannequin style; see pebble_sleeve.py),
 sleeve_cushion (the sleeve lying down over the inflatable knee cushion;
-see pebble_cushion.py).
+see pebble_cushion.py), cushion (the cushion and its air tube alone, with
+the knee seat the sleeve presses into its top, no sleeve).
 hand and leg default to the Forest backdrop.
 
 --bg picks the backdrop: studio (the controller renders' warm white), or a
@@ -48,7 +49,7 @@ HERE = Path(__file__).resolve().parent
 BLEND = HERE.parent / "arc_pebble_imu.blend"
 RENDERS = HERE.parent.parent / "renders"
 NAME = "arc_pebble_v2_{view}{bg}_hq.png"
-SLEEVE_VIEWS = ("sleeve_side", "sleeve_front34", "sleeve_detail", "sleeve_cushion")
+SLEEVE_VIEWS = ("sleeve_side", "sleeve_front34", "sleeve_detail", "sleeve_cushion", "cushion")
 CUSHION_BEND = 40.0    # sleeve_cushion: gentle lying-down knee bend over the wedge
 
 # arc palette (design/README.md)
@@ -213,9 +214,10 @@ def materials():
         "strap": principled("strap_silicone", STRAP, 0.5),
         "knit": knit_material("knit_linen_grey", *KNIT),
         "knit_inside": knit_material("knit_inside", KNIT_INSIDE, KNIT[0], inside=True),
-        "cushion": principled("cushion_inflatable", CUSHION, 0.38, **{
-            "Subsurface Weight": 0.25, "Subsurface Radius": (2.0, 1.6, 1.2),
-            "Subsurface Scale": 1.0, "Coat Weight": 0.25, "Coat Roughness": 0.3}),
+        # soft matte TPU film: rougher, more subsurface, only a faint sheen (a hard gloss read as plastic)
+        "cushion": principled("cushion_inflatable", CUSHION, 0.5, **{
+            "Subsurface Weight": 0.4, "Subsurface Radius": (2.5, 2.0, 1.5),
+            "Subsurface Scale": 1.0, "Coat Weight": 0.1, "Coat Roughness": 0.5}),
         "seam": principled("cushion_seam", "#ECE9E3", 0.3),
         "tube": principled("air_tube_clear", "#F4F6F7", 0.08, **{
             "Transmission Weight": 1.0, "IOR": 1.48}),
@@ -390,6 +392,8 @@ def sleeve_camera(view):
         return 100, loc, p + out * 6
     if view == "sleeve_cushion":
         return 55, Vector((420, -900, 270)), Vector((5, -20, 100))
+    if view == "cushion":   # closer, a little higher, so the knee seat in the top reads
+        return 62, Vector((330, -560, 330)), Vector((15, -55, 40))
     centre = sleeve_centre()
     if view == "sleeve_side":
         # a little from above and behind, so the thigh opening shows the empty inside
@@ -482,10 +486,13 @@ def build(view, samples, width, bg):
     mats = materials()
     floor, sky = BACKDROPS[bg]
     mats["floor"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = lin(floor)
-    if view == "sleeve_cushion":
+    if view in ("sleeve_cushion", "cushion"):
         solid, height, end_h = sleeve_scene(mats, lying=True)
-        pebble_cushion.make_cushion(mats["cushion"], mats["seam"], height, end_h, carve=solid)
-        pebble_cushion.make_tube(mats["tube"], mats["cushion"])
+        cushion, _ = pebble_cushion.make_cushion(mats["cushion"], mats["seam"], height, end_h, carve=solid)
+        pebble_cushion.make_tube(mats["tube"], mats["cushion"], cushion)
+        if view == "cushion":   # keep the sleeve only as the (unrendered) cutter for the knee seat
+            for obj in solid.parent.children_recursive:
+                obj.hide_render = True
         backdrop(mats, drop=0, scale=2.2)
         lights(scale=2.2, centre=(0, 0, 90))
     elif view in SLEEVE_VIEWS:
@@ -513,7 +520,7 @@ def build(view, samples, width, bg):
     render_settings(scene, samples, width)
     if view in SLEEVE_VIEWS:
         scene.view_settings.exposure = 0.6   # mid-grey knit fills most of the frame
-    if view == "sleeve_cushion":
+    if view in ("sleeve_cushion", "cushion"):
         scene.view_settings.exposure = 0.45  # the white cushion takes a lot of the frame
     return scene
 
