@@ -37,8 +37,7 @@ def check(ok, msg):
 
 # ------------------------------------------------------------------ 1. per-part print files
 print("1. Print files (each part on its own, print pose)")
-POSED = {"front_shell", "front_panel", "rear_tray", "power_cap", "inflate_cap", "light_ring", "cap_washer_power",
-         "cap_washer_inflate", "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip",
+POSED = {"front_shell", "front_panel", "rear_tray", "power_cap", "inflate_cap", "light_ring", "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip",
          "rear_tray_box_only"}
 for name in sorted(POSED):
     stl = trimesh.load(P / f"{name}.stl", force="mesh")
@@ -147,23 +146,44 @@ if len(board) == 4:
 else:
     check(False, f"CrowPanel posts: found {len(board)} holes, expected 4")
 
-# buttons
-y_mid = g.Y_PANEL + g.PANEL_T / 2
-for nm, z, part, hole_d in (("power", g.BTN_Z_POWER, "light_ring", 36.0), ("inflate", g.BTN_Z_INFLATE, "inflate_cap", 29.6)):
-    h = loop_at(pl if nm == "inflate" else loops(M["front_panel"], 1, y_mid), np.array([g.BTN_X, z]))
-    cap = size(loop_at(loops(M[f"{nm}_cap"], 1, g.Y_FRONT + 2.0), np.array([g.BTN_X, z]), small=False))[0]
-    if nm == "power":
-        ring = loop_at(loops(M["light_ring"], 1, y_mid), np.array([g.BTN_X, z]), small=False)
-        ring_in = loop_at(loops(M["light_ring"], 1, y_mid), np.array([g.BTN_X, z]))
-        check(near(size(h)[0] - size(ring)[0], 0.4, 0.1) and near(size(ring_in)[0] - cap, 1.0, 0.1),
-              f"power: light ring {size(ring)[0]:.1f} in a {size(h)[0]:.1f} hole; cap {cap:.1f} in the ring's "
-              f"{size(ring_in)[0]:.1f} (0.5 mm all round, free to press)")
-    else:
-        check(near(size(h)[0] - cap, 0.6, 0.1),
-              f"inflate: cap {cap:.1f} in a {size(h)[0]:.1f} hole (0.3 mm all round, free to press)")
-check(near(g.button_stack()[3] - g.button_stack()[2], 0.3, 1e-6),
-      f"cap stem end to tact-switch actuator at rest: {g.button_stack()[3] - g.button_stack()[2]:.1f} mm "
-      f"(travel to click ~0.25 mm more; switch height is MEASURE)")
+# buttons: MX switches, clipped into the light ring (power) and the panel (inflate)
+y_top, y_under, y_socket, y_skirt = g.keycap_y()
+for nm, z, plate in (("power", g.BTN_Z_POWER, "light_ring"), ("inflate", g.BTN_Z_INFLATE, "front_panel")):
+    p = np.array([g.BTN_X, z])
+    cut = size(loop_at(loops(M[plate], 1, g.Y_PANEL + 0.5), p))
+    well = size(loop_at(loops(M[plate], 1, g.Y_PANEL + g.MX_PLATE + 0.3), p))
+    # plate thickness at the clips: the 14.1 mm cutout runs from the face to MX_PLATE, the recess behind it
+    deep = size(loop_at(loops(M[plate], 1, g.Y_PANEL + g.MX_PLATE - 0.1), p))
+    check(near(cut[0], 14.1, 0.05) and near(cut[1], 14.1, 0.05) and near(deep[0], 14.1, 0.05) and well[0] > 20.5,
+          f"{nm}: MX cutout {cut[0]:.2f} x {cut[1]:.2f} mm in the {plate} (14.0 standard + 0.1 for printing), "
+          f"{g.MX_PLATE} mm thick at the clips, {well[0]:.1f} mm recess behind")
+    cap = M[f"{nm}_cap"]
+    od = size(loop_at(loops(cap, 1, y_top + 2.0), p, small=False))[0]
+    sk = loops(cap, 1, y_skirt - 0.5)
+    sk_id = size(loop_at(sk, p + np.array([0, 0])))[0] if sk else 0
+    round_ = [size(l) for l in loops(cap, 1, y_socket - 1.0) if (np.abs(centre(l) - p) < 0.2).all()]
+    cross = [c for c in round_ if c.max() < 5.0]
+    socket_od = max(c[0] for c in round_ if c.max() < 8.0)
+    check(near(od, 29.0, 0.1) and cross and near(max(cross, key=lambda c: c[0])[0], 4.15, 0.05) and socket_od > 5.4,
+          f"{nm} cap {od:.1f} mm, cross socket {max(c[0] for c in cross):.2f} mm across for the 4.0 mm MX stem, "
+          f"socket {socket_od:.1f} mm")
+    # travel: press the cap MX_TRAVEL and check it still clears the switch housing and the plate
+    pressed = cap.copy()
+    pressed.apply_translation((0, g.MX_TRAVEL, 0))
+    # the keycap socket rides down into the slider opening in the top housing, as with any MX keycap
+    sw = M[f"_ref_mx_switch_{nm}"].difference(
+        trimesh.creation.cylinder(2.9, 40, transform=trimesh.transformations.translation_matrix((g.BTN_X, g.Y_PANEL, z))
+                                  @ trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))))
+    hit = pressed.intersection(sw).volume
+    face = pressed.bounds[1][1]
+    check(hit < 0.01 and face <= g.Y_PANEL - 0.9,
+          f"{nm} cap pressed the full {g.MX_TRAVEL:.0f} mm travel: clears the switch housing, skirt stops "
+          f"{g.Y_PANEL - face:.1f} mm short of the plate")
+check(g.SKIRT_ID > g.MX_HOUSING * 2 ** 0.5 + 1.5,
+      f"skirt {g.SKIRT_ID:.1f} mm inside vs the housing's {g.MX_HOUSING * 2 ** 0.5:.1f} mm corners")
+check(g.RING_ID > 14.0 * 2 ** 0.5 + 2 and g.MX_WELL_D < g.RING_ID,
+      f"power switch body (14 mm square, {14 * 2 ** 0.5:.1f} across the corners) and its {g.MX_WELL_D:.0f} mm recess "
+      f"inside the LED ring's {g.RING_ID:.1f} mm hole")
 
 # case screws: inserts in the front shell, clearance + counterbore in the tray, lined up
 def at_screws(ls):
