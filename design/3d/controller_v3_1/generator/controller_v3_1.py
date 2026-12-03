@@ -23,18 +23,21 @@ Parts (printed):
     front_shell    rim, walls, strap mounts, panel ledge, DC jack + Luer holes, vents,
                    4 corner bosses with M3 heat-set inserts           (off-white, face down)
     front_panel    drops into the rim from the front, rests on the ledge (glue or VHB tape);
-                   screen window, CrowPanel posts, MX switch cutout for inflate (white, face down)
+                   screen window, CrowPanel posts, two Ø36 button holes            (white, face down)
     rear_tray      back wall with every other part on it, 4 screw tubes  (off-white, back down)
     power_cap      29 mm, grey     inflate_cap   29 mm, green            (face down)
-                   round keycaps: MX cross socket + a skirt that hides the switch
-    light_ring     translucent disc in the power hole, holding the power MX switch; LED ring
-                   glued to its back flange, glowing round the cap              (face down)
+                   round keycaps, top flush with the panel face: MX cross socket + skirt
+    power_cup      translucent cup in the power hole: its floor holds the power MX switch 14 mm
+                   behind the panel, the LED ring is glued under the floor and the cup's front
+                   edge glows round the cap; flange glued to the panel back      (floor down)
+    inflate_cup    the same cup in white for the inflate switch                  (floor down)
     foot x2        grey, glued + 2 pegs into the bottom                  (bottom down)
 
 MX switches (MX-buttons build): both buttons are standard plate-mount MX keyboard switches
 with jumper wires soldered to their pins (to the breadboard). Each clips into a 14 mm square
-cutout thinned to 1.5 mm (the MX plate thickness) from behind: the inflate switch straight in the
-panel, the power switch in the translucent light ring. No button board, tact switches or washers.
+cutout in the 1.5 mm floor (the MX plate thickness) of a cup sunk behind the panel, deep enough
+that the keycap top sits flush with the panel face and presses 4 mm in. No button board, tact
+switches or washers.
 
 Coordinates: mm. X = width (+X right, seen from the front), Y = depth (-Y = front/screen),
 Z = up. Body bottom at Z = 0; the feet stand 3.5 mm below it.
@@ -99,20 +102,23 @@ RING_OD, RING_ID, RING_T = 37.0, 22.9, 3.3   # DIYmall WS2812B 12-LED: ID 0.9 in
 # MX-style plate-mount keyboard switch (Cherry MX / Gateron / Kailh footprint); MEASURE yours
 MX_CUT = 14.1                  # plate cutout: 14.0 standard + 0.1 for a printed hole
 MX_PLATE = 1.5                 # plate thickness the side clips snap under
-MX_WELL_D = 21.0               # round recess behind the cutout that thins the part to MX_PLATE
 MX_HOUSING = 15.6              # top housing, square, sits on the plate
 MX_TOP = 6.6                   # top housing above the plate
 MX_STEM_TOP = 11.6             # cross stem top above the plate, at rest
 MX_STEM_CROSS = 3.6            # length of the cross stem (keycap socket rests on the slider below it)
 MX_BELOW = 5.0                 # bottom housing below the plate top; pins 3.3 mm more
 MX_TRAVEL = 4.0
-MX_WIRES = 12.0                # room behind the plate for the pins and the soldered jumper wires
+MX_WIRES = MX_BELOW + 3.3 + 1.7   # pins (3.3) + solder joints; the jumper wires then bend sideways to the breadboard
 # keycap (round, 29 mm, same look as v3.1)
 KEY_SOCKET_OD = 5.6
 KEY_CROSS = (4.15, 1.35)       # cross bore for the 4.0 x 1.2 MX stem: snug press fit when printed
 KEY_BORE = 4.0                 # bore depth (0.4 mm more than the cross stem, so it seats on the slider)
 SKIRT_ID = 24.0                # clears the 15.6 mm housing (22.1 mm across the corners)
 SKIRT_GAP = MX_TRAVEL + 1.0    # skirt end to the plate face at rest: 1 mm left at full travel
+# button cups: the keycap runs in a Ø29.6 bore, flush with the panel face; the switch clips into the floor
+CUP_ID = CAP_D + 0.6           # 0.3 mm round the cap
+CUP_OD = HALO_OD               # fills the Ø36 panel hole (0.2 mm round)
+CUP_FLANGE_D = 41.0            # 2.5 mm glue lap on the panel back; 45 deg underneath so it prints floor down
 
 # ---------------------------------------------------------------- rear tray parts (on the back wall)
 # (name, x0, z0, size_x, size_z, height off the back wall)   MEASURE all of them
@@ -296,18 +302,23 @@ BTN_Z_INFLATE = BTN_Z_MID - BTN_PITCH / 2
 Z_PORT = BTN_Z_INFLATE
 
 
+def plate_y():
+    """Front face of the cup floor (the MX plate): the keycap top lands flush with the panel face."""
+    return Y_PANEL + MX_TOP + MX_TRAVEL + 0.6 + CAP_TOP
+
+
 def button_stack():
-    """y positions: halo flange back = LED ring front, LED ring back."""
-    y_ring0 = Y_PANEL_BACK + HALO_FLANGE_T
-    y_stop = y_ring0 + RING_T
-    return y_ring0, y_stop
+    """y positions of the LED ring (power): glued under the power cup's floor, round the switch body."""
+    y_ring0 = plate_y() + MX_PLATE
+    return y_ring0, y_ring0 + RING_T
 
 
 def keycap_y():
-    """y positions of a keycap at rest, from the plate face (Y_PANEL) forward (-Y):
-    top face, underside, socket end (on the slider), skirt end."""
-    under = Y_PANEL - (MX_TOP + MX_TRAVEL + 0.6)       # 0.6 mm left over the housing at full travel
-    return under - CAP_TOP, under, Y_PANEL - (MX_STEM_TOP - MX_STEM_CROSS), Y_PANEL - SKIRT_GAP
+    """y positions of a keycap at rest, from the plate face forward (-Y):
+    top face (= panel face), underside, socket end (on the slider), skirt end."""
+    yp = plate_y()
+    under = yp - (MX_TOP + MX_TRAVEL + 0.6)       # 0.6 mm left over the housing at full travel
+    return under - CAP_TOP, under, yp - (MX_STEM_TOP - MX_STEM_CROSS), yp - SKIRT_GAP
 
 
 def holes_xz():
@@ -351,13 +362,14 @@ def front_ref():
     }
     for z, n in ((BTN_Z_POWER, "power"), (BTN_Z_INFLATE, "inflate")):
         h, c, k = MX_HOUSING / 2, 7.0, 0.6     # bottom housing 14 x 14
-        parts[f"mx_switch_{n}"] = box(BTN_X - h, Y_PANEL - MX_TOP, z - h, BTN_X + h, Y_PANEL, z + h) \
-            + box(BTN_X - c, Y_PANEL - 0.01, z - c, BTN_X + c, Y_PANEL + MX_BELOW, z + c)
+        yp = plate_y()
+        parts[f"mx_switch_{n}"] = box(BTN_X - h, yp - MX_TOP, z - h, BTN_X + h, yp, z + h) \
+            + box(BTN_X - c, yp - 0.01, z - c, BTN_X + c, yp + MX_BELOW, z + c)
         cx, cz = KEY_CROSS[0] / 2 - 0.075, KEY_CROSS[1] / 2 - 0.075   # 4.0 x 1.2 stem
-        y0 = Y_PANEL - MX_STEM_TOP
+        y0 = yp - MX_STEM_TOP
         parts[f"mx_stem_{n}"] = box(BTN_X - cx, y0, z - cz, BTN_X + cx, y0 + MX_STEM_CROSS, z + cz) \
             + box(BTN_X - cz, y0, z - cx, BTN_X + cz, y0 + MX_STEM_CROSS, z + cx)
-        parts[f"keepout_mx_wires_{n}"] = box(BTN_X - c, Y_PANEL + MX_BELOW, z - c, BTN_X + c, Y_PANEL + MX_WIRES, z + c)
+        parts[f"keepout_mx_wires_{n}"] = box(BTN_X - c, yp + MX_BELOW, z - c, BTN_X + c, yp + MX_WIRES, z + c)
     return parts
 
 
@@ -529,10 +541,8 @@ def build(box_only=False):
     glass_pocket = rounded_xz(gx0 - 0.3, BOARD_Z0 + LCD_Z0 - 0.3, gx0 + LCD[0] + 0.3, BOARD_Z0 + LCD_Z0 + LCD[1] + 0.3, 1.0,
                               Y_PANEL_BACK - GLASS_POCKET, Y_PANEL_BACK + 1)
     panel = panel - win - glass_pocket
-    panel = panel - cyl_y(BTN_X, BTN_Z_POWER, Y_PANEL - 1, Y_PANEL_BACK + 1, HALO_OD / 2 + 0.2)
-    # inflate: MX switch clips straight into the panel, thinned to the MX plate thickness from behind
-    panel = panel - mx_cutout(BTN_X, BTN_Z_INFLATE, Y_PANEL - 1, Y_PANEL_BACK + 1) \
-        - cyl_y(BTN_X, BTN_Z_INFLATE, Y_PANEL + MX_PLATE, Y_PANEL_BACK + 1, MX_WELL_D / 2)
+    for z in (BTN_Z_POWER, BTN_Z_INFLATE):     # the button cups drop in from the front
+        panel = panel - cyl_y(BTN_X, z, Y_PANEL - 1, Y_PANEL_BACK + 1, CUP_OD / 2 + 0.2)
     y_pcb = Y_PANEL_BACK - GLASS_POCKET + LCD_T
     posts = [cyl_y(x, z, Y_PANEL_BACK - 0.01, y_pcb, 2.7) for x, z in holes_xz()]
     panel = panel + union(posts)
@@ -605,19 +615,24 @@ def build(box_only=False):
     y_top, y_under, y_socket, y_skirt = keycap_y()
     for name, z in (("power_cap", BTN_Z_POWER), ("inflate_cap", BTN_Z_INFLATE)):
         k = CAP_CHAMFER
-        head = cone_y(BTN_X, z, y_top, y_top + k, CAP_D / 2 - k, CAP_D / 2) + cyl_y(BTN_X, z, y_top + k - 0.01, y_under, CAP_D / 2)
-        skirt = cyl_y(BTN_X, z, y_under - 0.01, y_skirt, CAP_D / 2) - cyl_y(BTN_X, z, y_under - 1, y_skirt + 1, SKIRT_ID / 2)
+        # one outer cylinder (head + skirt) hollowed behind the head: no coincident walls to leave slivers
+        outer = cone_y(BTN_X, z, y_top, y_top + k, CAP_D / 2 - k, CAP_D / 2) + cyl_y(BTN_X, z, y_top + k - 0.01, y_skirt, CAP_D / 2)
+        skirt = outer - cyl_y(BTN_X, z, y_under, y_skirt + 1, SKIRT_ID / 2)
+        head = skirt
         socket = cyl_y(BTN_X, z, y_under - 0.01, y_socket, KEY_SOCKET_OD / 2)
         a, b = KEY_CROSS[0] / 2, KEY_CROSS[1] / 2
         bore = box(BTN_X - a, y_socket - KEY_BORE, z - b, BTN_X + a, y_socket + 1, z + b) \
             + box(BTN_X - b, y_socket - KEY_BORE, z - a, BTN_X + b, y_socket + 1, z + a)
-        caps[name] = head + skirt + socket - bore
-    # light ring: translucent disc in the power hole (flange behind the panel, LED ring glued to it),
-    # holding the power MX switch in a cutout thinned to the MX plate thickness from behind
-    halo = cyl_y(BTN_X, BTN_Z_POWER, Y_PANEL, Y_PANEL_BACK, HALO_OD / 2) \
-        + cyl_y(BTN_X, BTN_Z_POWER, Y_PANEL_BACK - 0.01, y_ring0, HALO_FLANGE_D / 2) \
-        - mx_cutout(BTN_X, BTN_Z_POWER, Y_PANEL - 1, y_ring0 + 1) \
-        - cyl_y(BTN_X, BTN_Z_POWER, Y_PANEL + MX_PLATE, y_ring0 + 1, MX_WELL_D / 2)
+        caps[name] = head + socket - bore
+    # button cups: front edge flush with the panel face, flange on the panel back, MX cutout in the floor
+    cups = {}
+    yp = plate_y()
+    for name, z in (("power_cup", BTN_Z_POWER), ("inflate_cup", BTN_Z_INFLATE)):
+        f = (CUP_FLANGE_D - CUP_OD) / 2
+        cups[name] = cyl_y(BTN_X, z, Y_PANEL, yp + MX_PLATE, CUP_OD / 2) \
+            + cone_y(BTN_X, z, Y_PANEL_BACK, Y_PANEL_BACK + f, CUP_FLANGE_D / 2, CUP_OD / 2 - 0.01) \
+            - cyl_y(BTN_X, z, Y_PANEL - 1, yp, CUP_ID / 2) \
+            - mx_cutout(BTN_X, z, yp - 1, yp + MX_PLATE + 1)
     feet = {}
     for n, fx in (("foot_left", -FOOT_X), ("foot_right", FOOT_X)):
         fxs, fys, fh = FOOT
@@ -628,7 +643,7 @@ def build(box_only=False):
         feet[n] = foot
 
     printed = {"front_shell": front, "front_panel": panel, "rear_tray": tray,
-               "power_cap": caps["power_cap"], "inflate_cap": caps["inflate_cap"], "light_ring": halo,
+               "power_cap": caps["power_cap"], "inflate_cap": caps["inflate_cap"], **cups,
                **feet, "strap_mount_left": strap_mount(-1), "strap_mount_right": strap_mount(1),
                "back_clip": back_clip()}
     refs = {**board_ref(), **front_ref(), **tray_ref()}
@@ -638,8 +653,9 @@ def build(box_only=False):
 # ---------------------------------------------------------------- fit report
 MOVING = {"power_cap", "inflate_cap"}
 TOUCHING = [  # pairs that are meant to touch or nest (checked by eye in the Rhino file)
-    {"front_shell", "rear_tray"}, {"front_panel", "front_shell"}, {"light_ring", "front_panel"},
-    {"mx_switch_power", "light_ring"}, {"mx_switch_inflate", "front_panel"},   # housings sit on the plate
+    {"front_shell", "rear_tray"}, {"front_panel", "front_shell"}, {"power_cup", "front_panel"}, {"inflate_cup", "front_panel"},
+    {"mx_switch_power", "power_cup"}, {"mx_switch_inflate", "inflate_cup"},   # housings sit on the cup floor
+    {"led_ring", "power_cup"},
     {"foot_left", "front_shell"}, {"foot_right", "front_shell"},
     {"strap_mount_left", "front_shell"}, {"strap_mount_right", "front_shell"}, {"back_clip", "rear_tray"},
 ]
@@ -723,24 +739,24 @@ def to_rhino(tm, dx=0.0, dy=0.0, dz=0.0):
 
 # rotation about X: +90 puts the front (-Y) face down, -90 the back (+Y) face down, 0 the bottom
 PRINT_POSE = {"front_shell": 90, "front_panel": 90, "rear_tray": -90, "power_cap": 90, "inflate_cap": 90,
-              "light_ring": 90, "foot_left": 0, "foot_right": 0,
+              "power_cup": -90, "inflate_cup": -90, "foot_left": 0, "foot_right": 0,
               "strap_mount_left": (0, 90), "strap_mount_right": (0, -90), "back_clip": (0, 90)}   # (about X, about Y): wall face down
 PLATES = [("plate_1_front_shell", ["front_shell"]),
           ("plate_2_rear_tray", ["rear_tray"]),
           # breadboard build: reprint the tray with the two strap mounts and the back clip beside it
           ("plate_2_rear_tray_with_mounts", ["rear_tray", "strap_mount_left", "strap_mount_right", "back_clip"]),
           ("plate_3_front_panel", ["front_panel"]),
-          # front panel with the two MX keycaps beside it (the light ring is translucent: print it apart)
-          ("plate_3_front_panel_with_buttons", ["front_panel", "power_cap", "inflate_cap"]),
-          ("plate_4_small_parts", ["power_cap", "inflate_cap", "light_ring",
+          # front panel with the two MX keycaps and the two button cups (power cup translucent)
+          ("plate_3_front_panel_with_buttons", ["front_panel", "power_cap", "inflate_cap", "power_cup", "inflate_cup"]),
+          ("plate_4_small_parts", ["power_cap", "inflate_cap", "power_cup", "inflate_cup",
                                    "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip"])]
 COLOURS = {"front_shell": (237, 234, 227), "rear_tray": (237, 234, 227), "front_panel": (246, 245, 242),
-           "power_cap": (178, 184, 190), "inflate_cap": (47, 165, 138), "light_ring": (255, 217, 168),
+           "power_cap": (178, 184, 190), "inflate_cap": (47, 165, 138), "power_cup": (255, 217, 168), "inflate_cup": (246, 245, 242),
            "foot_left": (178, 184, 190), "foot_right": (178, 184, 190),
            "strap_mount_left": (178, 184, 190), "strap_mount_right": (178, 184, 190),
            "back_clip": (213, 215, 211)}
 FILAMENT = {"front_shell": "off-white PLA/PETG", "rear_tray": "off-white PLA/PETG", "front_panel": "white PLA/PETG",
-            "power_cap": "cool grey", "inflate_cap": "arc green", "light_ring": "translucent PETG",
+            "power_cap": "cool grey", "inflate_cap": "arc green", "power_cup": "translucent PETG", "inflate_cup": "white PLA/PETG",
             "foot_left": "grey (TPU grips best)",
             "foot_right": "grey (TPU grips best)", "strap_mount_left": "cool grey PETG",
             "strap_mount_right": "cool grey PETG", "back_clip": "light grey PETG (springier than PLA)"}

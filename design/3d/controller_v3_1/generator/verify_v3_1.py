@@ -37,7 +37,7 @@ def check(ok, msg):
 
 # ------------------------------------------------------------------ 1. per-part print files
 print("1. Print files (each part on its own, print pose)")
-POSED = {"front_shell", "front_panel", "rear_tray", "power_cap", "inflate_cap", "light_ring", "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip",
+POSED = {"front_shell", "front_panel", "rear_tray", "power_cap", "inflate_cap", "power_cup", "inflate_cup", "foot_left", "foot_right", "strap_mount_left", "strap_mount_right", "back_clip",
          "rear_tray_box_only"}
 for name in sorted(POSED):
     stl = trimesh.load(P / f"{name}.stl", force="mesh")
@@ -146,44 +146,76 @@ if len(board) == 4:
 else:
     check(False, f"CrowPanel posts: found {len(board)} holes, expected 4")
 
-# buttons: MX switches, clipped into the light ring (power) and the panel (inflate)
+# buttons: MX switches in cups sunk behind the panel, keycaps flush with the panel face
 y_top, y_under, y_socket, y_skirt = g.keycap_y()
-for nm, z, plate in (("power", g.BTN_Z_POWER, "light_ring"), ("inflate", g.BTN_Z_INFLATE, "front_panel")):
+yp = g.plate_y()
+panel_face = M["front_panel"].bounds[0][1]
+for nm, z in (("power", g.BTN_Z_POWER), ("inflate", g.BTN_Z_INFLATE)):
     p = np.array([g.BTN_X, z])
-    cut = size(loop_at(loops(M[plate], 1, g.Y_PANEL + 0.5), p))
-    well = size(loop_at(loops(M[plate], 1, g.Y_PANEL + g.MX_PLATE + 0.3), p))
-    # plate thickness at the clips: the 14.1 mm cutout runs from the face to MX_PLATE, the recess behind it
-    deep = size(loop_at(loops(M[plate], 1, g.Y_PANEL + g.MX_PLATE - 0.1), p))
-    check(near(cut[0], 14.1, 0.05) and near(cut[1], 14.1, 0.05) and near(deep[0], 14.1, 0.05) and well[0] > 20.5,
-          f"{nm}: MX cutout {cut[0]:.2f} x {cut[1]:.2f} mm in the {plate} (14.0 standard + 0.1 for printing), "
-          f"{g.MX_PLATE} mm thick at the clips, {well[0]:.1f} mm recess behind")
-    cap = M[f"{nm}_cap"]
-    od = size(loop_at(loops(cap, 1, y_top + 2.0), p, small=False))[0]
-    sk = loops(cap, 1, y_skirt - 0.5)
-    sk_id = size(loop_at(sk, p + np.array([0, 0])))[0] if sk else 0
+    cup, cap = M[f"{nm}_cup"], M[f"{nm}_cap"]
+    hole = size(loop_at(loops(M["front_panel"], 1, g.Y_PANEL + 1.0), p))[0]
+    cup_od = size(loop_at(loops(cup, 1, g.Y_PANEL + 1.0), p, small=False))[0]
+    cup_id = size(loop_at(loops(cup, 1, g.Y_PANEL + 1.0), p))[0]
+    cap_od = size(loop_at(loops(cap, 1, y_top + 2.0), p, small=False))[0]
+    check(near(hole - cup_od, 0.4, 0.05) and near(cup_id - cap_od, 0.6, 0.05) and near(cap_od, 29.0, 0.05),
+          f"{nm}: cup Ø{cup_od:.2f} in the panel's Ø{hole:.2f} hole (0.2 mm round); cap Ø{cap_od:.2f} in the "
+          f"cup's Ø{cup_id:.2f} bore (0.3 mm round, free to press)")
+    cap_face, cup_face = cap.bounds[0][1], cup.bounds[0][1]
+    check(abs(cap_face - panel_face) < 0.01 and abs(cup_face - panel_face) < 0.01,
+          f"{nm}: cap top {cap_face - panel_face:+.2f} mm and cup edge {cup_face - panel_face:+.2f} mm from the "
+          f"panel face (flush)")
+    flange = loops(cup, 1, g.Y_PANEL_BACK + 0.05)
+    fl = size(loop_at(flange, p, small=False))[0]
+    check(fl > hole + 1.5, f"{nm}: cup flange Ø{fl:.1f} on the panel back, {(fl - hole) / 2:.1f} mm lap round "
+          f"the Ø{hole:.1f} hole (glue)")
+    cut = size(loop_at(loops(cup, 1, yp + g.MX_PLATE / 2), p))
+    floor = cup.bounds[1][1] - yp
+    check(near(cut[0], 14.1, 0.05) and near(cut[1], 14.1, 0.05) and near(floor, g.MX_PLATE, 0.01),
+          f"{nm}: MX cutout {cut[0]:.2f} x {cut[1]:.2f} mm (14.0 standard + 0.1 for printing) in a "
+          f"{floor:.2f} mm floor (MX plate 1.5), {yp - panel_face:.1f} mm behind the panel face")
     round_ = [size(l) for l in loops(cap, 1, y_socket - 1.0) if (np.abs(centre(l) - p) < 0.2).all()]
     cross = [c for c in round_ if c.max() < 5.0]
     socket_od = max(c[0] for c in round_ if c.max() < 8.0)
-    check(near(od, 29.0, 0.1) and cross and near(max(cross, key=lambda c: c[0])[0], 4.15, 0.05) and socket_od > 5.4,
-          f"{nm} cap {od:.1f} mm, cross socket {max(c[0] for c in cross):.2f} mm across for the 4.0 mm MX stem, "
-          f"socket {socket_od:.1f} mm")
-    # travel: press the cap MX_TRAVEL and check it still clears the switch housing and the plate
+    skirt_id = size(loop_at(loops(cap, 1, y_skirt - 0.5), p + np.array([13.5, 0])))   # the skirt ring
+    # arm width from the cross's area: two L x w arms overlapping in a w x w square -> 2 L w - w^2
+    xl = [l for l in loops(cap, 1, y_socket - 1.0) if size(l).max() < 5.0 and (np.abs(centre(l) - p) < 0.2).all()]
+    L = size(xl[0]).max()
+    x, y_ = xl[0][:, 0], xl[0][:, 1]
+    area = abs(np.dot(x, np.roll(y_, 1)) - np.dot(y_, np.roll(x, 1))) / 2
+    w = L - np.sqrt(L * L - area)
+    check(near(L, 4.15, 0.05) and near(w, 1.35, 0.05) and socket_od > 5.4,
+          f"{nm} cap: cross socket arms {L:.2f} long x {w:.2f} wide for the 4.0 x 1.2 MX stem "
+          f"(0.15 mm play for a printed press fit), socket Ø{socket_od:.1f}")
+    # stem: the socket's end sits on the slider, MX_STEM_CROSS behind the stem top
+    sw = M[f"_ref_mx_switch_{nm}"]
+    stem_top = M[f"_ref_mx_stem_{nm}"].bounds[0][1]
+    check(near(y_socket - stem_top, g.MX_STEM_CROSS, 0.01) and near(sw.bounds[1][1] - yp, g.MX_BELOW, 0.01)
+          and near(yp - sw.bounds[0][1], g.MX_TOP, 0.01),
+          f"{nm} switch: housing {yp - sw.bounds[0][1]:.1f} mm in front of the floor, body {sw.bounds[1][1] - yp:.1f} "
+          f"behind; cap socket {y_socket - stem_top:.1f} mm down the stem")
+    # travel: press the cap MX_TRAVEL and check it still clears the switch housing and the cup floor
     pressed = cap.copy()
     pressed.apply_translation((0, g.MX_TRAVEL, 0))
     # the keycap socket rides down into the slider opening in the top housing, as with any MX keycap
-    sw = M[f"_ref_mx_switch_{nm}"].difference(
-        trimesh.creation.cylinder(2.9, 40, transform=trimesh.transformations.translation_matrix((g.BTN_X, g.Y_PANEL, z))
+    sw_open = sw.difference(
+        trimesh.creation.cylinder(2.9, 40, transform=trimesh.transformations.translation_matrix((g.BTN_X, yp, z))
                                   @ trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0))))
-    hit = pressed.intersection(sw).volume
-    face = pressed.bounds[1][1]
-    check(hit < 0.01 and face <= g.Y_PANEL - 0.9,
-          f"{nm} cap pressed the full {g.MX_TRAVEL:.0f} mm travel: clears the switch housing, skirt stops "
-          f"{g.Y_PANEL - face:.1f} mm short of the plate")
+    hit = pressed.intersection(sw_open).volume
+    rub = pressed.intersection(cup).volume
+    check(hit < 0.01 and rub < 0.01 and near(yp - pressed.bounds[1][1], 1.0, 0.01),
+          f"{nm} cap pressed the full {g.MX_TRAVEL:.0f} mm: clears the switch housing and the cup, skirt stops "
+          f"{yp - pressed.bounds[1][1]:.1f} mm short of the floor, top {g.MX_TRAVEL:.0f} mm into the panel")
 check(g.SKIRT_ID > g.MX_HOUSING * 2 ** 0.5 + 1.5,
-      f"skirt {g.SKIRT_ID:.1f} mm inside vs the housing's {g.MX_HOUSING * 2 ** 0.5:.1f} mm corners")
-check(g.RING_ID > 14.0 * 2 ** 0.5 + 2 and g.MX_WELL_D < g.RING_ID,
-      f"power switch body (14 mm square, {14 * 2 ** 0.5:.1f} across the corners) and its {g.MX_WELL_D:.0f} mm recess "
-      f"inside the LED ring's {g.RING_ID:.1f} mm hole")
+      f"skirt Ø{g.SKIRT_ID:.1f} inside vs the housing's {g.MX_HOUSING * 2 ** 0.5:.1f} mm across the corners")
+led = M["_ref_led_ring"]
+check(abs(led.bounds[0][1] - M["power_cup"].bounds[1][1]) < 0.01 and g.RING_ID > 14.0 * 2 ** 0.5 + 2,
+      f"LED ring glued under the power cup floor, its Ø{g.RING_ID:.1f} hole round the 14 mm switch body "
+      f"({14 * 2 ** 0.5:.1f} across the corners)")
+pins = M["_ref_keepout_mx_wires_power"].bounds[1][1]
+bb = M["_ref_breadboard"].bounds[0][1]
+check(bb - pins >= g.BB_WIRES - 0.5,
+      f"power switch pins + solder end {bb - pins:.1f} mm in front of the breadboard face "
+      f"({g.BB_WIRES:.0f} mm kept for jumper wires)")
 
 # case screws: inserts in the front shell, clearance + counterbore in the tray, lined up
 def at_screws(ls):

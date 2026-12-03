@@ -2,13 +2,13 @@
 
 > **Breadboard build (branch `enclosure-v3.1-breadboard`).** The 4 × 6 cm logic perfboard is replaced by a 170-point mini breadboard (47 × 35 × 8.5 mm), and the rear tray is 8 mm deeper (box 58 mm deep instead of 50) so its jumper wires have about 20 mm of room. The seam didn't move: the front shell, front panel, buttons, strap mounts and feet are the same files as before. **Only the rear tray is new.** Everything on the back wall (pump, valve, modules, breadboard) sits 8 mm further back. `EXTRA_DEPTH` in the generator sets this.
 
-> **MX switch buttons (branch `enclosure-v3.1-mx-switches`).** Both buttons are now standard plate-mount MX keyboard switches (Cherry MX / Gateron / Kailh footprint) with jumper wires soldered to their pins, going straight to the breadboard. Each switch clips into a 14.1 mm square cutout, thinned from behind to the 1.5 mm MX plate thickness so its side clips snap:
-> - **Inflate:** clips straight into the front panel. The collar is gone.
-> - **Power:** clips into the light ring, which is now a translucent disc filling the Ø36 power hole. The LED ring is still glued to its back flange, around the switch body, and glows round the cap.
-> - **Caps:** the same Ø29 round caps, now keycaps. A cross socket (4.15 × 1.35 mm, a snug press fit on the 4.0 mm stem) and a Ø24 skirt that hides the switch. The caps stand about 11 mm in front of the rim (MX height), with 4 mm travel; the skirt stops 1 mm short of the plate at full press.
-> - **Gone:** the button perfboard, its 4 posts and M2 screws, the tact switches and the cap washers.
+> **MX switch buttons (branch `enclosure-v3.1-mx-switches`).** Both buttons are now standard plate-mount MX keyboard switches (Cherry MX / Gateron / Kailh footprint) with jumper wires soldered to their pins, going straight to the breadboard.
+> - **Flush caps:** each switch clips into the floor of a cup sunk 14.4 mm behind the panel face, so the keycap top sits **flush with the panel face** and presses 4 mm in. The floor is 1.5 mm thick (the MX plate thickness) with a 14.1 mm square cutout, so the switch's side clips snap.
+> - **Cups:** each cup drops into a Ø36 hole in the panel from the front, its edge flush with the panel face, and its Ø41 flange is glued to the panel back (2.4 mm lap). The **power cup is translucent**: the LED ring is glued under its floor, round the switch body, and the cup's 3 mm front edge glows round the cap. The inflate cup is white.
+> - **Caps:** the same Ø29 round caps, now keycaps: a cross socket (arms 4.15 × 1.35 mm, a snug press fit on the 4.0 × 1.2 mm stem) and a Ø24 skirt that clears the switch housing. They run in the cup's Ø29.6 bore (0.3 mm round).
+> - **Gone:** the button perfboard, its 4 posts and M2 screws, the tact switches, the cap washers, the inflate collar and the old light ring.
 >
-> **Reprint:** `plate_3_front_panel_with_buttons.3mf` (panel + both caps) and `light_ring.stl` (translucent). Push the switches in from the front before fitting the panel; push the caps on last. If a cap is loose or too tight, change `KEY_CROSS` in the generator (printers vary by ±0.1 mm). `plate_2_3_tray_and_panel.3mf` still holds the old panel; don't use it for this build.
+> **Assembly:** solder the wires, push each switch into its cup floor from the front (clips snap), glue the LED ring under the power cup floor, push both cups into the panel from the front and glue their flanges, then press the caps on. **Reprint:** `plate_3_front_panel_with_buttons.3mf` (panel, both caps, both cups; set the power cup to translucent). If a cap is loose or too tight on the stem, change `KEY_CROSS` in the generator (printers vary by ±0.1 mm). `plate_2_3_tray_and_panel.3mf` still holds the old panel; don't use it for this build.
 
 v3.1 is the controller enclosure for the **CrowPanel ESP32 3.5"** build. It's based on Soomin's v2 generator (branch `enclosure-v2`, `design/3d/controller/`). v3 was an intermediate review copy; v3.1 fixes the margins around the screen and buttons and adds the v4 back clip.
 
@@ -51,7 +51,7 @@ See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
 | MCP23017 module | 38 × 23 | listing type (Waveshare-style), **MEASURE** |
 | MT3608 | 36 × 17 × 6 | listing |
 | Mini breadboard (in place of the logic perfboard) | 47 × 35 × 8.5, 170 points | typical listing, **MEASURE** |
-| MX switches (×2) | 14.0 cutout, 1.5 plate, housing 15.6 square × 6.6 above the plate, stem top 11.6, 4 mm travel, 5 mm below the plate | MX standard, **MEASURE** yours |
+| MX switches (×2) | 14.0 cutout, 1.5 plate, housing 15.6 square × 6.6 above the plate, stem top 11.6 (cross 3.6 long), 4 mm travel, body 5 mm below the plate + 3.3 mm pins | MX standard, **MEASURE** yours |
 | DC jack | Ø8.2 hole (fits M8) | thread not listed: **drill out** if yours is bigger |
 | Luer bulkhead | Ø6.6 hole (1/4-28 UNF) | Hynec listing |
 
@@ -64,9 +64,9 @@ See `renders/arc_controller_v3_vs_v3_1.png` for the before and after.
 | `plate_2_rear_tray.3mf` | rear tray, back down (`_box_only` = empty test version) | off-white |
 | `plate_2_rear_tray_with_mounts.3mf` | breadboard build reprint: rear tray + both strap mounts + back clip on one 220 × 220 plate (clip on its side, mounts wall face down) | one filament for all four (PETG best for the clip), or set the mounts and clip to grey on an AMS |
 | `plate_3_front_panel.3mf` | front panel, face down | white |
-| `plate_3_front_panel_with_buttons.3mf` | front panel + the two MX keycaps on one 220 × 220 plate (the light ring is translucent: `light_ring.stl`, or plate 4) | white for the panel; on an AMS set the power cap grey and the inflate cap green, or print all three in one filament for a test fit |
+| `plate_3_front_panel_with_buttons.3mf` | front panel + the two MX keycaps + the two button cups (floor down) on one 220 × 220 plate | panel and inflate cup white, **power cup translucent PETG**; on an AMS set the power cap grey and the inflate cap green | white for the panel; on an AMS set the power cap grey and the inflate cap green, or print all three in one filament for a test fit |
 | `plate_2_3_tray_and_panel.3mf` | rear tray + front panel on one plate, both turned 90° (234.5 × 136 mm) | needs a bed of 250 × 210 or bigger (Prusa MK4, Bambu); one filament for both |
-| `plate_4_small_parts.3mf` | caps, light ring, 2 feet, 2 strap mounts, back clip | power cap, mounts and feet grey; clip light grey; inflate cap green; light ring translucent PETG |
+| `plate_4_small_parts.3mf` | caps, both button cups, 2 feet, 2 strap mounts, back clip | power cap, mounts and feet grey; clip light grey; inflate cap green; power cup translucent PETG |
 
 Every plate fits a 220 × 220 mm bed. The overhang check reports only the small items listed here:
 - the 1.2 mm panel ledge;
@@ -92,7 +92,7 @@ On every plate, the parts sit inside the 10 mm bed margin and don't overlap.
 | Screen window | 52.5 × 77.0 mm (picture 48.96 × 73.44 + 1.8 mm dark edge) |
 | Glass pocket | 56.6 × 87.0 for the 56.0 × 86.4 glass; 0.8 mm front skin |
 | CrowPanel posts | 51.90 × 93.90 mm apart (Elecrow: 51.9 × 93.9), 2.6 mm pilots for M3 self-tapping |
-| Buttons | MX cutouts 14.10 × 14.10, 1.5 mm thick at the clips, Ø21 recess behind (panel for inflate, light ring for power); caps Ø29.0 with a 4.15 mm cross socket; pressed the full 4 mm they clear the switch housing and stop 1.0 mm short of the plate; light ring Ø35.6 in a Ø36.0 hole |
+| Buttons | caps and cup edges flush with the panel face (0.00 mm); cups Ø35.6 in Ø36.0 holes, Ø41 flange with 2.4 mm glue lap; caps Ø29.0 in the Ø29.6 bore; MX cutouts 14.10 × 14.10 in a 1.50 mm floor, 14.4 mm behind the face; cross socket arms 4.15 × 1.35; pressed the full 4 mm the caps clear the housing and the cup and stop 1.0 mm short of the floor; LED ring under the power cup floor, Ø22.9 hole round the switch body (19.8 across corners); switch pins 20.1 mm in front of the breadboard face |
 | Case screws | 4.0 mm insert holes, 3.4 clearance, 6.4 counterbore; all 4 lined up |
 | Back clip | 4.0 mm insert holes 6 mm deep, lined up with the tray's 3.4 holes; leg 3.8 mm off the back |
 | Strap mounts | 4.0 mm insert holes, lined up with the shell's screw holes; slot fits 20 mm webbing |
@@ -114,7 +114,7 @@ On every plate, the parts sit inside the 10 mm bed margin and don't overlap.
 - **2 × M3 heat-set inserts + 2 × M3 × 8 button-head screws (back clip, from inside)**
 - 4 × M3 × 5 self-tapping (CrowPanel → panel posts)
 - 2 × MX-style plate-mount switches, jumper wires soldered to the pins
-- Glue or VHB tape (panel on its ledge, LED ring on the light ring); the breadboard's own sticky back holds it in its fence
+- Glue or VHB tape (panel on its ledge, cup flanges on the panel back, LED ring under the power cup); the breadboard's own sticky back holds it in its fence
 - Cable ties for the pump
 - 20 mm webbing for the strap
 
