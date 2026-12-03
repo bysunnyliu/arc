@@ -35,7 +35,7 @@ enum AirState { AIR_EMPTY, AIR_PUMP_ON, AIR_PUMP_OFF, AIR_DEFLATING };
 // ---------------- Hardware switches ----------------
 #define HW_MCP23017 1        // 1 = pump/valve/inflate button wired through the MCP23017
 #define MCP23017_ADDR 0x27   // I2C address: SG-IO-E017 address switches A0-A2 all at 1 = 0x27, all at 0 = 0x20
-#define HW_LED_RING 0        // 1 = WS2812B ring wired to IO25 through the 74AHCT125
+#define HW_LED_RING 1        // 1 = WS2812B ring wired to IO25 through the 74AHCT125
 #define HW_POWER_BTN 1       // IO32 button to GND (input only, safe to leave on)
 #define SCREEN_ROTATION 0    // 0 = portrait, USB-C edge down. Try 2 if the image is upside down.
 
