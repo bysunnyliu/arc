@@ -1,5 +1,5 @@
-"""Split the v3.2 print parts over two printers, two runs each (the three box parts each fill a bed),
-with about the same plastic per printer. One 3MF per run, plus a picture of the assembly and the four beds.
+"""Split the three v3.2 box parts over two printers (each part fills a bed): printer 1 the rear tray,
+printer 2 the front shell then the front panel. The small parts are the same as v3.1 (reuse them). One 3MF per run, plus a picture of the assembly and the three beds.
 Screen window and buttons are the same as v3.1 (same size and same place from the panel centre).
 
 Bed assumed: 220 x 210 mm or bigger (the box halves are 184 x 172 mm). In the slicer you can still press
@@ -16,10 +16,9 @@ ASM = HERE / "assembly"
 OUT = HERE / "print_two_printers"
 BED_W, BED_H, MARGIN, GAP = 220.0, 210.0, 3.0, 6.0
 
-GROUPS = {   # printer_run: parts (first = the big one in the corner)
+GROUPS = {   # printer_run: parts. The 10 small parts (caps, washers, light ring, back clip, feet, strap mounts)
+             # are the same as v3.1, so reuse the printed v3.1 ones; print/plate_4_small_parts.3mf if you need new.
     "printer1_run1": ["rear_tray"],
-    "printer1_run2": ["back_clip", "strap_mount_left", "strap_mount_right", "power_cap", "inflate_cap",
-                      "cap_washer_power", "cap_washer_inflate", "foot_left", "foot_right", "light_ring"],
     "printer2_run1": ["front_shell"],
     "printer2_run2": ["front_panel"],
 }
@@ -90,7 +89,7 @@ def render(beds):
     import matplotlib.pyplot as plt
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-    cols = {"printer1_run1": "#2FA58A", "printer1_run2": "#7BE0A6", "printer2_run1": "#E5673A", "printer2_run2": "#FFB547"}
+    cols = {"printer1_run1": "#2FA58A", "printer2_run1": "#E5673A", "printer2_run2": "#FFB547"}
     fig = plt.figure(figsize=(16, 10), dpi=110)
     # assembly, coloured by printer
     ax = fig.add_subplot(1, 3, 1, projection="3d")
@@ -115,7 +114,7 @@ def render(beds):
     ax.set_title("arc controller v3.2\ngreen = printer 1, orange = printer 2", fontsize=13)
     # four beds, top view: printer 1 in the middle column, printer 2 on the right
     for i, (g, (names, placed, vol)) in enumerate(beds.items()):
-        a = fig.add_subplot(2, 3, [2, 5, 3, 6][i])
+        a = fig.add_subplot(2, 3, [2, 3, 6][i])
         a.add_patch(plt.Rectangle((0, 0), BED_W, BED_H, fill=False, ec="#888", lw=1))
         for n, m in placed:
             poly = trimesh.path.polygons.projected(m, normal=[0, 0, 1], apad=0, precise=True)   # top-view footprint
