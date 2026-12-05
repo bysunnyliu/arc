@@ -7,6 +7,7 @@
     home: ic('<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'),
     history: ic('<path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/>'),
     play: ic('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>'),
+    chat: ic('<path d="M5 18.5V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8.5z"/><path d="M9 9.5h6M9 12.5h4"/>'),
     sleeve: ic('<rect x="6" y="4" width="12" height="16" rx="4"/><circle cx="12" cy="10" r="2"/>'),
     bell: ic('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
     back: ic('<path d="m15 6-6 6 6 6"/>'),
@@ -73,11 +74,12 @@
     const items = [
       ['home', 'Home', ARC.icon.home],
       ['history', 'History', ARC.icon.history],
-      ['session', 'Session', ARC.icon.play],
+      ['comm', 'Communication', ARC.icon.chat],
       ['sleeve', 'Sleeve', ARC.icon.sleeve],
     ];
+    const dot = id => (id === 'comm' && ARC.commUnread && ARC.commUnread()) ? '<i class="nav-dot" aria-label="New"></i>' : '';
     return `<nav class="nav" aria-label="Main">${items.map(([id, label, icon]) =>
-      `<a href="#/${id}" class="${active === id ? 'on' : ''}" ${active === id ? 'aria-current="page"' : ''}><span>${icon}</span>${label}</a>`
+      `<a href="#/${id}" class="${active === id ? 'on' : ''}" ${active === id ? 'aria-current="page"' : ''}><span>${icon}${dot(id)}</span>${label}</a>`
     ).join('')}</nav>`;
   };
 
@@ -132,6 +134,32 @@
     el.textContent = msg;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.remove(), 3200);
+  };
+
+  /* "Usual" drawn the same way everywhere: a grey band for the person's usual
+     (from the baseline weeks) and this week on top, amber when it changed. */
+  ARC.usualBar = function (bar, status, opts = {}) {
+    if (!bar) return '';
+    const pc = v => Math.max(0, Math.min(100, v / bar.max * 100));
+    const col = status === 'changed' ? 'var(--amber-d)' : 'var(--ink-3)';
+    const inner = bar.kind === 'range'
+      ? `<span class="ub-band" style="left:${pc(bar.usual[0])}%;width:${pc(bar.usual[1]) - pc(bar.usual[0])}%"></span>
+         <span class="ub-seg" style="left:${pc(bar.now[0])}%;width:${Math.max(1, pc(bar.now[1]) - pc(bar.now[0]))}%;background:${col}"></span>`
+      : `<span class="ub-band" style="left:${pc(bar.lo)}%;width:${Math.max(2, pc(bar.hi) - pc(bar.lo))}%"></span>
+         <span class="ub-dot" style="left:${pc(bar.value)}%;background:${col}"></span>`;
+    const ends = opts.ends && bar.kind === 'range'
+      ? `<div class="ub-ends"><span>0° straight</span>${opts.mid ? `<span>${opts.mid}</span>` : ''}<span>${Math.round(bar.max)}°</span></div>` : '';
+    // Names written right under the band and the mark, instead of a legend
+    let names = '';
+    if (opts.labels) {
+      const uc = bar.kind === 'range' ? (pc(bar.usual[0]) + pc(bar.usual[1])) / 2 : (pc(bar.lo) + pc(bar.hi)) / 2;
+      let nc = bar.kind === 'range' ? (pc(bar.now[0]) + pc(bar.now[1])) / 2 : pc(bar.value);
+      // keep the two names apart when the mark sits on the band
+      if (Math.abs(nc - uc) < 26) nc = nc >= uc ? Math.min(100, uc + 26) : Math.max(0, uc - 26);
+      const at = c => `left:${Math.max(12, Math.min(88, c))}%`;
+      names = `<div class="ub-names"><span style="${at(uc)}">${opts.labels[0]}</span><span style="${at(nc)};color:${col}">${opts.labels[1]}</span></div>`;
+    }
+    return `<div class="ub" aria-hidden="true"><span class="ub-line"></span>${inner}</div>${names}${ends}`;
   };
 
   ARC.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

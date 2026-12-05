@@ -102,7 +102,7 @@
   /* ---------- day stats ---------- */
   const isMove = e => e.type === 'move' || e.type === 'assist' || e.type === 'session';
 
-  /* Own vs helped. A move the carer logs ('assist'), a guided session, and any
+  /* Own vs helped. A move the carer logs ('assist'), a knee check, and any
      sensor move within HELP_WINDOW of either (or during a session) counts as
      helped; every other sensor move is the person's own. Rhythm and night-wake
      measures use own moves only, so they reflect the person, not the care
@@ -167,6 +167,18 @@
     return { all: evs.length, own, helped: evs.length - own };
   };
 
+  // Longest stretch without any move (own or helped) during the daytime (06:00–22:00 ET)
+  ARC.dayLongestStill = function (day0) {
+    const p = ARC.tzParts(day0 + 12 * HOUR);
+    const a = ARC.tzTime(p.y, p.m, p.d, NIGHT_END);
+    const b = Math.min(ARC.tzTime(p.y, p.m, p.d, NIGHT_START), Date.now());
+    if (b <= a) return null;
+    const ts = ARC.store.get().events.filter(e => isMove(e) && e.t >= a && e.t < b).map(e => e.t).sort((x, y) => x - y);
+    let prev = a, longest = 0;
+    ts.forEach(t => { longest = Math.max(longest, t - prev); prev = t; });
+    return Math.max(longest, b - prev);
+  };
+
   // 06:00 ET the morning after a night that started at n0
   ARC.nightEnd = function (n0) {
     const p = ARC.tzParts(n0 + 6 * HOUR);
@@ -207,7 +219,7 @@
   };
 
   /* ---------- recording a movement ---------- */
-  // type: 'move' (sensor), 'assist' (carer logged it) or 'session' (guided session)
+  // type: 'move' (sensor), 'assist' (carer logged it) or 'session' (knee check)
   ARC.recordMove = function (type, angle) {
     const s = ARC.store.get();
     const now = Date.now();
@@ -228,5 +240,21 @@
       ARC.store.addEvent(ev);
     }
     ARC.store.set({ lastMoveAt: now, snoozeUntil: 0 });
+  };
+
+  /* ---------- passive stretch (one cushion cycle) ----------
+     { t: start, type: 'stretch', from, reached, dur, auto }
+     Not a move: it does not reset "Last moved", because bending the knee is not
+     a change of position for the rest of the body. */
+  ARC.recordStretch = function (x) {
+    const s = ARC.store.get();
+    const ev = { t: x.t, type: 'stretch', from: x.from, reached: x.reached, dur: x.dur, auto: !!x.auto };
+    let i = s.events.length;
+    while (i > 0 && s.events[i - 1].t > ev.t) i--;
+    s.events.splice(i, 0, ev);
+    ARC.store.set({ events: s.events });
+  };
+  ARC.stretchesOn = function (day0) {
+    return ARC.store.get().events.filter(e => e.type === 'stretch' && e.t >= day0 && e.t < day0 + ARC.DAY);
   };
 })(window.ARC);

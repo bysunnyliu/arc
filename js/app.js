@@ -1,4 +1,4 @@
-/* Router: #/home, #/session, ... */
+/* Router: #/home, #/comm, ... */
 (function (ARC) {
   const root = document.getElementById('app');
   let current = null;

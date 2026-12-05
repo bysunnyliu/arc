@@ -7,6 +7,7 @@
   const BOOT_DEFLATE_MS = 6000;   // real sketch: 15 s
   const INFLATE_MS = 5000;        // real sketch: 30 s
   const DEFLATE_MS = 4000;        // real sketch: 15 s
+  const HOLD_MS = 15000;          // real sketch: 30 s demo / 20 min real
 
   function FakeBoard(print) {
     const b = {
@@ -45,7 +46,7 @@
       const session = ARC.device.simTarget;
       if (session != null) {
         b.target = session;
-      } else if (now > b.nextMoveAt && !b.moveBackAt) {
+      } else if (now > b.nextMoveAt && !b.moveBackAt && b.air === 'EMPTY') {
         b.target = 30 + Math.random() * 15;
         b.moveBackAt = now + 3000;
       } else if (b.moveBackAt && now > b.moveBackAt) {
@@ -53,7 +54,9 @@
         b.moveBackAt = 0;
         b.nextMoveAt = now + 20000 + Math.random() * 15000;
       }
-      b.angle += (b.target - b.angle) * 0.08 + (Math.random() - 0.5) * 0.3;
+      // the filled cell under the calf bends the knee about 20 deg
+      const lift = b.air === 'PUMP_ON' || b.air === 'AIR_HOLD' ? 20 : 0;
+      b.angle += (b.target + lift - b.angle) * 0.08 + (Math.random() - 0.5) * 0.3;
       b.thighTilt = 38 + Math.sin(now / 4000) * 0.6 + (Math.random() - 0.5) * 0.2;
       b.shinTilt = b.thighTilt - b.kneeZero - b.angle;
       const knee = b.thighTilt - b.shinTilt - b.kneeZero;
@@ -62,6 +65,7 @@
       if (Math.abs(knee - b.lastMoveAngle) > 3) { b.lastMoveAngle = knee; b.lastMoveMs = now; }
       if (b.air === 'DEFLATING' && now - b.airStart > (b.booted ? DEFLATE_MS : BOOT_DEFLATE_MS)) { b.booted = true; enterAir('EMPTY'); }
       if (b.air === 'PUMP_ON' && now - b.airStart > INFLATE_MS) enterAir('AIR_HOLD');
+      if (b.air === 'AIR_HOLD' && now - b.airStart > HOLD_MS) enterAir('DEFLATING');
 
       if (b.plotter) {
         print(`knee:${knee.toFixed(1)},thigh:${b.thighTilt.toFixed(1)},shin:${b.shinTilt.toFixed(1)},air:${AIR_CODE[b.air] * 10}`);

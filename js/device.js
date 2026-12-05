@@ -43,10 +43,40 @@
 
   function setAir(name) {
     if (name && name !== dev.air) {
+      const was = dev.air;
       dev.air = name;
       airChangedAt = Date.now();
+      stretchOnAir(was, name);
     }
   }
+
+  /* ---------- passive stretch ----------
+     A stretch is one cushion cycle: the cell fills under the calf, holds, then
+     lets the air out. The sketch starts one by itself after a long still
+     stretch; a carer can start one with 'i'. The app saves each cycle with the
+     knee angle at the start and the angle furthest from it while the air was in. */
+  const MIN_STRETCH_MS = 3000;
+  let manualAt = 0;            // when the app last asked for air ('i')
+  dev.stretch = null;          // { start, from, reached, manual } while the cell holds air
+  function stretchOnAir(was, now) {
+    const filling = now === 'PUMP_ON' || now === 'AIR_HOLD';
+    const wasFilling = was === 'PUMP_ON' || was === 'AIR_HOLD';
+    if (filling && !dev.stretch) {
+      dev.stretch = { start: Date.now(), from: Math.round(dev.angle), reached: Math.round(dev.angle), manual: Date.now() - manualAt < 10000 };
+    } else if (!filling && wasFilling && dev.stretch) {
+      const x = dev.stretch;
+      dev.stretch = null;
+      const dur = Date.now() - x.start;
+      if (dur >= MIN_STRETCH_MS) ARC.recordStretch({ t: x.start, from: x.from, reached: x.reached, dur, auto: !x.manual });
+    }
+  }
+  // follow the knee while the air is in, whatever the source (sleeve, simulated board, sim)
+  setInterval(() => {
+    const x = dev.stretch;
+    if (!x) return;
+    const a = Math.round(dev.angle);
+    if (Math.abs(a - x.from) > Math.abs(x.reached - x.from)) x.reached = a;
+  }, 250);
 
   // Returns true when this reading counts as a movement.
   // Spread of the knee angle over the last 10 s, to see the sensor noise while the leg is still.
@@ -235,6 +265,7 @@
   // c re-zero · b re-arm · i inflate & hold · d deflate · t demo/real timing · v plotter · s status
   dev.send = async function (ch) {
     pushLog('> ' + ch);
+    if (ch === 'i') manualAt = Date.now();
     if (fake) {
       setTimeout(() => fake && fake.receive(ch), 30);
     } else if (dev.mode === 'serial' && writer) {
@@ -248,20 +279,32 @@
   /* ---------- simulated sleeve ---------- */
   function simCommand(ch) {
     if (ch === 'c') { dev.angle = 0; refAngle = 0; }
-    if (ch === 'i') { setAir('PUMP_ON'); setTimeout(() => { setAir('AIR_HOLD'); emit(); }, 3000); }
-    if (ch === 'd') { setAir('DEFLATING'); setTimeout(() => { setAir('EMPTY'); emit(); }, 3000); }
+    if (ch === 'i' && dev.air !== 'PUMP_ON' && dev.air !== 'AIR_HOLD') {
+      setAir('PUMP_ON');
+      setTimeout(() => {
+        if (dev.air !== 'PUMP_ON') return;
+        setAir('AIR_HOLD'); emit();
+        // demo hold, then let the air out like the sketch's max hold
+        simHoldTimer = setTimeout(() => { if (dev.air === 'AIR_HOLD') simCommand('d'); emit(); }, 15000);
+      }, 3000);
+    }
+    if (ch === 'd' && dev.air !== 'EMPTY') { clearTimeout(simHoldTimer); setAir('DEFLATING'); setTimeout(() => { setAir('EMPTY'); emit(); }, 3000); }
     if (ch === 't') dev.boardDemoTiming = !dev.boardDemoTiming;
   }
+  let simHoldTimer = null;
 
-  // Simulated: small jitter around the resting angle.
+  // Simulated: small jitter around the resting angle; the filled cushion bends the knee a little.
+  let simLift = 0;
   setInterval(() => {
-    if (dev.mode !== 'sim') return;
+    if (dev.mode !== 'sim' || dev.simTarget != null) return;
     const rest = ARC.store.get().restingAngle;
-    dev.angle = Math.round((rest + (Math.random() - 0.5) * 1.2) * 10) / 10;
+    const goal = dev.air === 'PUMP_ON' || dev.air === 'AIR_HOLD' ? 20 : 0;
+    simLift += (goal - simLift) * 0.35;
+    dev.angle = Math.round((rest + simLift + (Math.random() - 0.5) * 1.2) * 10) / 10;
     emit();
   }, 1000);
 
-  // For the guided session in sim mode: move the simulated knee toward a target.
+  // For the knee check in sim mode: move the simulated knee toward a target.
   dev.simTarget = null;
   setInterval(() => {
     if (dev.mode !== 'sim' || dev.simTarget == null) return;

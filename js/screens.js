@@ -249,6 +249,62 @@
     return justNow ? 'Movement saved just now. The timer has restarted.' : 'Moved recently. arc will let you know when it is time again.';
   }
 
+  /* Knee range in stretches, one bar per day: from the angle when the cushion
+     started to the furthest it bent (medians of that day's stretches), over the
+     grey band of the person's usual range. days: [{ t }] oldest first. */
+  function stretchRangeChart(days, sg) {
+    const wd = t => new Date(t).toLocaleDateString('en-US', { timeZone: ARC.TZ, weekday: 'short' });
+    const today0 = ARC.startOfDay(Date.now());
+    const med = a => { const s = a.slice().sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const per = days.map(d => {
+      const list = ARC.stretchesOn(d.t).filter(ARC.stretchUsable);
+      return list.length ? { t: d.t, from: Math.round(med(list.map(e => e.from))), to: Math.round(med(list.map(e => e.reached))), n: list.length } : { t: d.t };
+    });
+    const sig = sg && sg.list.find(x => x.key === 'range');
+    const usual = sig ? sig.bar.usual : null;
+    const has = per.filter(p => p.from != null);
+    if (!has.length) return '<p class="small" style="padding:8px 0">No stretches in the last 7 days.</p>';
+    const top = Math.max(60, ...has.map(p => p.to), usual ? usual[1] : 0);
+    const pct = v => Math.max(0, v) / top * 100;
+    return `
+          <div class="range-chart" role="img" aria-label="Knee range in stretches, last 7 days">
+            <span class="range-y" style="bottom:calc(100% - 7px)">${Math.round(top)}°</span>
+            <span class="range-y" style="bottom:-7px">0°</span>
+            <div class="range-zero" style="bottom:0"></div>
+            ${usual ? `<div class="range-band" style="bottom:${pct(usual[0])}%;height:${pct(usual[1]) - pct(usual[0])}%"></div>` : ''}
+            ${per.map(p => p.from == null ? '<div class="range-col"></div>' : `
+              <div class="range-col" title="${wd(p.t)}: ${p.from}°–${p.to}° · ${p.n} stretch${p.n === 1 ? '' : 'es'}">
+                <i class="${p.t === today0 ? 'today' : ''}" style="bottom:${pct(p.from)}%;height:max(4px, ${pct(p.to) - pct(p.from)}%)"></i>
+              </div>`).join('')}
+          </div>
+          <div class="axis" style="padding-left:34px">${days.map(d => `<span>${d.t === today0 ? 'Today' : wd(d.t)}</span>`).join('')}</div>
+          <p class="small">Bar: knee angle when the cushion started → furthest it bent${usual ? ` · grey: usual ${usual[0]}°–${usual[1]}°` : ''}</p>`;
+  }
+
+  // Passive stretch: one cushion cycle under the calf. Shows the running one, or today's last one.
+  function stretchCard(d) {
+    const x = d.stretch;
+    const today = ARC.stretchesOn(ARC.startOfDay(Date.now()));
+    const last = today[today.length - 1];
+    let line;
+    if (x) {
+      const mins = Math.floor((Date.now() - x.start) / MIN);
+      line = `${d.air === 'PUMP_ON' ? 'Cushion filling' : `Cushion holding · ${mins < 1 ? 'under 1' : mins} min`} · knee ${x.from}° → ${Math.round(d.angle)}°`;
+    } else if (last) {
+      line = `Last ${ARC.fmtTime(last.t)} · knee ${last.from}° → ${last.reached}° · ${today.length} today`;
+    } else {
+      line = 'None yet today. The sleeve starts one when the knee stays still.';
+    }
+    return `
+        <section class="card row" style="padding:14px 16px;gap:12px">
+          <div class="stack-sm grow">
+            <b style="font-weight:500">Passive stretch</b>
+            <span class="small">${line}</span>
+          </div>
+          <button class="btn small" data-stretch style="flex:none">${x ? 'Stop' : 'Start stretch'}</button>
+        </section>`;
+  }
+
   S.home = {
     live: true,
     render() {
@@ -290,12 +346,7 @@
           ${tonight && status !== 'night'
             ? `<p class="small" style="display:flex;gap:6px;align-items:center;color:var(--night)">${ARC.icon.moon} Night: reminders stay on for ${stage.name} · woke ${night.wakes}× tonight</p>`
             : ''}
-          <div class="row" style="margin-top:10px;gap:10px">
-            ${stage.guided
-              ? `<a class="btn primary" href="#/session" style="flex:1;justify-content:flex-start;height:52px">${ARC.icon.play} Start session</a>`
-              : `<button class="btn primary" data-moved style="flex:1;height:52px">I helped them move</button>`}
-            <button class="icon-btn" style="width:52px;height:52px;border-radius:26px" aria-label="Log a movement" data-moved>${ARC.icon.plus}</button>
-          </div>
+          <button class="btn primary" data-moved style="margin-top:10px;height:52px">I repositioned them</button>
         </section>
 
         <section class="card" style="display:flex;align-items:center;gap:6px;padding:18px 16px 18px 20px">
@@ -312,6 +363,13 @@
           <div class="tile"><div class="tile-num">${ARC.fmtDur(today.longest)}</div><div class="small">longest still</div></div>
           <a class="tile" href="#/history"><div class="tile-num">${night.wakes}×</div><div class="small">${tonight ? 'woke tonight' : 'woke last night'}</div></a>
         </div>
+        ${ARC.kneeCheckDue() ? `
+        <a href="#/check" class="card white row" style="padding:14px 16px">
+          <span class="grow"><b style="font-weight:500">Knee check due</b><div class="small">About 1 minute · how far the knee straightens</div></span>${ARC.icon.chev}
+        </a>` : ''}
+
+        ${stretchCard(d)}
+
         <p class="small" style="text-align:center">Care stage: <b style="font-weight:500;color:var(--ink)">${stage.name}</b> · set by the care team</p>
       </div>
       ${ARC.nav('home')}`;
@@ -319,6 +377,12 @@
     mount(root) {
       root.querySelectorAll('[data-moved]').forEach(b => b.onclick = () => S.home.logMove());
       root.querySelector('[data-remind]').onclick = () => S.home.reminder(true);
+      const sb = root.querySelector('[data-stretch]');
+      if (sb) sb.onclick = () => {
+        const on = !!ARC.device.stretch;
+        ARC.device.send(on ? 'd' : 'i');
+        ARC.toast(on ? 'Letting the air out' : 'Stretch started. The cushion is filling.');
+      };
       S.home.reminder(false);
     },
     logMove() {
@@ -343,7 +407,6 @@
       const title = shown === 'overdue' ? `${s.patient}'s knee hasn't moved in ${still}`
         : shown === 'due' ? `${s.patient}'s knee has been still for ${still}`
         : `${s.patient}'s knee moved ${still} ago`;
-      const guided = ARC.stage().guided;
       const sheet = ARC.openSheet(`
         <div class="row">${ARC.pill(shown, ARC.icon.clock + ' ' + ARC.LOOK[shown].name)}<button class="icon-btn sm" data-close aria-label="Close">${ARC.icon.close}</button></div>
         <div class="row" style="justify-content:flex-start;gap:14px">
@@ -352,8 +415,7 @@
         </div>
         <div class="choice-row"><span class="chip">Last moved ${ARC.fmtTime(s.lastMoveAt)}</span><span class="chip">Resting at ${s.restingAngle}°</span></div>
         <div class="stack">
-          ${guided ? `<a class="btn primary" href="#/session" data-close>${ARC.icon.play} Start guided session</a>` : ''}
-          <button class="btn ${guided ? '' : 'primary'}" data-moved>I've already moved it</button>
+          <button class="btn primary" data-moved>I repositioned them</button>
           <button class="link" data-snooze>Remind me in 15 min</button>
         </div>`);
       sheet.querySelector('[data-moved]').onclick = () => S.home.logMove();
@@ -366,81 +428,67 @@
     },
   };
 
-  /* =============== guided session =============== */
+  /* =============== knee check (was: guided session) ===============
+     A short, repeatable measurement, not an exercise: straighten the knee as
+     far as is comfortable, hold, save. Done the same way each time, it gives the
+     Extension signal something comparable (daily in-bed angles do not). Stretch
+     is not an effective treatment for contracture (Cochrane, Harvey 2017), so the
+     app does not push bending exercises. Off in Comfort focus. */
 
-  const STEPS = [
-    { id: 'straighten', label: 'Straighten', target: 3, tip: 'Support the heel and gently straighten the knee as far as is comfortable. Hold for a breath.' },
-    { id: 'bend', label: 'Bend', target: 50, tip: 'Support under the knee and the heel. Bend slowly until you feel resistance, hold for a breath, then ease back.' },
-    { id: 'rest', label: 'Rest', target: null, tip: 'Lay the leg back down in a comfortable resting position.' },
-  ];
-
-  S.session = {
+  S.check = {
     live: true,
     run: null,
     start() {
-      this.run = { t0: Date.now(), step: 0, min: ARC.device.angle, max: ARC.device.angle };
+      this.run = { t0: Date.now(), min: ARC.device.angle, max: ARC.device.angle };
     },
-    // sensor moves while the session screen is open count as helped
     render() {
       const stage = ARC.stage();
       if (!stage.guided) {
         return `
-        <div class="screen with-nav">
-          <h1 class="h1">Guided session</h1>
-          <div class="card stack">
-            <b style="font-weight:500">Not used in ${stage.name}</b>
-            <p class="lead">At this care stage the focus is comfort, so arc does not suggest bending exercises. Gentle repositioning is logged from the home screen.</p>
-          </div>
+        <div class="screen">
+          ${ARC.topbar('home')}
+          <h1 class="h1">Knee check</h1>
+          <div class="card stack"><b style="font-weight:500">Off in ${stage.name}</b>
+            <p class="lead">At this care stage comfort comes first, so arc does not ask for knee checks.</p></div>
           <a class="btn primary" href="#/home">Back to home</a>
-        </div>${ARC.nav('session')}`;
+        </div>`;
       }
       if (!this.run) this.start();
-      ARC.sessionActive = true;
+      ARC.sessionActive = true; // sensor moves now count as helped
       const r = this.run;
       const a = ARC.device.angle;
       r.min = Math.min(r.min, a); r.max = Math.max(r.max, a);
       const last = st().events.filter(e => e.type === 'session').pop();
       const el = Math.floor((Date.now() - r.t0) / 1000);
-      const step = STEPS[r.step];
       return `
-      <div class="screen with-nav">
+      <div class="screen">
         <div class="row">
-          <a class="icon-btn sm" href="#/home" aria-label="Back">${ARC.icon.back}</a>
-          <b style="font-weight:500">Guided session</b>
-          <span class="pill" style="background:var(--mint);color:var(--green-d)"><span class="dot" style="background:#2FA58A"></span>${String(Math.floor(el / 60)).padStart(2, '0')}:${String(el % 60).padStart(2, '0')}</span>
+          <a class="icon-btn sm" href="#/home" aria-label="Cancel">${ARC.icon.back}</a>
+          <b style="font-weight:500">Knee check</b>
+          <span class="pill" style="background:var(--mint);color:var(--green-d)">${String(Math.floor(el / 60)).padStart(1, '0')}:${String(el % 60).padStart(2, '0')}</span>
         </div>
-        <div class="seg" role="tablist">${STEPS.map((x, i) =>
-          `<button role="tab" data-step="${i}" class="${i === r.step ? 'on' : i < r.step ? 'done' : ''}">${i < r.step ? '✓ ' : (i + 1) + ' · '}${x.label}</button>`).join('')}</div>
+        <div class="banner info" style="background:var(--surface);color:var(--ink-2)">${ARC.icon.info}
+          <span>Support the heel and gently straighten the knee <b style="font-weight:500">only as far as is comfortable</b>. Hold for a breath, then save. Stop if it seems to hurt.</span></div>
         <div class="row" style="align-items:flex-end">
-          <div class="stack-sm"><span class="eyebrow">Knee angle</span><span class="big-num" style="font-size:72px">${Math.round(a)}°</span></div>
-          ${last ? `<div class="stack-sm" style="text-align:right"><span class="small">Last time</span><span class="tile-num">${last.max}°</span></div>` : ''}
+          <div class="stack-sm"><span class="eyebrow">Knee angle</span><span class="big-num" style="font-size:72px">${Math.round(a)}°</span><span class="small">0° = leg straight</span></div>
+          <div class="stack-sm" style="text-align:right"><span class="small">Straightest now</span><span class="tile-num">${Math.round(r.min)}°</span>
+            ${last ? `<span class="small">Last check ${last.min}°</span>` : ''}</div>
         </div>
-        <div style="display:grid;place-items:center">${ARC.kneeSvg({ angle: a, range: [Math.round(r.min), Math.round(r.max)], w: 330, h: 235, last: last ? [last.min, last.max] : null })}</div>
-        <div class="legend"><span><i style="background:#7BE0A6"></i>Today ${Math.round(r.min)}°–${Math.round(r.max)}°</span>${last ? `<span><i style="background:#3466D6"></i>Last session ${last.min}°–${last.max}°</span>` : ''}</div>
-        <div class="banner info" style="background:var(--surface);color:var(--ink-2)">${ARC.icon.info}<span>${step.tip}</span></div>
-        <div class="row" style="gap:10px">
-          ${r.step < STEPS.length - 1 ? `<button class="btn" data-nextstep style="flex:1">Next: ${STEPS[r.step + 1].label}</button>` : ''}
-          <button class="btn primary" data-finish style="flex:1">Finish and save</button>
-        </div>
-      </div>${ARC.nav('session')}`;
+        <div style="display:grid;place-items:center">${ARC.kneeSvg({ angle: a, range: [Math.round(r.min), Math.round(Math.max(r.min + 1, a))], w: 300, h: 214 })}</div>
+        <div class="grow"></div>
+        <button class="btn primary" data-save>Save check</button>
+        <button class="link" data-hurt style="align-self:center">It seemed to hurt · stop</button>
+      </div>`;
     },
     mount(root) {
       if (!this.run) return;
-      const setStep = i => {
-        this.run.step = i;
-        const t = STEPS[i].target;
-        ARC.device.simTarget = t == null ? st().restingAngle : t;
-        ARC.render();
-      };
-      if ((ARC.device.mode === 'sim' || ARC.device.fake) && ARC.device.simTarget == null) ARC.device.simTarget = STEPS[this.run.step].target;
-      root.querySelectorAll('[data-step]').forEach(b => b.onclick = () => setStep(+b.dataset.step));
-      const n = root.querySelector('[data-nextstep]');
-      if (n) n.onclick = () => setStep(this.run.step + 1);
-      root.querySelector('[data-finish]').onclick = () => {
+      if ((ARC.device.mode === 'sim' || ARC.device.fake) && ARC.device.simTarget == null) ARC.device.simTarget = 3;
+      const finish = feel => {
         const r = this.run;
-        const ev = { t: Date.now(), type: 'session', min: Math.round(r.min), max: Math.round(r.max), dur: Date.now() - r.t0 };
+        const ev = { t: Date.now(), type: 'session', min: Math.round(r.min), max: Math.round(r.max), dur: Date.now() - r.t0, feel };
         const prev = st().events.filter(e => e.type === 'session').pop();
         ARC.store.addEvent(ev);
+        if (feel === 'Seemed to hurt' && !ARC.weekAnswers().includes('pain')) ARC.toggleAnswer('pain');
         ARC.store.set({ lastMoveAt: Date.now(), snoozeUntil: 0 });
         ARC.device.send('b');
         ARC.device.simTarget = null;
@@ -449,46 +497,34 @@
         ARC.sessionActive = false;
         go('summary');
       };
+      root.querySelector('[data-save]').onclick = () => finish('Comfortable');
+      root.querySelector('[data-hurt]').onclick = () => finish('Seemed to hurt');
     },
-    leave() { ARC.device.simTarget = null; ARC.sessionActive = false; },
+    leave() { ARC.device.simTarget = null; ARC.sessionActive = false; this.run = null; },
   };
+  S.session = S.check; // old links
 
   S.summary = {
     render() {
       const ls = ARC.lastSession;
       if (!ls) { setTimeout(() => go('home')); return ''; }
       const { ev, prev } = ls;
-      const dur = Math.round(ev.dur / 1000);
-      const more = prev ? ev.max - prev.max : null;
+      const diff = prev ? ev.min - prev.min : null;
+      const hurt = ev.feel === 'Seemed to hurt';
       return `
       <div class="screen">
         <div class="row" style="justify-content:flex-start"><span class="pill" style="background:var(--green-l)">${ARC.icon.check} Saved</span></div>
-        <h1 class="h1">Session saved</h1>
-        <p class="lead">${Math.floor(dur / 60)} min ${dur % 60} s with ${ARC.esc(st().patient)} · just now. The movement timer has restarted.</p>
+        <h1 class="h1">Knee check saved</h1>
         <div class="card stack">
-          <span class="eyebrow">Range reached</span>
-          <span class="mid-num">${ev.min}°–${ev.max}°</span>
-          ${more != null ? `<span class="small" style="color:var(--green-d)">${more >= 0 ? more + '° more' : -more + '° less'} bend than last time</span>` : ''}
-          <div style="display:grid;place-items:center">${ARC.kneeSvg({ angle: ev.max, range: [ev.min, ev.max], w: 240, h: 170, last: prev ? [prev.min, prev.max] : null })}</div>
+          <span class="eyebrow">Straightest</span>
+          <span class="mid-num">${ev.min}°</span>
+          ${diff != null ? `<span class="small">${diff === 0 ? 'Same as last check' : diff > 0 ? `${diff}° less straight than last check` : `${-diff}° straighter than last check`} (${prev.min}°)</span>` : ''}
+          <span class="small">0° = leg straight. The care team sees the trend, not single checks.</span>
         </div>
-        <div class="tiles">
-          <div class="tile"><div class="tile-num">${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, '0')}</div><div class="small">duration</div></div>
-          <div class="tile"><div class="tile-num">${ev.min}°</div><div class="small">straightest</div></div>
-          <div class="tile"><div class="tile-num">${ev.max}°</div><div class="small">most bent</div></div>
-        </div>
-        <b style="font-weight:500">How did it go?</b>
-        <div class="choice-row">${['Comfortable', 'Some resistance', 'Painful, stopped'].map(x => `<button class="choice" data-feel>${x}</button>`).join('')}</div>
+        ${hurt ? `<div class="banner" style="background:#FDEDE6;color:#A33E17">${ARC.icon.info}<span>Marked “seemed in pain” for this week. The care team will see it.</span></div>` : ''}
         <div class="grow"></div>
         <a class="btn primary" href="#/home">Done</a>
       </div>`;
-    },
-    mount(root) {
-      root.querySelectorAll('[data-feel]').forEach(b => b.onclick = () => {
-        root.querySelectorAll('[data-feel]').forEach(x => x.classList.remove('on'));
-        b.classList.add('on');
-        const ev = ARC.lastSession && ARC.lastSession.ev;
-        if (ev) { ev.feel = b.textContent; ARC.store.save(); }
-      });
     },
   };
 
@@ -525,14 +561,25 @@
       const avgOwn = avgOf(d => d.dayMoves.own);
       const nightsDone = days.map(d => d.night).filter(n => n && !n.inProgress);
       const avgWakes = nightsDone.length ? (nightsDone.reduce((a, n) => a + n.wakes, 0) / nightsDone.length).toFixed(1) : '–';
+      // the person's usual, from the baseline weeks (the 3 weeks before the last 7 days)
+      const base = ARC.baselineDays();
+      const usualOf = f => (base.length >= 7 ? `usual ${(base.reduce((a, d0) => a + f(d0), 0) / base.length).toFixed(1)}` : '');
+      const usual = {
+        moves: usualOf(d0 => ARC.dayMoves(d0).all),
+        own: usualOf(d0 => ARC.dayMoves(d0).own),
+        wakes: usualOf(d0 => ARC.nightSummary(ARC.nightStartOf(d0)).wakes),
+      };
       const maxMoves = Math.max(1, ...days.map(d => d.dayMoves.all));
       const maxW = Math.max(3, ...days.map(d => d.night ? d.night.wakes : 0));
       const wd = t => new Date(t).toLocaleDateString('en-US', { timeZone: ARC.TZ, weekday: 'short' });
       const evs = s.events.filter(e => e.t >= today0).slice().reverse().slice(0, 8);
-      const evLabel = e => e.type === 'session' ? ['Guided session', `Reached ${e.min}°–${e.max}° · ${Math.round(e.dur / 60000)} min`]
+      const evLabel = e => e.type === 'session' ? ['Knee check', `Straightened to ${e.min}°${e.feel === 'Seemed to hurt' ? ' · seemed to hurt' : ''}`]
+        : e.type === 'stretch' ? ['Passive stretch', `Knee ${e.from}° → ${e.reached}° · ${e.dur < MIN ? 'under 1 min' : ARC.fmtDur(e.dur)}${e.auto ? ' · started by the sleeve' : ''}`]
         : e.type === 'assist' ? ['Helped to move', 'Logged by you']
         : [e.helped ? 'Moved with help' : 'Moved on their own', e.angle != null ? `Knee at ${e.angle}°` : 'Sensor'];
-      const tag = e => ARC.isOwn(e)
+      const tag = e => e.type === 'stretch'
+        ? '<span class="pill" style="background:var(--night-bg);color:var(--night);height:22px;font-size:11px">Stretch</span>'
+        : ARC.isOwn(e)
         ? '<span class="pill" style="background:var(--mint);color:var(--green-d);height:22px;font-size:11px">Own</span>'
         : '<span class="pill" style="background:var(--surface);color:var(--muted);height:22px;font-size:11px">Helped</span>';
       return `
@@ -541,10 +588,10 @@
           <span class="chip" style="background:#fff;border:1px solid var(--line);gap:6px"><span style="width:24px;height:24px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:12px">${ARC.esc(s.patient[0])}</span>${ARC.esc(s.patient)}</span></div>
 
         <section class="card stack">
-          <div class="row" style="justify-content:flex-start;gap:16px;white-space:nowrap">
-            <div><div class="tile-num">${avgMoves}</div><div class="small">moves a day</div></div>
-            <div><div class="tile-num">${avgOwn}</div><div class="small"><i class="key" style="background:#2FA58A"></i>on their own</div></div>
-            <div><div class="tile-num">${avgWakes}</div><div class="small"><i class="key" style="background:#C9D2F2"></i>wakes a night</div></div>
+          <div class="stat3">
+            <div><span class="key" style="background:#C7EFD8"></span><b>${avgMoves}</b><span>moves<br>a day</span>${usual.moves ? `<span class="usual">${usual.moves}</span>` : ''}</div>
+            <div><span class="key" style="background:#2FA58A"></span><b>${avgOwn}</b><span>on their<br>own</span>${usual.own ? `<span class="usual">${usual.own}</span>` : ''}</div>
+            <div><span class="key" style="background:#C9D2F2"></span><b>${avgWakes}</b><span>wakes<br>a night</span>${usual.wakes ? `<span class="usual">${usual.wakes}</span>` : ''}</div>
           </div>
           <div class="dn-chart" role="img" aria-label="Daytime moves above the line, night wakes below, last 7 days">
             ${days.map((d, i) => `
@@ -568,16 +615,15 @@
         </section>
 
         <section class="card stack">
-          <div class="row"><b style="font-weight:500">Straightest position</b><span class="small">lower is straighter</span></div>
-          <div class="axis" style="font-size:13px;color:var(--ink)">${days.map(d => `<span>${d.straightest != null ? d.straightest + '°' : '–'}</span>`).join('')}</div>
-          <div class="axis">${days.map((d, i) => `<span>${i === 6 ? 'Today' : wd(d.t)}</span>`).join('')}</div>
+          <div><b style="font-weight:500">Knee range in stretches</b><div class="small">How far the cushion bent the knee each day</div></div>
+          ${stretchRangeChart(days, ARC.signals())}
         </section>
 
         <section>
           <b style="font-weight:500">Today</b>
           <div class="list">${evs.length ? evs.map(e => {
             const [a, b] = evLabel(e);
-            return `<div class="item"><span class="ico">${e.type === 'session' ? ARC.icon.play : '↻'}</span><div class="grow"><div>${a}</div><div class="small">${b}</div></div>
+            return `<div class="item"><span class="ico">${e.type === 'session' ? ARC.icon.play : e.type === 'stretch' ? '⇡' : '↻'}</span><div class="grow"><div>${a}</div><div class="small">${b}</div></div>
               <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${tag(e)}<span class="small">${ARC.fmtTime(e.t)}</span></div></div>`;
           }).join('') : '<p class="small" style="padding:12px 0">No movement logged yet today.</p>'}</div>
         </section>
@@ -625,6 +671,54 @@
   }
 
   /* =============== research data (clinician only) =============== */
+
+  // Demo and test controls: kept off the family screens, folded into Research data.
+  function demoTools() {
+    const s = st();
+    const d = ARC.device;
+    const on = d.connected;
+    const row = (title, sub, right) =>
+      `<div class="item"><div class="grow"><div>${title}</div><div class="small">${sub}</div></div>${right}</div>`;
+    return `
+        <details class="card"${S.research._demoOpen ? ' open' : ''} data-demo-box>
+          <summary class="small" style="cursor:pointer">Demo &amp; testing</summary>
+          <div class="list" style="margin-top:6px">
+            ${on ? '' : row('Simulated Arduino', 'Same messages as the real sketch; nothing is saved', `<button class="btn small" data-fake>Run</button>`)}
+            ${on && !d.fake ? row('Sleeve timing', d.boardDemoTiming ? 'Board is in DEMO timing (seconds): pump starts after 10 s still' : 'Board is in REAL timing (minutes)',
+              `<button class="btn small" data-t>Switch</button>`) : ''}
+            <div class="item" style="flex-direction:column;align-items:stretch;gap:8px">
+              <div><div>Day or night</div><div class="small">Real clock unless forced for a demo</div></div>
+              <div class="seg">${[[null, 'Real clock'], ['day', 'Day'], ['night', 'Night']].map(([v, l]) =>
+                `<button data-clock="${v || ''}" class="${(s.clockOverride || null) === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+            </div>
+            ${row('Demo clock', '1 second counts as 1 minute', `<button class="switch ${s.demoClock ? 'on' : ''}" data-demo aria-label="Demo clock"></button>`)}
+            ${on ? '' : row('Simulate a movement', 'Pretend the knee just moved', `<button class="btn small" data-sim>Move</button>`)}
+            ${row('Sample data', 'Replace history with 4 weeks of sample data', `<button class="btn small" data-reset>Reset</button>`)}
+          </div>
+        </details>`;
+  }
+
+  function bindDemoTools(root) {
+    const d = ARC.device;
+    const q = sel => root.querySelector(sel);
+    const box = q('[data-demo-box]');
+    if (!box) return;
+    box.addEventListener('toggle', () => { S.research._demoOpen = box.open; });
+    if (q('[data-fake]')) q('[data-fake]').onclick = () => { d.connectFake(); ARC.toast('Simulated Arduino started'); };
+    if (q('[data-t]')) q('[data-t]').onclick = () => d.send('t');
+    q('[data-demo]').onclick = () => ARC.store.set({ demoClock: !st().demoClock });
+    root.querySelectorAll('[data-clock]').forEach(b => b.onclick = () => {
+      ARC.store.set({ clockOverride: b.dataset.clock || null });
+      S.home._shown = null;
+    });
+    if (q('[data-sim]')) q('[data-sim]').onclick = () => { d.simulateMove(); ARC.toast('Movement simulated'); };
+    q('[data-reset]').onclick = () => {
+      if (confirm('Replace history with sample data? Movements logged in this browser will be cleared.')) {
+        const keep = { persona: st().persona, role: st().role };
+        ARC.store.reset(); ARC.store.set({ onboarded: true, ...keep }); ARC.toast('Sample data restored');
+      }
+    };
+  }
 
   S.research = {
     live: true,
@@ -692,7 +786,9 @@
         </section>`;
         })()}
 
-        <details class="card">
+        ${demoTools()}
+
+        <details class="card" data-raw-box>
           <summary class="small" style="cursor:pointer">Raw lines from the sleeve (for troubleshooting)</summary>
           <div class="stack-sm" style="margin-top:10px">
             <div class="debug" aria-label="Latest raw lines">${d.raw.slice(-6).map(ARC.esc).join('\n') || (on ? 'Nothing received yet…' : 'Not connected')}</div>
@@ -704,8 +800,9 @@
     mount(root) {
       const q = sel => root.querySelector(sel);
       // keep the raw-lines box open across live redraws
-      const det = q('details');
+      const det = q('[data-raw-box]');
       if (!det) return; // not the clinician
+      bindDemoTools(root);
       const num = (el, lo, hi) => Math.min(hi, Math.max(lo, parseFloat(el.value)));
       q('[data-move-deg]').onchange = e => { const v = num(e.target, 2, 30); if (!isNaN(v)) ARC.store.set({ moveDeg: v }); };
       q('[data-move-hold]').onchange = e => { const v = num(e.target, 0, 10); if (!isNaN(v)) ARC.store.set({ moveHoldS: v }); };
@@ -740,11 +837,10 @@
       <div class="screen with-nav">
         <h1 class="h1">Sleeve</h1>
         <p class="lead">${d.fake ? 'Simulated Arduino running. Same messages as the real sketch; nothing is saved.'
-          : on ? 'Everything is connected.' : 'Not connected. Showing a simulated sleeve.'}</p>
+          : on ? 'Everything is connected.' : 'Not connected.'}</p>
 
         ${on ? `<button class="btn" data-disconnect>${d.fake ? 'Stop simulated Arduino' : 'Disconnect'}</button>`
              : `<button class="btn primary" data-connect>${ARC.icon.usb} Connect sleeve (USB)</button>
-                <button class="btn" data-fake>Run simulated Arduino</button>
                 ${d.supported ? '' : '<p class="small">USB connection needs Chrome or Edge on a computer.</p>'}`}
 
         <section class="card">
@@ -775,21 +871,6 @@
         </section>
 
         <section class="card">
-          <div class="list">
-            <div class="item" style="flex-direction:column;align-items:stretch;gap:8px">
-              <div><div>Day or night</div><div class="small">Real clock: night is ${ARC.NIGHT_LABEL}. Force one only for a demo.</div></div>
-              <div class="seg">${[[null, 'Real clock'], ['day', 'Day'], ['night', 'Night']].map(([v, l]) =>
-                `<button data-clock="${v || ''}" class="${(s.clockOverride || null) === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-            </div>
-            ${row('Demo clock', '1 second counts as 1 minute, to show reminders quickly',
-              `<button class="switch ${s.demoClock ? 'on' : ''}" data-demo aria-label="Demo clock"></button>`)}
-            ${on ? row('Sleeve timing', d.boardDemoTiming ? 'Board is in DEMO timing (seconds)' : 'Board is in REAL timing (minutes)',
-              `<button class="btn small" data-t>Switch</button>`) : ''}
-            ${on ? '' : row('Simulate a movement', 'Pretend the knee just moved', `<button class="btn small" data-sim>Move</button>`)}
-          </div>
-        </section>
-
-        <section class="card">
           <a href="#/login" class="row" style="padding-bottom:12px;border-bottom:1px solid var(--line)">
             <span class="grow"><span class="small">Using arc as</span><div>${ARC.persona() ? ARC.persona().name + ' · ' + ARC.persona().title : 'Nobody yet'}</div></span>
             <span class="link green" style="padding:0">Switch person</span>
@@ -800,8 +881,6 @@
             <a href="#/clinician">${row('Clinician weekly review', 'Set the care stage here')}</a>
           </div>
         </section>
-
-        <button class="link" data-reset style="align-self:center">Reset to sample data</button>
       </div>
       ${ARC.nav('sleeve')}`;
     },
@@ -810,20 +889,7 @@
       const q = sel => root.querySelector(sel);
       if (q('[data-connect]')) q('[data-connect]').onclick = () => ARC.connectSleeve();
       if (q('[data-disconnect]')) q('[data-disconnect]').onclick = () => d.disconnect();
-      if (q('[data-fake]')) q('[data-fake]').onclick = () => { d.connectFake(); ARC.toast('Simulated Arduino started: booting, then letting air out'); };
       if (q('[data-air]')) q('[data-air]').onclick = () => d.send(d.air === 'PUMP_ON' || d.air === 'AIR_HOLD' ? 'd' : 'i');
-      if (q('[data-t]')) q('[data-t]').onclick = () => d.send('t');
-      q('[data-demo]').onclick = () => ARC.store.set({ demoClock: !st().demoClock });
-      root.querySelectorAll('[data-clock]').forEach(b => b.onclick = () => {
-        ARC.store.set({ clockOverride: b.dataset.clock || null });
-        S.home._shown = null;
-      });
-      if (q('[data-sim]')) q('[data-sim]').onclick = () => { d.simulateMove(); ARC.toast('Movement simulated'); };
-      q('[data-reset]').onclick = () => {
-        if (confirm('Reset history to sample data? Your logged movements in this browser will be cleared.')) {
-          ARC.store.reset(); ARC.store.set({ onboarded: true }); ARC.toast('Sample data restored');
-        }
-      };
     },
   };
 
@@ -885,7 +951,7 @@
             const sg = ARC.STAGES[r.stage];
             return `<${r.live ? 'a href="#/clinician"' : 'div'} class="item">
               <span class="ico" style="background:${look ? look.bg : 'var(--surface)'};color:${look ? look.label : 'var(--muted)'}">${r.room}</span>
-              <div class="grow"><div>Room ${r.room}${r.live ? ' · live' : ''}</div>
+              <div class="grow"><div>Room ${r.room}</div>
                 <div class="small">${r.still == null ? 'Not worn since 9:40 am' : `${r.knee} knee · resting ${r.rest}°`} · ${sg.code} ${sg.name}</div></div>
               <div style="text-align:right"><div>${r.still == null ? '—' : ARC.fmtDur(r.still * MIN)}</div>
                 <div class="small" style="color:${look ? look.label : 'var(--muted)'}">${r.status === 'off' ? 'Sleeve off' : look.name}</div></div>
@@ -898,6 +964,72 @@
 
   /* =============== care team: clinician weekly review =============== */
 
+  /* =============== visit summary (family and clinician, before / during / after a visit) =============== */
+
+  S.visit = {
+    render() {
+      const s = st();
+      const role = s.role;
+      const isFamily = role === 'family';
+      const sg = ARC.signals();
+      const changed = sg.list.filter(x => x.status === 'changed');
+      const steady = sg.list.filter(x => x.status === 'steady');
+      const rh = sg.list.find(x => x.key === 'rhythm');
+      const noticed = ARC.answersText('family');
+      const notes = ARC.visitNotes();
+      const day = t => new Date(t).toLocaleDateString('en-US', { timeZone: ARC.TZ, month: 'short', day: 'numeric' });
+      const back = 'comm';
+      return `
+      <div class="screen visit">
+        <div class="row no-print"><a class="icon-btn sm" href="#/${back}" aria-label="Back">${ARC.icon.back}</a>
+          <button class="btn small" data-print>Print</button></div>
+        <div>
+          <h1 class="h2">Visit summary</h1>
+          <p class="small">${ARC.esc(s.patient)} · Room 12 · ${s.knee} knee · ${ARC.stage().code} ${ARC.stage().name}<br>
+            Last 7 days compared with the 3 weeks before · ${day(Date.now())}</p>
+        </div>
+
+        <section class="card stack white">
+          <b style="font-weight:500">What changed</b>
+          ${sg.learning ? `<p class="small">Not enough history yet (${sg.baseDays} of 7 baseline days).</p>`
+            : changed.length ? changed.map(c => `
+            <div class="stack-sm" style="padding:10px 0;border-top:1px solid var(--line)">
+              <div>${c.family || c.title}</div>
+              <div class="small">${c.clinician}</div>
+              <div class="small" style="color:#8A5300">${c.check}</div>
+            </div>`).join('')
+            : '<p class="small">Nothing stood out against the usual pattern.</p>'}
+          ${steady.length ? `<p class="small" style="border-top:1px solid var(--line);padding-top:8px">Steady: ${steady.map(x => x.title.toLowerCase()).join(', ')}.${rh ? ` Rhythm ${rh.clinician} (reference).` : ''}</p>` : ''}
+        </section>
+
+        <section class="card stack white">
+          <b style="font-weight:500">Family noticed</b>
+          ${noticed.length ? `<p>${noticed.join(' · ')}</p>` : ''}
+          ${notes.map(n => `<p>“${ARC.esc(n.text)}” <span class="small">${day(n.t)}</span></p>`).join('')}
+          ${!noticed.length && !notes.length ? '<p class="small">Nothing this week</p>' : ''}
+        </section>
+
+        <section class="card stack white">
+          <b style="font-weight:500">Plan for this week</b>
+          ${s.careNote ? `<p>${ARC.esc(s.careNote.text)}</p><p class="small">${ARC.esc(s.careNote.by)} · ${day(s.careNote.t)}</p>` : '<p class="small">Written by the care team after the visit.</p>'}
+          ${role === 'clinician' ? `<div class="row no-print" style="gap:8px"><input id="plan" class="input grow" placeholder="Plain words for the family"><button class="icon-btn" style="background:var(--ink);color:#fff" aria-label="Save plan" data-plan>${ARC.icon.chev}</button></div>` : ''}
+        </section>
+
+        <p class="small">Signals compare this person with their own baseline. They suggest what to check and are not a diagnosis.</p>
+      </div>`;
+    },
+    mount(root) {
+      const q = sel => root.querySelector(sel);
+      q('[data-print]').onclick = () => window.print();
+      if (q('[data-plan]')) q('[data-plan]').onclick = () => {
+        const text = q('#plan').value.trim();
+        if (!text) return;
+        ARC.setCareNote(text);
+        ARC.toast('Plan sent to the family');
+      };
+    },
+  };
+
   S.clinician = {
     render() {
       const s = st();
@@ -905,17 +1037,14 @@
       const today0 = ARC.startOfDay(Date.now());
       const days = [];
       for (let i = 6; i >= 0; i--) days.push({ t: ARC.startOfDay(today0 - i * DAY + 2 * HOUR), ...ARC.dayStats(ARC.startOfDay(today0 - i * DAY + 2 * HOUR)) });
-      const full = days.slice(0, 6); // finished days
-      const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-      const movesPerDay = avg(full.map(d => d.own)); // own moves: what the person still does
-      const longest = avg(full.map(d => d.longest));
-      const nights = ARC.recentNights(7);
-      const wakes = avg(nights.map(n => n.wakes));
-      // stage review hint: own moves in the last 3 days vs the 3 before
-      const early = avg(full.slice(0, 3).map(d => d.own));
-      const late = avg(full.slice(3).map(d => d.own));
-      const drop = early > 0 ? (early - late) / early : 0;
-      const nextStage = stage.code === 'C1' ? 'C2' : stage.code === 'C2' ? 'C3' : null;
+      const sg = ARC.signals();
+      const LOOK = {
+        changed: ['Changed', 'background:#FFF4E0;color:#8A5300'],
+        steady: ['Usual', 'background:var(--surface);color:var(--muted)'],
+        reference: ['Reference', 'background:var(--night-bg);color:var(--night)'],
+      };
+      const order = { changed: 0, steady: 1, reference: 2 };
+      const cards = sg.list.slice().sort((a, b) => order[a.status] - order[b.status]);
       const wd = t => new Date(t).toLocaleDateString('en-US', { timeZone: ARC.TZ, weekday: 'narrow' });
       const maxB = Math.max(60, ...days.map(d => d.mostBent || 0));
       return `
@@ -928,59 +1057,86 @@
           <div class="stages">${Object.values(ARC.STAGES).map(x =>
             `<button type="button" data-stage="${x.code}" class="${x.code === stage.code ? 'on' : ''}" aria-pressed="${x.code === stage.code}"><b>${x.code}</b>${x.name}</button>`).join('')}</div>
           <p class="small">${stage.short}</p>
-          ${drop >= 0.25 && nextStage ? `<div class="banner" style="background:#FFF4E0;color:#8A5300">${ARC.icon.info}<span>Own moves fell from ${early.toFixed(1)} to ${late.toFixed(1)} a day this week. Review the stage? (${ARC.STAGES[nextStage].name} may fit.)</span></div>` : ''}
+          ${stage.guided ? `<div class="row" style="padding-top:10px;border-top:1px solid var(--line)">
+            <span><b style="font-weight:500">Knee check</b><div class="small">1-minute extension check by the family</div></span></div>
+          <div class="seg">${ARC.CHECK_OPTIONS.map(([v, l]) => `<button data-check="${v}" class="${(s.checkEveryDays ?? 3) === v ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
         </section>
 
-        <section class="card stack">
-          <div class="row"><b style="font-weight:500">Daily range reached</b><span class="small">straightest → most bent</span></div>
-          ${(() => {
-            // One floating bar per day from straightest to most bent, on a fixed degree scale
-            // that always fits the box (also when a real sensor reads below 0°).
-            const has = days.filter(d => d.straightest != null);
-            const top = Math.max(60, ...has.map(d => d.mostBent));
-            const bottom = Math.min(0, ...has.map(d => d.straightest));
-            const pct = v => (v - bottom) / (top - bottom) * 100;
+        ${(() => {
+          const qn = ARC.visitNotes().length;
+          const noticed = ARC.answersText('clinician');
+          const bits = [];
+          if (noticed.length) bits.push('Family: ' + noticed.join(', '));
+          if (qn) bits.push(`${qn} note${qn === 1 ? '' : 's'}`);
+          return `
+        <a href="#/comm" class="card white row" style="padding:14px 16px">
+          <span class="grow"><b style="font-weight:500">Communication</b><div class="small">${bits.length ? bits.join(' · ') : 'Family notes and the plan'}</div></span>
+          ${ARC.commUnread() ? '<span class="dot" style="background:#FFB547;width:10px;height:10px;border-radius:5px"></span>' : ''}${ARC.icon.chev}
+        </a>`;
+        })()}
+
+        <section class="card stack white">
+          <div><b style="font-weight:500">What changed</b>
+            <div class="small">${sg.learning ? 'Learning this person’s usual' : `${ARC.weekWindowLabel(sg)} · ${sg.baseDays} baseline days`}</div></div>
+          ${sg.learning ? ARC.learningNote(sg) : (() => {
+            const main = cards.filter(c => c.primary);
+            const rest = cards.filter(c => !c.primary);
+            // the same checks as Communication step 3, with their status
+            const checks = ARC.weekChecks();
+            const row = c => `
+            <div class="sigrow">
+              <div class="row" style="gap:6px"><span class="grow">${c.title}</span><b style="font-weight:500">${c.now}</b>
+                <span class="pill" style="${LOOK[c.status][1]};height:22px;font-size:11px">${LOOK[c.status][0]}</span></div>
+              ${c.bar && c.bar.kind === 'range'
+                ? ARC.usualBar(c.bar, c.status, { ends: true, mid: `usual ${c.usual}` })
+                : `${ARC.usualBar(c.bar, c.status)}${c.usual ? `<div class="small">usual ${c.usual}</div>` : ''}`}
+            </div>`;
             return `
-          <div class="range-chart" role="img" aria-label="Daily range of knee angle, last 7 days">
-            <span class="range-y" style="bottom:calc(${pct(top)}% - 7px)">${Math.round(top)}°</span>
-            <span class="range-y" style="bottom:calc(${pct(0)}% - 7px)">0°</span>
-            <div class="range-zero" style="bottom:${pct(0)}%"></div>
-            ${days.map(d => d.straightest == null ? '<div class="range-col"></div>' : `
-              <div class="range-col" title="${wd(d.t)}: ${d.straightest}°–${d.mostBent}°">
-                <i class="${d.t === today0 ? 'today' : ''}" style="bottom:${pct(d.straightest)}%;height:max(4px, ${pct(d.mostBent) - pct(d.straightest)}%)"></i>
+          <div>${main.map(row).join('')}</div>
+          ${checks.length ? `
+          <div style="background:var(--amber-bg);color:var(--amber-d);border-radius:12px;padding:10px 12px">
+            <div class="row"><b style="font-weight:500;font-size:14px">To check this week</b><span style="font-size:12px">${checks.filter(x => x.status === 'done').length} of ${checks.length} done</span></div>
+            <ol class="todo">${checks.map(x => `<li${x.status === 'done' ? ' class="done"' : ''}>${ARC.esc(x.text)}<span>${x.status === 'done' ? `Done · ${ARC.esc(x.result)}` : ARC.esc(x.from)}</span></li>`).join('')}</ol>
+            <a href="#/comm" class="link" style="padding-left:0;font-size:13px;color:var(--amber-d)">Record results in Communication ›</a>
+          </div>` : ''}
+          <details>
+            <summary class="small" style="cursor:pointer;padding-top:10px;border-top:1px solid var(--line)">${rest.length} more signals and how they are worked out</summary>
+            ${sg.sinceStage ? `<div class="sigrow"><div class="small">Since ${ARC.STAGES[sg.sinceStage.code].name} (${new Date(sg.sinceStage.t).toLocaleDateString('en-US', { timeZone: ARC.TZ, month: 'short', day: 'numeric' })}), first 2 weeks → this week</div><div style="font-size:14px">${sg.sinceStage.text}</div></div>` : ''}
+            <div>${rest.map(c => `
+              <div class="sigrow">
+                <div class="row" style="gap:6px"><span class="grow">${c.title}</span><b style="font-weight:500">${c.now}</b>
+                  <span class="pill" style="${LOOK[c.status][1]};height:22px;font-size:11px">${LOOK[c.status][0]}</span></div>
+                ${ARC.usualBar(c.bar, c.status)}
+                <div class="small">${c.clinician}${c.status === 'changed' ? ` · ${c.check}` : ''}</div>
               </div>`).join('')}
-          </div>`;
+              <div class="sigrow"><b style="font-weight:500;font-size:14px">How each is worked out</b>
+              <p class="small" style="margin-top:4px">Usual: the 3 weeks before, without weeks marked Unwell. Changed: this week outside the grey band and at least the minimum from the usual middle.</p>
+              ${cards.map(c => `<p class="small" style="margin-top:6px"><b style="font-weight:500;color:var(--ink)">${c.title}</b> · ${c.basis}${c.min ? ` Min ${c.min}.` : ''}</p>`).join('')}</div>
+            </div>
+          </details>`;
           })()}
-          <div class="axis" style="padding-left:34px">${days.map(d => `<span>${wd(d.t)}</span>`).join('')}</div>
+          <p class="small">Compared with ${ARC.esc(s.patient)}’s own usual. Not a diagnosis.</p>
         </section>
 
-        <div class="tiles two">
-          <div class="tile"><div class="tile-num">${movesPerDay.toFixed(1)}</div><div class="small">own moves per day</div></div>
-          <div class="tile"><div class="tile-num">${ARC.fmtDur(longest)}</div><div class="small">avg longest still</div></div>
-          <div class="tile"><div class="tile-num">${s.restingAngle}°</div><div class="small">resting angle</div></div>
-          <div class="tile" style="background:var(--night-bg)"><div class="tile-num">${wakes.toFixed(1)}</div><div class="small">night wakes (avg)</div></div>
-        </div>
+        <details class="card">
+          <summary class="small" style="cursor:pointer">Knee range in stretches, last 7 days</summary>
+          ${stretchRangeChart(days, sg)}
+        </details>
 
         ${st().role === 'clinician' ? `
         <a href="#/research" class="card white row" style="padding:14px 16px">
           <span class="grow"><b style="font-weight:500">Research data</b><div class="small">Angle log in 5-minute rows · CSV</div></span>${ARC.icon.chev}
         </a>` : ''}
 
-        <div class="field"><label for="note">Note for the care team</label>
-          <div class="row" style="gap:8px"><input id="note" class="input grow" placeholder="e.g. Hold 5 s at end of range"><button class="icon-btn" style="background:var(--ink);color:#fff" aria-label="Send note" data-note>${ARC.icon.chev}</button></div>
-        </div>
       </div>`;
     },
     mount(root) {
       root.querySelectorAll('[data-stage]').forEach(b => b.onclick = () => {
-        ARC.store.set({ stage: b.dataset.stage });
+        ARC.setStage(b.dataset.stage);
         S.home._shown = null;
         ARC.toast(`Care stage set to ${ARC.stage().name}`);
       });
-      root.querySelector('[data-note]').onclick = () => {
-        const i = root.querySelector('#note');
-        if (i.value.trim()) { i.value = ''; ARC.toast('Note shared with the care team'); }
-      };
+      root.querySelectorAll('[data-check]').forEach(b => b.onclick = () => ARC.store.set({ checkEveryDays: +b.dataset.check }));
     },
   };
 })(window.ARC);
