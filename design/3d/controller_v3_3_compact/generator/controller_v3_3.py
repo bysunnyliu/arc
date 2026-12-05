@@ -145,11 +145,11 @@ FENCE_T, FENCE_H, FENCE_GAP = 1.2, 2.5, 0.5
 
 Z_PORT = None                  # set below: DC jack and Luer at inflate-button height (v4)
 Y_PORT = 3.0                   # just behind the CrowPanel and button board
-DC_HOLE_D, DC_BODY = 12.0, (15.0, 11.0)   # v3.2: 12 mm so the adapter plug / jack cable passes (v3.1: 8.2)
+DC_HOLE_D, DC_BODY = 10.0, (15.0, 11.0)   # v3.3: 10 mm (v3.2: 12, v3.1: 8.2)
 DC_Y = 0.0                     # DC pocket centre (depth); the Luer stays at Y_PORT
 DC_POCKET = (21.0, 32.0, 10.0) # recess in the left wall: width (Y), height (Z), depth in from the outside
 DC_CUP_T = 2.0                 # walls of the cup the recess makes inside the box
-LUER_HOLE_D, LUER_BODY = 10.0, (11.0, 12.4)  # v3.2: 10 mm, tube or bulkhead + nut (v3.1: 6.6)
+LUER_HOLE_D, LUER_BODY = 10.0, (11.0, 12.4)  # 10 mm, tube or bulkhead + nut (v3.1: 6.6)
 
 BOSS_R = 3.2                   # M3 heat-set insert boss
 BOSS_D_DIAG = 11.0             # boss centre from the corner-arc centre, along the diagonal
