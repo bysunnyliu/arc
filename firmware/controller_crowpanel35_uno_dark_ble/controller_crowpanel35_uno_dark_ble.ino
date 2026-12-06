@@ -908,6 +908,7 @@ void setup() {
 #endif
 
   NimBLEDevice::init("arc-controller");
+  BleLink::setup();          // app link first: the GATT server cannot be set up once scanning has started
   NimBLEScan* scan = NimBLEDevice::getScan();
   scan->setScanCallbacks(&scanCallbacks, true);   // true = report every advert (live tilt updates)
   scan->setActiveScan(false);                     // pebbles only broadcast, no scan response needed
@@ -915,7 +916,6 @@ void setup() {
   scan->setWindow(60);                            // leave radio time for the app link
   scan->setMaxResults(0);                         // don't keep a device list, just the callbacks
   scan->start(0, false);                          // 0 = scan forever
-  BleLink::setup();                                   // web app link over Bluetooth
 
   Out.println(F("\nBooting ARC controller (CrowPanel 3.5\", pebbles over Bluetooth)"));
   Out.println(airHwOK ? F("Air hardware: ON") : F("Air hardware: simulated (HW_UNO_LINK and HW_MCP23017 = 0, or MCP not found)"));
