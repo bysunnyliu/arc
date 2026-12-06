@@ -32,7 +32,7 @@ Three separate supplies (5 V adapter, 9 V battery, LiPo) share one ground on the
 |---|---|---|
 | Air pump | 5 V DC mini pump (model: *check*) | 1 |
 | 3-way solenoid valve | FA0520E (P / A / R), 12 V coil run at 9 V | 1 |
-| Luer bulkhead | female Luer panel fitting, 1/4-28 UNF; right wall, 10 mm hole | 1 |
+| Wall tube connector | screw-in panel fitting for the air tube (female Luer, 1/4-28 UNF thread); right wall, 10 mm hole | 1 |
 | Air tubing | soft silicone (inner diameter: *check*) | 1 length |
 | Calf air cushion | inflatable silicone, custom (`design/3d/QuickSketch_Inflatable-Silicone.3dm`) | 1 |
 
