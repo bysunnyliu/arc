@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>arc: Technical Appendix</title>
+<style>
+  @page { size: Letter; margin: 0.6in 0.65in 0.65in; }
+  :root { --ink:#1d1f23; --ink2:#4a4f57; --ink3:#7a808a; --line:#d5d8de; --fill:#f3f4f6;
+          --teal:#0f7b74; --tealbg:#e3f2f0; --amber:#a45f00; --amberbg:#fbefdc; --plum:#6b4aa0; --plumbg:#eee8f7; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.42; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2pt; letter-spacing: -0.3px; }
+  .sub { color: var(--ink2); font-size: 10pt; margin-bottom: 10pt; }
+  h2 { font-size: 12.5pt; margin: 14pt 0 5pt; padding-bottom: 3pt; border-bottom: 1.5px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 10pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  a { color: var(--teal); text-decoration: none; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--fill); padding: 0 2px; border-radius: 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 3pt 0 8pt; font-size: 8.8pt; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 3pt 6pt; border-bottom: 1px solid var(--line); }
+  th { background: var(--fill); font-weight: 600; }
+  td.n, th.n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  figure { margin: 6pt 0 10pt; break-inside: avoid; }
+  figcaption { font-size: 8.6pt; color: var(--ink2); margin-top: 3pt; }
+  figcaption b { color: var(--ink); }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  .box { border: 1px solid var(--line); border-left: 3px solid var(--teal); background: #fafbfb; padding: 6pt 9pt; margin: 4pt 0 8pt; break-inside: avoid; }
+  .box.warn { border-left-color: var(--amber); }
+  .box p:last-child { margin-bottom: 0; }
+  .tag { display: inline-block; font-size: 7.8pt; font-weight: 600; padding: 0 5px; border-radius: 3px; }
+  .t-done { background: var(--tealbg); color: var(--teal); }
+  .t-todo { background: var(--amberbg); color: var(--amber); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  .page { break-before: page; }
+  .small { font-size: 8.4pt; color: var(--ink2); }
+  ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 2pt; }
+</style>
+</head>
+<body>
+
+<h1>arc: Technical Appendix</h1>
+<div class="sub">Knee-movement sensing sleeve with a timed calf air cushion &middot; controller v2 (CrowPanel ESP32 + Arduino UNO, breadboard, three power sources) &middot; December 6, 2026</div>
+
+<table>
+  <tr><th style="width:22%">Part</th><th>Where (repository <a href="https://github.com/bysunnyliu/arc">github.com/bysunnyliu/arc</a>)</th></tr>
+  <tr><td>CAD assemblies</td><td>v3.3 compact enclosure, 156 × 138 × 70 mm: <a href="https://github.com/bysunnyliu/arc/blob/enclosure-v3.1-breadboard/design/3d/controller_v3_3_compact/arc_controller_enclosure_v3.3_compact.3dm">Rhino assembly</a> · <a href="https://github.com/bysunnyliu/arc/tree/enclosure-v3.1-breadboard/design/3d/controller_v3_3_compact/generator/assembly">part STLs</a> · <a href="https://github.com/bysunnyliu/arc/tree/enclosure-v3.1-breadboard/design/3d/controller_v3_3_compact/generator/print_three_files">print files</a> · <a href="https://github.com/bysunnyliu/arc/blob/enclosure-v3.1-breadboard/design/3d/controller_v3_3_compact/generator/controller_v3_3.py">parametric generator</a> · <a href="https://github.com/bysunnyliu/arc/tree/enclosure-v3.1-breadboard/design/3d/pebble">pebble shells</a></td></tr>
+  <tr><td>Circuit diagram</td><td><a href="https://github.com/bysunnyliu/arc/blob/enclosure-v3.1-breadboard/design/diagrams/two_board_wiring_v2_three_power.pdf">Two-board wiring v2, three power sources (PDF)</a></td></tr>
+  <tr><td>Calibration notes</td><td>Section 3 below; full notes in <code>design/appendix/CALIBRATION.md</code></td></tr>
+  <tr><td>Bill of materials</td><td>Section 6 below; full list in <code>design/appendix/BOM.md</code> and <code>BOM.csv</code></td></tr>
+  <tr><td>Code</td><td>Controller <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/controller_crowpanel35_uno_dark/controller_crowpanel35_uno_dark.ino">controller_crowpanel35_uno_dark.ino</a> · UNO <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/uno_switch/uno_switch.ino">uno_switch.ino</a> · pebbles <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/pebble_mg24/pebble_mg24.ino">pebble_mg24.ino</a> · <a href="https://github.com/bysunnyliu/arc/tree/web-app">web app</a> · <a href="https://github.com/bysunnyliu/arc/tree/web-app/cloud">telemetry</a></td></tr>
+  <tr><td>Live dashboard</td><td><a href="https://bysunnyliu.github.io/arc/dashboard.html">bysunnyliu.github.io/arc/dashboard.html</a> (Google Sheet archive, 5-minute rows, CSV download)</td></tr>
+</table>
+
+<h2>1. What the system does</h2>
+<p>Two wireless IMU "pebbles" on the thigh and the shin report their tilt to gravity. A touch-screen controller turns the two tilts into a knee angle, counts real movements, and when the leg has stayed still for a long time it fills a calf air cushion that lifts the calf and gives the knee a gentle stretch. The air is let out when the person moves or the hold time ends. Every 5 minutes of data is summarised into one row and sent to an online archive that a live dashboard reads.</p>
+
+<h2>2. System architecture</h2>
+<figure>
+<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a4f57"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a45f00"/></marker>
+  </defs>
+  <!-- zones -->
+  <rect x="6" y="20" width="150" height="196" rx="8" fill="#f3f4f6"/>
+  <text x="16" y="14" font-size="10" fill="#7a808a" font-weight="600">ON THE LEG</text>
+  <rect x="176" y="20" width="368" height="196" rx="8" fill="#f3f4f6"/>
+  <text x="186" y="14" font-size="10" fill="#7a808a" font-weight="600">CONTROLLER ENCLOSURE (v3.3, breadboard)</text>
+  <rect x="564" y="20" width="150" height="196" rx="8" fill="#f3f4f6"/>
+  <text x="574" y="14" font-size="10" fill="#7a808a" font-weight="600">CLOUD</text>
+
+  <!-- pebbles -->
+  <rect x="18" y="38" width="126" height="58" rx="6" fill="#fff" stroke="#0f7b74" stroke-width="1.5"/>
+  <text x="81" y="58" font-size="11" text-anchor="middle" font-weight="600">Thigh pebble</text>
+  <text x="81" y="73" font-size="9" text-anchor="middle" fill="#4a4f57">XIAO MG24 Sense</text>
+  <text x="81" y="86" font-size="9" text-anchor="middle" fill="#4a4f57">6-axis IMU, 50 Hz</text>
+  <rect x="18" y="108" width="126" height="58" rx="6" fill="#fff" stroke="#0f7b74" stroke-width="1.5"/>
+  <text x="81" y="128" font-size="11" text-anchor="middle" font-weight="600">Shin pebble</text>
+  <text x="81" y="143" font-size="9" text-anchor="middle" fill="#4a4f57">XIAO MG24 Sense</text>
+  <text x="81" y="156" font-size="9" text-anchor="middle" fill="#4a4f57">6-axis IMU, 50 Hz</text>
+  <rect x="18" y="178" width="126" height="30" rx="6" fill="#fff" stroke="#6b4aa0" stroke-width="1.5"/>
+  <text x="81" y="197" font-size="10" text-anchor="middle" font-weight="600">Calf air cushion</text>
+
+  <!-- crowpanel -->
+  <rect x="196" y="38" width="160" height="128" rx="6" fill="#fff" stroke="#1d1f23" stroke-width="1.5"/>
+  <text x="276" y="58" font-size="11" text-anchor="middle" font-weight="600">CrowPanel ESP32 3.5"</text>
+  <text x="276" y="74" font-size="9" text-anchor="middle" fill="#4a4f57">touch screen, BLE scan</text>
+  <text x="276" y="88" font-size="9" text-anchor="middle" fill="#4a4f57">knee angle, move rule,</text>
+  <text x="276" y="101" font-size="9" text-anchor="middle" fill="#4a4f57">fill / hold / vent timing</text>
+  <text x="276" y="118" font-size="9" text-anchor="middle" fill="#4a4f57">buttons: power IO32,</text>
+  <text x="276" y="131" font-size="9" text-anchor="middle" fill="#4a4f57">inflate IO21</text>
+  <text x="276" y="152" font-size="9" text-anchor="middle" fill="#4a4f57">5-min rows → Wi-Fi</text>
+
+  <!-- uno -->
+  <rect x="396" y="38" width="132" height="58" rx="6" fill="#fff" stroke="#1d1f23" stroke-width="1.5"/>
+  <text x="462" y="58" font-size="11" text-anchor="middle" font-weight="600">Arduino UNO</text>
+  <text x="462" y="73" font-size="9" text-anchor="middle" fill="#4a4f57">switch only; both off</text>
+  <text x="462" y="86" font-size="9" text-anchor="middle" fill="#4a4f57">after 3 s of silence</text>
+
+  <!-- mosfets -->
+  <rect x="396" y="112" width="62" height="40" rx="5" fill="#fff" stroke="#a45f00" stroke-width="1.5"/>
+  <text x="427" y="129" font-size="9.5" text-anchor="middle" font-weight="600">IRF520</text>
+  <text x="427" y="142" font-size="8.5" text-anchor="middle" fill="#4a4f57">pump</text>
+  <rect x="466" y="112" width="62" height="40" rx="5" fill="#fff" stroke="#a45f00" stroke-width="1.5"/>
+  <text x="497" y="129" font-size="9.5" text-anchor="middle" font-weight="600">IRF520</text>
+  <text x="497" y="142" font-size="8.5" text-anchor="middle" fill="#4a4f57">valve</text>
+  <rect x="396" y="168" width="62" height="38" rx="5" fill="#fff" stroke="#6b4aa0" stroke-width="1.5"/>
+  <text x="427" y="185" font-size="9.5" text-anchor="middle" font-weight="600">5 V pump</text>
+  <text x="427" y="198" font-size="8.5" text-anchor="middle" fill="#4a4f57">+1N4007</text>
+  <rect x="466" y="168" width="62" height="38" rx="5" fill="#fff" stroke="#6b4aa0" stroke-width="1.5"/>
+  <text x="497" y="185" font-size="9.5" text-anchor="middle" font-weight="600">3-way valve</text>
+  <text x="497" y="198" font-size="8.5" text-anchor="middle" fill="#4a4f57">FA0520E</text>
+
+  <!-- cloud -->
+  <rect x="576" y="38" width="126" height="48" rx="6" fill="#fff" stroke="#1d1f23" stroke-width="1.5"/>
+  <text x="639" y="57" font-size="10.5" text-anchor="middle" font-weight="600">Apps Script</text>
+  <text x="639" y="72" font-size="9" text-anchor="middle" fill="#4a4f57">write key, upsert</text>
+  <rect x="576" y="98" width="126" height="40" rx="6" fill="#fff" stroke="#1d1f23" stroke-width="1.5"/>
+  <text x="639" y="115" font-size="10.5" text-anchor="middle" font-weight="600">Google Sheet</text>
+  <text x="639" y="129" font-size="9" text-anchor="middle" fill="#4a4f57">telemetry archive</text>
+  <rect x="576" y="150" width="126" height="56" rx="6" fill="#fff" stroke="#1d1f23" stroke-width="1.5"/>
+  <text x="639" y="169" font-size="10.5" text-anchor="middle" font-weight="600">Live dashboard</text>
+  <text x="639" y="183" font-size="9" text-anchor="middle" fill="#4a4f57">GitHub Pages,</text>
+  <text x="639" y="196" font-size="9" text-anchor="middle" fill="#4a4f57">refresh 60 s</text>
+
+  <!-- arrows: BLE -->
+  <path d="M144,67 L194,80" stroke="#0f7b74" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#a)"/>
+  <path d="M144,137 L194,118" stroke="#0f7b74" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#a)"/>
+  <text x="169" y="102" font-size="8.5" text-anchor="middle" fill="#0f7b74" font-weight="600">BLE</text>
+  <text x="169" y="112" font-size="8" text-anchor="middle" fill="#0f7b74">10 Hz</text>
+  <!-- UART -->
+  <path d="M356,67 L394,67" stroke="#4a4f57" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <text x="375" y="60" font-size="8" text-anchor="middle" fill="#4a4f57">IO22→D10</text>
+  <text x="375" y="80" font-size="8" text-anchor="middle" fill="#4a4f57">9600 Bd</text>
+  <!-- UNO to mosfets -->
+  <path d="M427,96 L427,110" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <text x="418" y="106" font-size="8" text-anchor="end" fill="#4a4f57">D3</text>
+  <path d="M497,96 L497,110" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <text x="506" y="106" font-size="8" fill="#4a4f57">D4</text>
+  <path d="M427,152 L427,166" stroke="#a45f00" stroke-width="1.4" fill="none" marker-end="url(#ap)"/>
+  <path d="M497,152 L497,166" stroke="#a45f00" stroke-width="1.4" fill="none" marker-end="url(#ap)"/>
+  <!-- air to cushion -->
+  <path d="M458,187 L464,187" stroke="#6b4aa0" stroke-width="2" fill="none"/>
+  <path d="M497,206 L497,224 L81,224 L81,210" stroke="#6b4aa0" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="290" y="236" font-size="8.5" text-anchor="middle" fill="#6b4aa0" font-weight="600">air tube through Luer bulkhead (right wall)</text>
+  <!-- wifi -->
+  <path d="M300,38 L300,30 L560,30 L560,60 L574,60" stroke="#4a4f57" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#a)"/>
+  <text x="470" y="26" font-size="8.5" text-anchor="middle" fill="#4a4f57">Wi-Fi HTTPS POST, every 60 s (queue kept in flash)</text>
+  <path d="M639,86 L639,96" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M639,138 L639,148" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <!-- power row -->
+  <text x="16" y="262" font-size="10" fill="#7a808a" font-weight="600">POWER (three sources, one shared ground on the breadboard rail)</text>
+  <rect x="16" y="272" width="214" height="44" rx="6" fill="#fff" stroke="#a45f00" stroke-width="1.3"/>
+  <text x="123" y="290" font-size="10" text-anchor="middle" font-weight="600">5 V wall adapter → fuse</text>
+  <text x="123" y="305" font-size="9" text-anchor="middle" fill="#4a4f57">pump (via IRF520) + UNO 5V</text>
+  <rect x="250" y="272" width="214" height="44" rx="6" fill="#fff" stroke="#a45f00" stroke-width="1.3"/>
+  <text x="357" y="290" font-size="10" text-anchor="middle" font-weight="600">9 V battery (PP3)</text>
+  <text x="357" y="305" font-size="9" text-anchor="middle" fill="#4a4f57">valve coil only (via IRF520)</text>
+  <rect x="484" y="272" width="218" height="44" rx="6" fill="#fff" stroke="#a45f00" stroke-width="1.3"/>
+  <text x="593" y="290" font-size="10" text-anchor="middle" font-weight="600">3.7 V LiPo</text>
+  <text x="593" y="305" font-size="9" text-anchor="middle" fill="#4a4f57">CrowPanel BAT socket (USB-C charge)</text>
+</svg>
+<figcaption><b>Figure 1. System block diagram.</b> The CrowPanel makes every decision; the UNO only switches two MOSFET modules on single-character commands (<code>0</code> off, <code>1</code> pump, <code>2</code> valve) and turns both off if it hears nothing for 3 s, so a crashed or unplugged controller cannot leave the pump running. Pin-level wiring is in the circuit PDF.</figcaption>
+</figure>
+
+<h2 class="page">3. Knee sensing and calibration</h2>
+<figure>
+<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a4f57"/></marker></defs>
+  <text x="8" y="14" font-size="10" fill="#7a808a" font-weight="600">IN EACH PEBBLE (×2)</text>
+  <text x="372" y="14" font-size="10" fill="#7a808a" font-weight="600">IN THE CONTROLLER</text>
+  <line x1="360" y1="4" x2="360" y2="246" stroke="#d5d8de" stroke-dasharray="3 3"/>
+  <!-- pebble chain -->
+  <g font-size="9">
+    <rect x="8" y="24" width="108" height="50" rx="5" fill="#fff" stroke="#0f7b74" stroke-width="1.4"/>
+    <text x="62" y="42" text-anchor="middle" font-weight="600" font-size="10">Accelerometer</text>
+    <text x="62" y="56" text-anchor="middle" fill="#4a4f57">LSM6DS3TR-C</text>
+    <text x="62" y="68" text-anchor="middle" fill="#4a4f57">50 Hz</text>
+    <rect x="128" y="24" width="108" height="50" rx="5" fill="#fff" stroke="#0f7b74" stroke-width="1.4"/>
+    <text x="182" y="42" text-anchor="middle" font-weight="600" font-size="10">Tilt</text>
+    <text x="182" y="56" text-anchor="middle" fill="#4a4f57">atan2(a_along, a_z)</text>
+    <text x="182" y="68" text-anchor="middle" fill="#4a4f57">angle to gravity</text>
+    <rect x="248" y="24" width="104" height="50" rx="5" fill="#fff" stroke="#0f7b74" stroke-width="1.4"/>
+    <text x="300" y="42" text-anchor="middle" font-weight="600" font-size="10">Low-pass</text>
+    <text x="300" y="56" text-anchor="middle" fill="#4a4f57">α = 0.05, τ ≈ 0.39 s</text>
+    <text x="300" y="68" text-anchor="middle" fill="#4a4f57">95 % in ≈ 1.2 s</text>
+    <rect x="128" y="96" width="224" height="40" rx="5" fill="#fff" stroke="#0f7b74" stroke-width="1.4"/>
+    <text x="240" y="113" text-anchor="middle" font-weight="600" font-size="10">BLE advert, 10 Hz</text>
+    <text x="240" y="127" text-anchor="middle" fill="#4a4f57">tilt in 0.01° steps + role (1 thigh, 2 shin)</text>
+  </g>
+  <path d="M116,49 L126,49" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#b)"/>
+  <path d="M236,49 L246,49" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#b)"/>
+  <path d="M300,74 L300,94" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#b)"/>
+  <path d="M352,116 L370,116" stroke="#0f7b74" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#b)"/>
+  <!-- controller chain -->
+  <g font-size="9">
+    <rect x="372" y="96" width="150" height="40" rx="5" fill="#fff" stroke="#1d1f23" stroke-width="1.4"/>
+    <text x="447" y="113" text-anchor="middle" font-weight="600" font-size="10">Knee angle</text>
+    <text x="447" y="127" text-anchor="middle" fill="#4a4f57">(thigh − shin) − zero</text>
+    <rect x="372" y="24" width="150" height="50" rx="5" fill="#fff" stroke="#1d1f23" stroke-width="1.4"/>
+    <text x="447" y="42" text-anchor="middle" font-weight="600" font-size="10">Zero</text>
+    <text x="447" y="56" text-anchor="middle" fill="#4a4f57">leg straight and still 3 s:</text>
+    <text x="447" y="68" text-anchor="middle" fill="#4a4f57">boot, button 3 s, or "c"</text>
+    <rect x="540" y="96" width="172" height="40" rx="5" fill="#fff" stroke="#a45f00" stroke-width="1.4"/>
+    <text x="626" y="113" text-anchor="middle" font-weight="600" font-size="10">Dropout guard</text>
+    <text x="626" y="127" text-anchor="middle" fill="#4a4f57">no pebble for 2 s → angle invalid</text>
+    <rect x="372" y="160" width="160" height="72" rx="5" fill="#fff" stroke="#1d1f23" stroke-width="1.4"/>
+    <text x="452" y="178" text-anchor="middle" font-weight="600" font-size="10">Move rule</text>
+    <text x="452" y="193" text-anchor="middle" fill="#4a4f57">change &gt; 8° from last move</text>
+    <text x="452" y="206" text-anchor="middle" fill="#4a4f57">held 2 s; ignored while</text>
+    <text x="452" y="219" text-anchor="middle" fill="#4a4f57">pumping and 2 s after</text>
+    <rect x="552" y="160" width="160" height="72" rx="5" fill="#fff" stroke="#6b4aa0" stroke-width="1.4"/>
+    <text x="632" y="178" text-anchor="middle" font-weight="600" font-size="10">Still timer → air</text>
+    <text x="632" y="193" text-anchor="middle" fill="#4a4f57">due 90 min, overdue 120 min</text>
+    <text x="632" y="206" text-anchor="middle" fill="#4a4f57">overdue → fill cushion</text>
+    <text x="632" y="219" text-anchor="middle" fill="#4a4f57">a move → vent, reset timer</text>
+    <rect x="8" y="160" width="344" height="72" rx="5" fill="#f3f4f6"/>
+    <text x="18" y="178" font-weight="600" font-size="10">Why the difference of two tilts</text>
+    <text x="18" y="194" fill="#4a4f57">Both pebbles see the same gravity, so a tilted bed or a</text>
+    <text x="18" y="207" fill="#4a4f57">patient lying at an incline adds the same amount to both</text>
+    <text x="18" y="220" fill="#4a4f57">tilts and cancels. Only the bend between thigh and shin is left.</text>
+  </g>
+  <path d="M447,74 L447,94" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#b)"/>
+  <path d="M522,116 L538,116" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#b)"/>
+  <path d="M447,136 L447,158" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#b)"/>
+  <path d="M532,196 L550,196" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#b)"/>
+</svg>
+<figcaption><b>Figure 2. Knee signal flow.</b> From raw acceleration in each pebble to the move count and the decision to fill. Demo timing replaces 90 / 120 min with 3 / 5 s for bench tests.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Parameter</th><th class="n">Value</th><th>Source in code</th><th>Why this value</th></tr>
+  <tr><td>Sample rate</td><td class="n">50 Hz</td><td><code>SAMPLE_MS = 20</code></td><td>Several samples per broadcast for the filter; leg position changes are slow</td></tr>
+  <tr><td>Smoothing</td><td class="n">0.05</td><td><code>SMOOTH</code></td><td>Was 0.2; lowered after the resting-jitter test (5.1). Settles in ≈ 1.2 s, well inside the 2 s hold</td></tr>
+  <tr><td>Broadcast</td><td class="n">10 Hz</td><td>pebble advert</td><td>Enough for a 2 s hold; the screen updates smoothly</td></tr>
+  <tr><td>Move threshold</td><td class="n">8°</td><td><code>MOVE_THRESHOLD_DEG</code></td><td>Was 3°, which counted resting jitter (±2–3°) as moves. 8° ≥ 1.5 × the measured 5–6° spread (5.1)</td></tr>
+  <tr><td>Move hold</td><td class="n">2 s</td><td><code>MOVE_HOLD_MS</code></td><td>Rejects short spikes: a cough, a bump to the bed</td></tr>
+  <tr><td>Settle after fill</td><td class="n">2 s</td><td><code>SETTLE_MS</code></td><td>The cushion lifting the calf must not count as the person moving</td></tr>
+  <tr><td>Pebble timeout</td><td class="n">2 s</td><td><code>PEBBLE_TIMEOUT_MS</code></td><td>20 missed adverts; no moves and no fill on a stale angle</td></tr>
+</table>
+
+<h3>Calibration procedure</h3>
+<ol style="margin:0 0 6pt; padding-left:14pt">
+  <li><b>Axis check (once per pebble).</b> Serial Monitor at 115200, tilt the pebble along the leg: <code>tilt:</code> should follow the same angle. If it barely moves, set <code>AXIS_ALONG_LEG = 1</code> and upload again.</li>
+  <li><b>Mount.</b> Thigh pebble on the front of the thigh, shin pebble on the front of the shin, same axis along the leg, strapped firmly.</li>
+  <li><b>Zero (every time the pebbles go on).</b> Leg straight and still; boot, or hold the power button 3 s. After 3 s the controller stores <code>zero = thigh − shin</code>.</li>
+  <li><b>Threshold check.</b> Leg still for 10 s; read the jitter (lowest to highest angle) in the web app (Clinician → Research data). The threshold should be at least 1.5 × this spread.</li>
+</ol>
+
+<h2 class="page">4. Air path and cushion timing</h2>
+<figure>
+<svg viewBox="0 0 720 258" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b4aa0"/></marker>
+  <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a4f57"/></marker></defs>
+  <text x="8" y="14" font-size="10" fill="#7a808a" font-weight="600">A. AIR PATH</text>
+  <!-- pump -->
+  <rect x="8" y="30" width="96" height="54" rx="6" fill="#fff" stroke="#6b4aa0" stroke-width="1.5"/>
+  <text x="56" y="52" font-size="10.5" text-anchor="middle" font-weight="600">5 V pump</text>
+  <text x="56" y="67" font-size="9" text-anchor="middle" fill="#4a4f57">on = D3 high</text>
+  <!-- valve -->
+  <rect x="160" y="22" width="150" height="70" rx="6" fill="#fff" stroke="#6b4aa0" stroke-width="1.5"/>
+  <text x="235" y="40" font-size="10.5" text-anchor="middle" font-weight="600">3-way valve FA0520E</text>
+  <text x="235" y="55" font-size="8.5" text-anchor="middle" fill="#4a4f57">coil off: P → A (fill / hold)</text>
+  <text x="235" y="68" font-size="8.5" text-anchor="middle" fill="#4a4f57">coil on (D4): A → R (vent)</text>
+  <text x="168" y="86" font-size="8.5" fill="#6b4aa0" font-weight="600">P</text>
+  <text x="296" y="86" font-size="8.5" fill="#6b4aa0" font-weight="600">A</text>
+  <text x="232" y="86" font-size="8.5" fill="#6b4aa0" font-weight="600">R</text>
+  <!-- bulkhead, cushion -->
+  <rect x="368" y="40" width="88" height="34" rx="6" fill="#fff" stroke="#6b4aa0" stroke-width="1.5"/>
+  <text x="412" y="55" font-size="9.5" text-anchor="middle" font-weight="600">Luer bulkhead</text>
+  <text x="412" y="67" font-size="8.5" text-anchor="middle" fill="#4a4f57">right wall</text>
+  <rect x="512" y="30" width="200" height="54" rx="27" fill="#eee8f7" stroke="#6b4aa0" stroke-width="1.5"/>
+  <text x="612" y="52" font-size="10.5" text-anchor="middle" font-weight="600">Calf air cushion</text>
+  <text x="612" y="67" font-size="9" text-anchor="middle" fill="#4a4f57">lifts the calf → knee stretch</text>
+  <path d="M104,57 L158,57" stroke="#6b4aa0" stroke-width="2.4" marker-end="url(#c)"/>
+  <path d="M310,57 L366,57" stroke="#6b4aa0" stroke-width="2.4" marker-end="url(#c)"/>
+  <path d="M456,57 L510,57" stroke="#6b4aa0" stroke-width="2.4" marker-end="url(#c)"/>
+  <text x="483" y="49" font-size="8.5" text-anchor="middle" fill="#4a4f57">tube</text>
+  <path d="M235,92 L235,120" stroke="#6b4aa0" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#c)"/>
+  <text x="243" y="116" font-size="8.5" fill="#4a4f57">exhaust to room</text>
+  <text x="8" y="112" font-size="8.5" fill="#4a4f57">No pressure sensor yet: fill is timed.</text>
+
+  <!-- state machine -->
+  <text x="8" y="148" font-size="10" fill="#7a808a" font-weight="600">B. CUSHION STATES (real timing; demo timing in brackets)</text>
+  <g font-size="9">
+    <rect x="8" y="162" width="130" height="58" rx="6" fill="#f3f4f6" stroke="#7a808a" stroke-width="1.3"/>
+    <text x="73" y="182" text-anchor="middle" font-weight="600" font-size="10.5">Empty</text>
+    <text x="73" y="197" text-anchor="middle" fill="#4a4f57">pump off, valve off</text>
+    <text x="73" y="210" text-anchor="middle" fill="#4a4f57">still timer runs</text>
+    <rect x="196" y="162" width="140" height="58" rx="6" fill="#fff" stroke="#6b4aa0" stroke-width="1.6"/>
+    <text x="266" y="182" text-anchor="middle" font-weight="600" font-size="10.5">Filling</text>
+    <text x="266" y="197" text-anchor="middle" fill="#4a4f57">pump on, up to 20 s total</text>
+    <text x="266" y="210" text-anchor="middle" fill="#4a4f57">since last full vent</text>
+    <rect x="394" y="162" width="140" height="58" rx="6" fill="#eee8f7" stroke="#6b4aa0" stroke-width="1.6"/>
+    <text x="464" y="182" text-anchor="middle" font-weight="600" font-size="10.5">Holding</text>
+    <text x="464" y="197" text-anchor="middle" fill="#4a4f57">valve closed, air held</text>
+    <text x="464" y="210" text-anchor="middle" fill="#4a4f57">max 20 min (30 s)</text>
+    <rect x="592" y="162" width="120" height="58" rx="6" fill="#fff" stroke="#a45f00" stroke-width="1.6"/>
+    <text x="652" y="182" text-anchor="middle" font-weight="600" font-size="10.5">Letting out</text>
+    <text x="652" y="197" text-anchor="middle" fill="#4a4f57">valve on 15 s</text>
+    <text x="652" y="210" text-anchor="middle" fill="#4a4f57">→ pump time reset</text>
+  </g>
+  <path d="M138,184 L194,184" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#d)"/>
+  <text x="166" y="176" font-size="8" text-anchor="middle" fill="#4a4f57">still 120 min</text>
+  <text x="166" y="198" font-size="8" text-anchor="middle" fill="#4a4f57">(5 s) or button</text>
+  <path d="M336,184 L392,184" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#d)"/>
+  <text x="364" y="176" font-size="8" text-anchor="middle" fill="#4a4f57">20 s reached</text>
+  <path d="M534,184 L590,184" stroke="#4a4f57" stroke-width="1.4" marker-end="url(#d)"/>
+  <text x="562" y="176" font-size="8" text-anchor="middle" fill="#4a4f57">move, or</text>
+  <text x="562" y="198" font-size="8" text-anchor="middle" fill="#4a4f57">max hold</text>
+  <path d="M652,220 L652,244 L73,244 L73,222" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#d)"/>
+  <text x="362" y="240" font-size="8" text-anchor="middle" fill="#4a4f57">15 s done → Empty; still timer restarts</text>
+</svg>
+<figcaption><b>Figure 3. Air path and cushion states.</b> The valve is normally open from pump to cushion (P → A); energising it vents the cushion to the room (A → R). A fill that is pressed again before a full vent only tops up the time still missing, so the cushion can never be pumped past 20 s in total; <code>MAX_PUMP_MS</code> = 45 s is a second, hard cap.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Setting</th><th class="n">Value</th><th>Why this value</th></tr>
+  <tr><td><code>INFLATE_MS</code> (fill)</td><td class="n">20 s</td><td><b>Set from wearing tests:</b> with the cushion worn under the calf, 20 s of pumping lifted the calf enough to give the knee a stretch. The first value, 30 s, was cut to 20 s on Dec 6 (5.3).</td></tr>
+  <tr><td><code>MAX_PUMP_MS</code></td><td class="n">45 s</td><td>Independent cap between full vents, in case the top-up logic fails</td></tr>
+  <tr><td><code>DEFLATE_MS</code> (vent)</td><td class="n">15 s</td><td>Time allowed for a full vent (bench value)</td></tr>
+  <tr><td>Due / overdue (fill)</td><td class="n">90 / 120 min</td><td>Based on the common 2-hour repositioning interval; demo 3 / 5 s</td></tr>
+  <tr><td>Max hold</td><td class="n">20 min</td><td>Stretch is given and then released even if the person does not move; demo 30 s</td></tr>
+</table>
+
+<h2>5. Validation from experiments</h2>
+
+<h3>5.1 Resting jitter → move threshold <span class="tag t-done">measured, Nov 15–16</span></h3>
+<p>With the leg still, the knee reading on the first sleeve (MPU-6050 sensors, smoothing 0.2, sensor low-pass 44 Hz) wandered by about <b>±2–3°</b>. The 3° move threshold then counted this noise as movement. Changes made on Nov 16: smoothing 0.2 → 0.05, sensor low-pass 44 → 10 Hz, 3 s settle at boot, and a move must exceed <b>8°</b> and be held <b>2 s</b>. 8° is about 1.5 × the 5–6° peak-to-peak spread. The web app now shows a live 10 s jitter readout so the rule can be re-checked on each new sensor; the current pebbles use a different IMU (LSM6DS3TR-C), so this check should be repeated on them.</p>
+
+<h3>5.2 UNO sleeve session, Nov 15 <span class="tag t-done">recorded</span></h3>
+<p>The first wired sleeve (Arduino UNO, sketch <code>airhold1116</code>) was connected to the web app over USB on Nov 15, 2026. The web app saved every event it saw; these are the rows sent to the archive as device <code>uno-test</code>. The continuous angle was not saved that day (the 5-minute log was added to the web app that afternoon).</p>
+<div class="cols">
+<table>
+  <tr><th>Time (ET)</th><th>Event</th><th class="n">Knee</th></tr>
+  <tr><td>13:02</td><td>move detected</td><td class="n">8°</td></tr>
+  <tr><td>14:35</td><td>move detected</td><td class="n">−6°</td></tr>
+  <tr><td>14:38</td><td>move detected</td><td class="n">−42°</td></tr>
+  <tr><td>14:42</td><td>move detected</td><td class="n">−7°</td></tr>
+  <tr><td>14:50</td><td>3 × "I repositioned them" button</td><td class="n">14°</td></tr>
+  <tr><td>15:07</td><td>move detected</td><td class="n">73°</td></tr>
+</table>
+<figure style="margin:0">
+<svg viewBox="0 0 340 168" xmlns="http://www.w3.org/2000/svg">
+  <g font-size="8.5" fill="#7a808a">
+    <line x1="40" y1="20" x2="330" y2="20" stroke="#eceef1"/><text x="34" y="23" text-anchor="end">80°</text>
+    <line x1="40" y1="54" x2="330" y2="54" stroke="#eceef1"/><text x="34" y="57" text-anchor="end">40°</text>
+    <line x1="40" y1="88" x2="330" y2="88" stroke="#9aa0a8"/><text x="34" y="91" text-anchor="end">0°</text>
+    <line x1="40" y1="122" x2="330" y2="122" stroke="#eceef1"/><text x="34" y="125" text-anchor="end">−40°</text>
+    <text x="40" y="148" text-anchor="middle">13:00</text><text x="137" y="148" text-anchor="middle">14:00</text><text x="233" y="148" text-anchor="middle">15:00</text>
+    <text x="185" y="162" text-anchor="middle">Nov 15, 2026 (US Eastern)</text>
+  </g>
+  <!-- x: 13:00 → 40, 1 min = 1.6167 px (97 px/h) ; y: 0 → 88, 1° = 0.85 px -->
+  <g fill="#0f7b74" stroke="#fff" stroke-width="2">
+    <circle cx="43.2" cy="81.2" r="4.5"/>
+    <circle cx="193.6" cy="93.1" r="4.5"/>
+    <circle cx="198.4" cy="123.7" r="4.5"/>
+    <circle cx="204.9" cy="94.0" r="4.5"/>
+    <circle cx="245.3" cy="26.0" r="4.5"/>
+  </g>
+  <rect x="213.8" y="72.1" width="8" height="8" fill="#a45f00" stroke="#fff" stroke-width="2"/>
+  <text x="245" y="16" font-size="8.5" text-anchor="middle" fill="#1d1f23">73°</text>
+  <text x="206" y="137" font-size="8.5" text-anchor="middle" fill="#1d1f23">−42°</text>
+  <g font-size="8.5" fill="#4a4f57">
+    <circle cx="48" cy="32" r="3.5" fill="#0f7b74"/><text x="56" y="35">move detected</text>
+    <rect x="44.5" y="40.5" width="7" height="7" fill="#a45f00"/><text x="56" y="47">button press (×3)</text>
+  </g>
+</svg>
+<figcaption><b>Figure 4.</b> Knee angle at each event, Nov 15 session.</figcaption>
+</figure>
+</div>
+<p><b>What it shows.</b> The full chain worked on a body: sensors → knee angle → move detection → web app → saved record, and the manual "repositioned" button logged correctly. The move at 15:07 (73°) is a large knee bend; the negative readings at 14:35–14:42 show the leg past the zero position, most likely because the zero was not taken with the leg fully straight. This is the reason for the rule in section 3: zero with the leg straight, every time the pebbles go on. The session also used the old 3° rule, which is why small shifts were counted; it was replaced the next day (5.1).</p>
+
+<h3>5.3 Wearing test → 20 s fill <span class="tag t-done">done, Dec 6</span></h3>
+<p>The cushion was worn under the calf and filled by the controller. The first firmware value was 30 s; in the wearing tests <b>20 s of pumping lifted the calf enough to give the knee a stretch</b>, so <code>INFLATE_MS</code> was set to 20 s in <code>controller_crowpanel35_uno_pump20</code> and every later sketch. Because the fill now tops up rather than restarting, repeated button presses cannot add more than 20 s of air before the cushion is vented.</p>
+
+
+<h2 class="page">6. Bill of materials (summary)</h2>
+<table>
+  <tr><th style="width:20%">Group</th><th>Parts</th></tr>
+  <tr><td>Controller</td><td>Elecrow CrowPanel ESP32 3.5" HMI (ESP32-WROVER, 320 × 480 touch) · Arduino UNO R3 · 2 × IRF520 MOSFET module · 2 × 1N4007 flyback diode · half-size breadboard · 2 × 6 mm tact switch on perfboard under 29 mm printed caps · jumpers</td></tr>
+  <tr><td>Power</td><td>5 V DC wall adapter (5.5 × 2.1 mm) + panel jack + inline fuse · 9 V PP3 + snap (valve) · 3.7 V LiPo (CrowPanel)</td></tr>
+  <tr><td>Air path</td><td>5 V mini air pump · FA0520E 3-way solenoid valve (12 V coil run at 9 V) · female Luer bulkhead · silicone tubing · custom silicone calf cushion</td></tr>
+  <tr><td>Knee sensing</td><td>2 × Seeed XIAO MG24 Sense (EFR32MG24, LSM6DS3TR-C IMU, BLE) · printed pebble shells · hook-and-loop straps</td></tr>
+  <tr><td>Enclosure</td><td>v3.3 printed in three files (front shell, rear tray with locating fences, front panel + handle) + small parts plate · M3 heat-set inserts and screws</td></tr>
+</table>
+<p class="small">Full list with quantities and the values still to be confirmed (battery capacities, fuse rating, pump model, tube size): <code>BOM.md</code> / <code>BOM.csv</code>.</p>
+
+<h2>7. Telemetry archive and live dashboard</h2>
+<p>The controller folds every reading into <b>5-minute rows</b> and keeps them in a queue in flash (survives power loss). Every 60 s it sends waiting rows over Wi-Fi as an HTTPS POST to a Google Apps Script web app, which checks a write key and writes them to a Google Sheet; a row with the same time and device replaces the old one, so a resend never duplicates data. The web app (Web Serial) uploads the same rows when it is used instead.</p>
+<table>
+  <tr><th>Column</th><th>Meaning</th></tr>
+  <tr><td><code>t</code>, <code>time_et</code>, <code>device</code></td><td>block start (ms and US Eastern), which sleeve</td></tr>
+  <tr><td><code>knee_avg</code>, <code>knee_min</code>, <code>knee_max</code></td><td>knee angle over the 5 minutes</td></tr>
+  <tr><td><code>thigh_tilt</code>, <code>calf_tilt</code></td><td>average tilt of each pebble</td></tr>
+  <tr><td><code>moves</code>, <code>cushion</code>, <code>night</code>, <code>stage</code>, <code>readings</code></td><td>moves counted, cushion state, day/night, care stage, number of readings</td></tr>
+</table>
+<p>The <a href="https://bysunnyliu.github.io/arc/dashboard.html">live dashboard</a> reads the sheet every 60 s and shows the knee angle with its min–max band and night shading, moves per hour and per day (day / night), the largest knee bend per day, the archive table, and a CSV download.</p>
+
+<h2>8. Known limits</h2>
+<ul>
+  <li>Tilt comes from gravity, so the angle is right when the knee bends in a vertical plane; if the leg rolls far onto its side the angle reads low.</li>
+  <li>The 0.05 filter and the 2 s hold make the angle lag real motion by about 1 s; this is fine for counting position changes over hours, not for gait analysis.</li>
+  <li>A pebble that slips under its strap changes the zero: re-zero after re-strapping.</li>
+  <li>The cushion is timed, not pressure-controlled. Every fill should be supervised until a pressure sensor or relief valve is added.</li>
+  <li>Breadboard build with three supplies: suitable for testing, not for unsupervised clinical use.</li>
+</ul>
+
+</body>
+</html>
