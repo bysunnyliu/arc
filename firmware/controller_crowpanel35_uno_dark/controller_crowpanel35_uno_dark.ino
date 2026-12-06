@@ -285,12 +285,15 @@ void enterAir(AirState s) {
   if (!plotterMode) { Serial.print(F("Air State -> ")); Serial.println(airName(s)); }
 }
 
-// Every fill starts from empty (no pressure sensor): vent first, then pump a fixed time.
+unsigned long pumpedSinceVent() { return pumpMsSinceVent + (pumpOnSince ? millis() - pumpOnSince : 0); }
+
+// No vent before a fill: keep the air that is in and only top it up (no pressure sensor, so the
+// pump time since the last full vent stands for the amount of air). Already full -> just hold.
 void requestFill(bool manual) {
   manualControlActive = manual;
-  if (air == AIR_EMPTY && pumpMsSinceVent == 0) { enterAir(AIR_PUMP_ON); return; }
-  fillAfterVent = true;
-  enterAir(AIR_DEFLATING);
+  fillAfterVent = false;
+  if (pumpMsSinceVent >= INFLATE_MS) { enterAir(AIR_PUMP_OFF); return; }
+  enterAir(AIR_PUMP_ON);
 }
 
 // ---------------- Knee maths ----------------
@@ -659,7 +662,7 @@ void drawFooter() {
   uint16_t dot = C_AMBER;
   float frac = (float)still / yellowAfter();
   switch (air) {
-    case AIR_PUMP_ON: snprintf(msg, sizeof msg, "Calf cushion filling"); dot = C_MINT; frac = (float)(now - airStateStart) / INFLATE_MS; break;
+    case AIR_PUMP_ON: snprintf(msg, sizeof msg, "Calf cushion filling"); dot = C_MINT; frac = (float)pumpedSinceVent() / INFLATE_MS; break;
     case AIR_PUMP_OFF: fmtDur(d, sizeof d, now - airStateStart); snprintf(msg, sizeof msg, "Cushion holding %s", d); dot = C_MINT;
                        frac = (float)(now - airStateStart) / maxHold(); break;
     case AIR_DEFLATING: snprintf(msg, sizeof msg, "Letting air out"); dot = C_MUTED; frac = (float)(now - airStateStart) / DEFLATE_MS; break;
@@ -907,14 +910,14 @@ void loop() {
 
     unsigned long still = now - lastMoveMs;
 
-    // 2) Air state machine (v4: vent-then-fill, pump cap)
+    // 2) Air state machine (top-up fill, no vent first; pump cap)
     switch (air) {
       case AIR_EMPTY:
         if (systemOn && armed && still >= redAfter() && kneeValid) requestFill(false);
         break;
       case AIR_PUMP_ON: {
-        unsigned long pumped = pumpMsSinceVent + (pumpOnSince ? now - pumpOnSince : 0);
-        if (now - airStateStart >= INFLATE_MS || pumped >= MAX_PUMP_MS) enterAir(AIR_PUMP_OFF);
+        unsigned long pumped = pumpedSinceVent();   // top-up: stop once the total reaches one full fill
+        if (pumped >= INFLATE_MS || pumped >= MAX_PUMP_MS) enterAir(AIR_PUMP_OFF);
         break;
       }
       case AIR_PUMP_OFF:
