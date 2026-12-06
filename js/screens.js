@@ -153,6 +153,7 @@
         </div>
         <div class="banner info">${ARC.icon.info}<span>Pods only fit one way. Twist to release, and take them out before washing the sleeve.</span></div>
         ${on ? '' : `<button class="btn" data-connect>${ARC.icon.usb} Connect sleeve (USB)</button>
+        <button class="btn" data-connect-ble>${ARC.icon.bt} Connect sleeve (Bluetooth)</button>
         <p class="small" style="text-align:center">No sleeve yet? You can continue with a simulated one.</p>`}
         <div class="grow"></div>
         <p class="small">Next: lay the leg out straight so arc can learn its 0°.</p>
@@ -162,6 +163,8 @@
     mount(root) {
       const c = root.querySelector('[data-connect]');
       if (c) c.onclick = () => ARC.connectSleeve();
+      const cb = root.querySelector('[data-connect-ble]');
+      if (cb) cb.onclick = () => ARC.connectSleeveBle();
       root.querySelector('[data-next]').onclick = () => go('calibrate');
     },
   };
@@ -871,10 +874,12 @@
       <div class="screen with-nav">
         <h1 class="h1">Sleeve</h1>
         <p class="lead">${d.fake ? 'Simulated Arduino running. Same messages as the real sketch; nothing is saved.'
-          : on ? 'Everything is connected.' : 'Not connected.'}</p>
+          : on ? 'Everything is connected.' : d.reconnecting ? 'Bluetooth link lost. Reconnecting by itself while this tab stays open…' : 'Not connected.'}</p>
 
-        ${on ? `<button class="btn" data-disconnect>${d.fake ? 'Stop simulated Arduino' : 'Disconnect'}</button>`
-             : `<button class="btn primary" data-connect>${ARC.icon.usb} Connect sleeve (USB)</button>
+        ${!on && d.reconnecting ? `<button class="btn" data-disconnect>Stop reconnecting</button>` : on ? `<button class="btn" data-disconnect>${d.fake ? 'Stop simulated Arduino' : 'Disconnect'}</button>`
+             : `<button class="btn primary" data-connect-ble>${ARC.icon.bt} Connect sleeve (Bluetooth)</button>
+                <button class="btn" data-connect>${ARC.icon.usb} Connect sleeve (USB)</button>
+                ${d.bleSupported ? '' : '<p class="small">Bluetooth needs Chrome or Edge on a computer or Android, or the Bluefy browser on iPhone.</p>'}
                 ${d.supported ? '' : '<p class="small">USB connection needs Chrome or Edge on a computer.</p>'}`}
 
         <section class="card">
@@ -922,6 +927,7 @@
       const d = ARC.device;
       const q = sel => root.querySelector(sel);
       if (q('[data-connect]')) q('[data-connect]').onclick = () => ARC.connectSleeve();
+      if (q('[data-connect-ble]')) q('[data-connect-ble]').onclick = () => ARC.connectSleeveBle();
       if (q('[data-disconnect]')) q('[data-disconnect]').onclick = () => d.disconnect();
       if (q('[data-air]')) q('[data-air]').onclick = () => d.send(d.air === 'PUMP_ON' || d.air === 'AIR_HOLD' ? 'd' : 'i');
     },

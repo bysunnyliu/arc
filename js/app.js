@@ -44,6 +44,17 @@
     ARC.render();
   };
 
+  ARC.connectSleeveBle = async function () {
+    try {
+      await ARC.device.connectBle();
+      ARC.toast('Sleeve connected over Bluetooth.');
+    } catch (e) {
+      if (e && e.name === 'NotFoundError') return; // user closed the device picker
+      ARC.toast(e.message || 'Could not connect');
+    }
+    ARC.render();
+  };
+
   window.addEventListener('hashchange', ARC.render);
   ARC.store.on(ARC.render);
   ARC.device.on(liveRender);

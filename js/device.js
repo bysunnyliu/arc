@@ -14,7 +14,8 @@
   const AIR_NAMES = { 0: 'EMPTY', 1: 'PUMP_ON', 2: 'AIR_HOLD', 3: 'DEFLATING' };
 
   const dev = {
-    mode: 'sim',               // 'sim' | 'serial'
+    mode: 'sim',               // 'sim' | 'serial' (a real board, over USB or Bluetooth)
+    transport: null,           // 'usb' | 'ble' while connected
     connected: false,
     angle: ARC.store.get().restingAngle,
     air: 'EMPTY',
@@ -27,9 +28,11 @@
     log: [],
     raw: [],                             // last lines exactly as the board sent them
     supported: 'serial' in navigator,
+    bleSupported: 'bluetooth' in navigator,
   };
 
   let port = null, reader = null, writer = null;
+  let bleDevice = null, bleRx = null;   // Bluetooth link (controller_crowpanel35_uno_dark_ble)
   let refAngle = null;          // angle at the last detected movement
   let outSince = 0;             // when the angle first left the band around refAngle (0 = inside)
   let airChangedAt = 0;
@@ -190,8 +193,10 @@
   dev.connect = async function () {
     if (!dev.supported) throw new Error('This browser cannot open USB serial ports. Use Chrome or Edge on a computer.');
     port = await navigator.serial.requestPort();
+    if (bleDevice || bleWanted) cleanup();   // one board link at a time
     await port.open({ baudRate: 115200 });
     dev.mode = 'serial';
+    dev.transport = 'usb';
     dev.connected = true;
     dev.boardDemoTiming = true; // opening the port restarts the UNO
     dev.plotter = false;        // ...in text mode
@@ -227,6 +232,89 @@
     cleanup();
   }
 
+  // Bluetooth: the CrowPanel sketch controller_crowpanel35_uno_dark_ble sends the same lines as
+  // USB serial over the Nordic UART Service, and takes the same one-letter commands.
+  const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';   // app -> board
+  const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';   // board -> app
+  // Once the user has picked the board, the app keeps it: if the link drops (board restarted,
+  // out of range) it reconnects by itself while this tab stays open, until Disconnect is pressed.
+  let bleWanted = null, bleRetry = null;
+  dev.reconnecting = false;
+
+  async function bleAttach(device) {
+    const timeout = new Promise((_, no) => setTimeout(() => no(new Error('Bluetooth connect timed out')), 10000));
+    const server = await Promise.race([device.gatt.connect(), timeout]);
+    const svc = await server.getPrimaryService(NUS);
+    const tx = await svc.getCharacteristic(NUS_TX);
+    const rx = await svc.getCharacteristic(NUS_RX);
+    if (bleWanted !== device) { try { device.gatt.disconnect(); } catch (e) {} return; }
+    bleRx = rx;
+    bleDevice = device;
+    dev.mode = 'serial';
+    dev.transport = 'ble';
+    dev.connected = true;
+    dev.reconnecting = false;
+    dev.plotter = false;
+    dev.pods = { thigh: null, shin: null };
+    dev.thigh = dev.shin = null;
+    vSentAt = 0;
+    refAngle = null;
+    const decoder = new TextDecoder();
+    let buf = '';
+    tx.addEventListener('characteristicvaluechanged', e => {
+      buf += decoder.decode(e.target.value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        parse(buf.slice(0, i).replace('\r', ''));
+        buf = buf.slice(i + 1);
+      }
+      if (buf.length > 400) buf = '';
+    });
+    await tx.startNotifications();   // the board then sends its timing, air state and pebble lines
+    emit();
+  }
+
+  function onBleLost(device) {
+    if (bleDevice !== device) return;
+    pushLog('Bluetooth disconnected');
+    bleDevice = bleRx = null;
+    cleanup(true);
+    if (bleWanted === device) scheduleReconnect(device, 1);
+  }
+
+  function scheduleReconnect(device, n) {
+    dev.reconnecting = true;
+    emit();
+    clearTimeout(bleRetry);
+    bleRetry = setTimeout(async () => {
+      if (bleWanted !== device) return;
+      try {
+        await bleAttach(device);
+        if (bleDevice === device) pushLog('Bluetooth reconnected');
+      } catch (e) {
+        scheduleReconnect(device, n + 1);
+      }
+    }, Math.min(2000 * n, 15000));   // 2 s, 4 s, ... then every 15 s
+  }
+
+  dev.connectBle = async function () {
+    if (!dev.bleSupported) throw new Error('This browser has no Bluetooth. Use Chrome or Edge on a computer or Android, or the Bluefy browser on iPhone.');
+    const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [NUS] }, { namePrefix: 'arc' }], optionalServices: [NUS] });
+    if (!device._arcWatch) { device._arcWatch = true; device.addEventListener('gattserverdisconnected', () => onBleLost(device)); }
+    stopReconnect();
+    bleWanted = device;
+    try { await bleAttach(device); }
+    catch (e) { bleWanted = null; throw e; }
+  };
+
+  function stopReconnect() {
+    clearTimeout(bleRetry);
+    bleRetry = null;
+    bleWanted = null;
+    dev.reconnecting = false;
+  }
+
   // Simulated Arduino: same lines, same parser, nothing saved to the angle log.
   let fake = null;
   dev.fake = false;
@@ -245,13 +333,16 @@
     fake = ARC.FakeBoard(line => parse(line));
   };
 
-  function cleanup() {
+  function cleanup(keepReconnecting) {
+    if (!keepReconnecting) stopReconnect();
     if (fake) { fake.stop(); fake = null; }
     dev.fake = false;
     try { writer && writer.releaseLock(); } catch (e) {}
     port && port.close().catch(() => {});
     port = reader = writer = null;
+    if (bleDevice) { const d = bleDevice; bleDevice = bleRx = null; try { d.gatt.connected && d.gatt.disconnect(); } catch (e) {} }
     dev.mode = 'sim';
+    dev.transport = null;
     dev.connected = false;
     emit();
   }
@@ -268,6 +359,8 @@
     if (ch === 'i') manualAt = Date.now();
     if (fake) {
       setTimeout(() => fake && fake.receive(ch), 30);
+    } else if (dev.mode === 'serial' && bleRx) {
+      try { await bleRx.writeValue(new TextEncoder().encode(ch)); } catch (e) { pushLog('Could not send: ' + e.message); }
     } else if (dev.mode === 'serial' && writer) {
       await writer.write(new TextEncoder().encode(ch));
     } else {
