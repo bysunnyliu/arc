@@ -4,10 +4,10 @@
  * next to arc_telemetry.gs (Apps Script editor: + -> Script), then pick a function in the
  * toolbar and press Run:
  *
- *   loadSampleData()   writes 5-minute rows from Nov 8 to now (about 8,500 rows).
- *                      Built from the same daily sample as the motion dashboard
- *                      (arc_motion_sample_daily.csv): moves, night wakes, stretches,
- *                      and the knee angle each stretch started at and reached.
+ *   loadSampleData()   writes 5-minute rows from Dec 5 (SAMPLE_FROM) to now.
+ *                      Each day follows the last week of the daily motion sample
+ *                      (arc_motion_sample_daily.csv, table below): moves, night wakes,
+ *                      stretches, and the knee angle each stretch started at and reached.
  *   startSampleLive()  adds the next sample row every 5 minutes, so the dashboard stays "Live".
  *   stopSampleLive()   stops that.
  *   clearSampleData()  deletes every "sample" row. Real sleeve rows are never touched.
@@ -16,7 +16,7 @@
  */
 
 const SAMPLE_DEVICE = 'sample';
-const SAMPLE_FROM = '2026-11-08';
+const SAMPLE_FROM = '2026-12-05';   // first sample day (rows run from here to now)
 const BLOCK_MS = 5 * 60 * 1000;
 
 // date, moves_total, night_wakes, carer_night_turns, stretches, stretch_start_deg, stretch_reached_deg
