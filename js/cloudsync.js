@@ -8,7 +8,16 @@
   const BATCH = 300;
   const BLOCK = 5 * 60 * 1000;
 
-  const cfg = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  // The team's archive is the default, so nobody has to paste the URL (the dashboard reads the same one).
+  const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxXgp940t9g-RZeeDi746u9COnWxlAFW7c1XFxog8RyUv-Cvps-FbZyGE7cdJ1Bj7wz/exec';
+  // Write key built in on purpose (team decision): every copy of the web app uploads without set-up.
+  // Note: this file is public, so anyone who reads it can write to the sheet.
+  const DEFAULT_KEY = 'arc';   // <- paste the WRITE_KEY from Apps Script (Project settings -> Script properties) here
+  const cfg = () => {
+    let c = {};
+    try { c = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    return { ...c, url: c.url || DEFAULT_URL, key: c.key || DEFAULT_KEY };
+  };
   const setCfg = patch => { localStorage.setItem(KEY, JSON.stringify({ ...cfg(), ...patch })); };
 
   // one-time setup by link: index.html?cloud=<exec URL>&cloudkey=<key>
