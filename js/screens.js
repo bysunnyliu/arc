@@ -763,6 +763,31 @@
         </section>
 
         ${(() => {
+          const c = ARC.cloud.cfg(), cs = ARC.cloud.status;
+          const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m + ' min ago'; };
+          const ok = c.url && c.key && cs.lastOk && !cs.lastErr;
+          return `
+        <section class="card stack white">
+          <div class="row">
+            <b style="font-weight:500">Cloud archive</b>
+            <span class="pill" style="background:${ok ? 'var(--mint)' : 'var(--surface)'};color:${ok ? 'var(--green-d)' : 'var(--muted)'}">
+              <span class="dot" style="background:${ok ? 'var(--green)' : '#B8C1CA'}"></span>${!c.url || !c.key ? 'Not set up' : cs.lastErr ? 'Not sending' : cs.lastOk ? 'Sent ' + ago(cs.lastOk) : 'Waiting'}</span>
+          </div>
+          <p class="small">Every minute, the rows above go to your Google Sheet as well, so the live dashboard and the archive have them. Set-up steps are at the top of cloud/arc_telemetry.gs.</p>
+          <label class="field"><span class="small">Apps Script web app URL (ends in /exec)</span><input class="input" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${ARC.esc(c.url || '')}" data-cloud-url></label>
+          <div class="tiles two">
+            <label class="field"><span class="small">Write key</span><input class="input" type="password" value="${ARC.esc(c.key || '')}" data-cloud-key></label>
+            <label class="field"><span class="small">Sleeve name</span><input class="input" type="text" value="${ARC.esc(c.device || 'room12')}" data-cloud-device></label>
+          </div>
+          ${cs.lastErr && c.url ? `<p class="small" style="color:#A33E17">Could not send: ${ARC.esc(cs.lastErr)}</p>` : ''}
+          <div class="row" style="gap:8px">
+            <button class="btn small grow" data-cloud-send>Send now</button>
+            <a class="btn small grow" href="${ARC.esc(ARC.cloud.dashboardUrl())}" target="_blank" rel="noopener">Live dashboard</a>
+          </div>
+        </section>`;
+        })()}
+
+        ${(() => {
           const s = st();
           const deg = s.moveDeg ?? ARC.MOVE_DEFAULTS.moveDeg;
           const hold = s.moveHoldS ?? ARC.MOVE_DEFAULTS.moveHoldS;
@@ -813,6 +838,15 @@
       const dl = async (from, label) => {
         const n = await ARC.angleLog.download(from, Date.now() + 60000, `arc-room12-${label}.csv`);
         ARC.toast(n ? `Downloaded ${n.toLocaleString('en-US')} rows` : 'No rows saved yet');
+      };
+      const setCloud = patch => { ARC.cloud.setCfg(patch); ARC.cloud.status.lastErr = null; ARC.render(); };
+      q('[data-cloud-url]').onchange = e => setCloud({ url: e.target.value.trim(), sentUpTo: 0 });   // new sheet: send everything
+      q('[data-cloud-key]').onchange = e => setCloud({ key: e.target.value.trim() });
+      q('[data-cloud-device]').onchange = e => setCloud({ device: e.target.value.trim() || 'room12', sentUpTo: 0 });
+      q('[data-cloud-send]').onclick = async () => {
+        const ok = await ARC.cloud.syncNow();
+        ARC.toast(ok ? 'Sent to the cloud archive' : 'Not sent: ' + (ARC.cloud.status.lastErr || 'set the URL and key first'));
+        ARC.render();
       };
       q('[data-dl-today]').onclick = () => dl(ARC.startOfDay(Date.now()), stamp());
       q('[data-dl-all]').onclick = () => dl(0, 'all-to-' + stamp());

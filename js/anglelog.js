@@ -159,6 +159,6 @@
     stats.todayCount = 0; stats.total = 0; stats.firstT = null;
   }
 
-  ARC.angleLog = { add, flush, download, clear, refreshStats, stats, BLOCK_MIN: 5, current: () => cur };
+  ARC.angleLog = { add, flush, download, clear, refreshStats, range, stats, BLOCK_MIN: 5, current: () => cur };
   refreshStats();
 })(window.ARC);

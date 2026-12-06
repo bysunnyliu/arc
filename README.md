@@ -23,7 +23,7 @@ Open http://127.0.0.1:5173 in Chrome or Edge.
 ## Notes
 
 - All times are US Eastern Time (America/New_York). Night is 22:00–06:00 ET.
-- Data stays in the browser (localStorage and IndexedDB). There is no server.
+- Data is saved in the browser (localStorage and IndexedDB). With the cloud archive set up, the angle log is also sent every minute to a Google Sheet (see below).
 - The angle log (one row per 5 minutes) and CSV download are on Clinician → Research data, signed in as Dr. Lee.
 
 ## Files
@@ -36,6 +36,9 @@ Open http://127.0.0.1:5173 in Chrome or Edge.
 | `js/rules.js` | Care stages, reminder status, day/night and sleep |
 | `js/signals.js` | Weekly signals vs the person's own baseline, rest-activity rhythm (IS, IV, RA) |
 | `js/comm.js` | Communication tab: one card per week (what changed, noticed, checking with results, plan with reasons), closed weeks in the arc timeline, knee-check schedule |
+| `js/cloudsync.js` | Sends the angle log to the Google Sheet archive every minute |
+| `dashboard.html`, `js/dashboard.js` | Live dashboard: reads the archive, redraws every minute |
+| `cloud/arc_telemetry.gs` | Apps Script for the Google Sheet (stores and serves the rows) |
 | `js/device.js` | USB serial link to the sleeve |
 | `js/fakeboard.js` | Simulated Arduino |
 | `js/anglelog.js` | 5-minute angle log and CSV |
@@ -54,3 +57,13 @@ Open http://127.0.0.1:5173 in Chrome or Edge.
 | SCL | A5 |
 | SDA | A4 |
 | AD0 | thigh pod: not connected (0x68) · calf pod: 5V (0x69) |
+
+## Live dashboard and telemetry archive
+
+The sleeve's 5-minute rows go from the web app to a Google Sheet (the archive), and `dashboard.html` reads them back, so anyone with the dashboard link sees the same data.
+
+1. Make a Google Sheet, open Extensions -> Apps Script, and paste in `cloud/arc_telemetry.gs` (set-up steps are at the top of that file).
+2. In the app, sign in as Dr. Lee -> Clinician -> Research data -> Cloud archive. Enter the /exec URL and the write key.
+3. Live dashboard: `https://bysunnyliu.github.io/arc/dashboard.html?src=<the /exec URL>`
+
+Anyone with the /exec URL can read the rows (no names in them). Only the write key can add rows.
