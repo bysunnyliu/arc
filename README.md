@@ -64,6 +64,6 @@ The sleeve's 5-minute rows go from the web app to a Google Sheet (the archive), 
 
 1. Make a Google Sheet, open Extensions -> Apps Script, and paste in `cloud/arc_telemetry.gs` (set-up steps are at the top of that file).
 2. In the app, sign in as Dr. Lee -> Clinician -> Research data -> Cloud archive. Enter the /exec URL and the write key.
-3. Live dashboard: `https://bysunnyliu.github.io/arc/dashboard.html?src=<the /exec URL>`
+3. Live dashboard: https://bysunnyliu.github.io/arc/dashboard.html (it reads the arc archive by default; `?src=<another /exec URL>` points it at a different sheet)
 
 Anyone with the /exec URL can read the rows (no names in them). Only the write key can add rows.

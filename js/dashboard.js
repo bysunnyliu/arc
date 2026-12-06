@@ -9,9 +9,11 @@
 
   /* ---------- where the data is ---------- */
   const qs = new URLSearchParams(location.search);
+  // the arc archive (Apps Script /exec URL; read-only without the write key). ?src= overrides it.
+  const DEFAULT_SRC = 'https://script.google.com/macros/s/AKfycbxXgp940t9g-RZeeDi746u9COnWxlAFW7c1XFxog8RyUv-Cvps-FbZyGE7cdJ1Bj7wz/exec';
   let src = qs.get('src') || localStorage.getItem('arc-dash-src') || (() => {
     try { return (JSON.parse(localStorage.getItem('arc-cloud')) || {}).url; } catch (e) { return ''; }
-  })() || '';
+  })() || DEFAULT_SRC;
   if (qs.get('src')) localStorage.setItem('arc-dash-src', src);
   let device = qs.get('device') || '';
   let hours = 24;
@@ -45,9 +47,10 @@
         get({ summary: 'days', device }),
       ]);
       $('err').hidden = true;
-      if (!device && recent.devices.length > 1) {            // several sleeves: show the one with the newest row
-        const newest = recent.rows[recent.rows.length - 1];
-        device = newest ? newest.device : recent.devices[0];
+      if (!device && recent.devices.length > 1) {            // several sleeves: a real one with the newest row,
+        const real = recent.rows.filter(r => r.device !== 'sample'); //   else the sample
+        const newest = (real.length ? real : recent.rows)[(real.length ? real : recent.rows).length - 1];
+        device = newest ? newest.device : recent.devices.find(d => d !== 'sample') || recent.devices[0];
         return load();
       }
       last = { rows: recent.rows.map(norm), days: sum.days, devices: recent.devices, now: recent.now || now };
