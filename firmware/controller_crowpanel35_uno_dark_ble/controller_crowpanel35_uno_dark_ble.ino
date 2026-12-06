@@ -5,6 +5,8 @@
    connected web app over Bluetooth, and one-letter commands written by the app are handled like
    serial commands. So the web app (Connect sleeve (Bluetooth)) records and uploads tests with no
    USB cable. Pebble scanning keeps running at the same time.
+   Inflate button: every press pumps up to 20 s more air (hard cap 45 s of pumping since the last
+   full vent). Automatic fills still only top up to 20 s.
 */
 /*
    ARC CONTROLLER — CrowPanel ESP32 3.5" HMI (ESP32-WROVER-B, Elecrow DIS05035H)
@@ -127,7 +129,7 @@ enum AirState { AIR_EMPTY, AIR_PUMP_ON, AIR_PUMP_OFF, AIR_DEFLATING };
 #define MCP23017_ADDR 0x27   // I2C address: SG-IO-E017 address switches A0-A2 all at 1 = 0x27, all at 0 = 0x20
 #define HW_LED_RING 0        // 1 = WS2812B ring wired to IO25 through the 74AHCT125
 #define HW_POWER_BTN 1       // IO32 button to GND (input only, safe to leave on)
-#define SCREEN_ROTATION 0    // 0 = portrait, USB-C edge down. Try 2 if the image is upside down.
+#define SCREEN_ROTATION 2    // 2 = portrait, flipped (USB-C edge up). 0 = USB-C edge down.
 
 // ---------------- Pins (CrowPanel 3.5" connectors) ----------------
 const int PIN_SDA = 22, PIN_SCL = 21;   // J6 I2C: IO22 = SDA, IO21 = SCL (opposite of the ESP32 default!)
@@ -370,10 +372,22 @@ unsigned long pumpedSinceVent() { return pumpMsSinceVent + (pumpOnSince ? millis
 
 // No vent before a fill: keep the air that is in and only top it up (no pressure sensor, so the
 // pump time since the last full vent stands for the amount of air). Already full -> just hold.
+// Manual press (button, 'i', web app): pump up to INFLATE_MS more each press, so a press always
+// adds air, until MAX_PUMP_MS of pumping since the last full vent (safety cap, no pressure sensor).
+unsigned long fillGoalMs = INFLATE_MS;     // stop the pump when pumpedSinceVent() reaches this
 void requestFill(bool manual) {
   manualControlActive = manual;
   fillAfterVent = false;
-  if (pumpMsSinceVent >= INFLATE_MS) { enterAir(AIR_PUMP_OFF); return; }
+  if (manual) {
+    if (pumpMsSinceVent >= MAX_PUMP_MS) {
+      Out.println(F("Pump limit reached (45 s since the last full vent). Let the air out first."));
+      enterAir(AIR_PUMP_OFF); return;
+    }
+    fillGoalMs = min(pumpMsSinceVent + INFLATE_MS, MAX_PUMP_MS);
+  } else {
+    if (pumpMsSinceVent >= INFLATE_MS) { enterAir(AIR_PUMP_OFF); return; }
+    fillGoalMs = INFLATE_MS;
+  }
   enterAir(AIR_PUMP_ON);
 }
 
@@ -743,7 +757,7 @@ void drawFooter() {
   uint16_t dot = C_AMBER;
   float frac = (float)still / yellowAfter();
   switch (air) {
-    case AIR_PUMP_ON: snprintf(msg, sizeof msg, "Calf cushion filling"); dot = C_MINT; frac = (float)pumpedSinceVent() / INFLATE_MS; break;
+    case AIR_PUMP_ON: snprintf(msg, sizeof msg, "Calf cushion filling"); dot = C_MINT; frac = (float)pumpedSinceVent() / fillGoalMs; break;
     case AIR_PUMP_OFF: fmtDur(d, sizeof d, now - airStateStart); snprintf(msg, sizeof msg, "Cushion holding %s", d); dot = C_MINT;
                        frac = (float)(now - airStateStart) / maxHold(); break;
     case AIR_DEFLATING: snprintf(msg, sizeof msg, "Letting air out"); dot = C_MUTED; frac = (float)(now - airStateStart) / DEFLATE_MS; break;
@@ -950,6 +964,13 @@ void loop() {
     Out.print(F("Thigh IMU (pebble): ")); Out.println(pebbleFresh(ROLE_THIGH) ? F("OK") : F("NOT FOUND"));
     Out.print(F("Shin IMU (pebble): "));  Out.println(pebbleFresh(ROLE_SHIN) ? F("OK") : F("NOT FOUND"));
   }
+  // The pebble scan can stop when the app connects or drops; start it again so the pebbles keep coming in.
+  static unsigned long lastScanCheck = 0;
+  if (now - lastScanCheck >= 1000) {
+    lastScanCheck = now;
+    NimBLEScan* sc = NimBLEDevice::getScan();
+    if (!sc->isScanning()) { sc->start(0, false); Out.println(F("Pebble scan restarted")); }
+  }
   readButtons();
   if (now - lastUnoSend >= 200) { lastUnoSend = now; sendUno(); }
 
@@ -1009,7 +1030,7 @@ void loop() {
         break;
       case AIR_PUMP_ON: {
         unsigned long pumped = pumpedSinceVent();   // top-up: stop once the total reaches one full fill
-        if (pumped >= INFLATE_MS || pumped >= MAX_PUMP_MS) enterAir(AIR_PUMP_OFF);
+        if (pumped >= fillGoalMs || pumped >= MAX_PUMP_MS) enterAir(AIR_PUMP_OFF);
         break;
       }
       case AIR_PUMP_OFF:
