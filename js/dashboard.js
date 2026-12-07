@@ -17,6 +17,7 @@
   if (qs.get('src')) localStorage.setItem('arc-dash-src', src);
   let device = qs.get('device') || '';
   let hours = 24;
+  let viewDay = qs.get('day') || '';   // '' = live; else an ET day 'YYYY-MM-DD'
 
   /* ---------- Eastern Time ---------- */
   const fmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -25,6 +26,9 @@
   const dayOf = t => { const p = parts(t); return `${p.year}-${p.month}-${p.day}`; };
   const clock = t => { const p = parts(t); return `${p.hour}:${p.minute}`; };
   const isNight = t => { const h = hourOf(t); return h >= 22 || h < 6; };
+  // 00:00 ET of an ET day, and the next one (05:00Z is 00:00 EST or 01:00 EDT)
+  const dayStart = d => { const g = Date.parse(d + 'T05:00:00Z'); return g - hourOf(g) * 3600e3; };
+  const dayEnd = d => dayStart(new Date(Date.parse(d + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10));
   const dayLabel = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
 
   /* ---------- fetch ---------- */
@@ -42,10 +46,13 @@
     if (!src) { $('setup').hidden = false; setLive(null); return; }
     try {
       const now = Date.now();
-      const [recent, sum] = await Promise.all([
-        get({ from: now - 48 * 3600e3, to: now + 3600e3, device }),
+      const win = viewDay ? { from: dayStart(viewDay), to: dayEnd(viewDay) - 1 } : { from: now - 48 * 3600e3, to: now + 3600e3 };
+      const [recent, sum, every] = await Promise.all([
+        get({ ...win, device }),
         get({ summary: 'days', device }),
+        device ? get({ summary: 'days' }) : null,   // the full sleeve list, not just the chosen one
       ]);
+      recent.devices = (every || recent).devices;
       $('err').hidden = true;
       if (!device && recent.devices.length > 1) {            // several sleeves: a real one with the newest row,
         const real = recent.rows.filter(r => r.device !== 'sample'); //   else the sample
@@ -82,19 +89,31 @@
       sel.hidden = false;
       sel.innerHTML = devices.map(d => `<option ${d === device ? 'selected' : ''}>${esc(d)}</option>`).join('');
     }
+    const daySel = $('day');
+    if (viewDay && !days.some(d => d.day === viewDay)) days.push({ day: viewDay, hours: 0, moves: 0, night_moves: 0, knee_avg: '', knee_min: '', knee_max: '' });
+    daySel.innerHTML = '<option value="">Live</option>' + days.slice().reverse().map(d => `<option value="${d.day}" ${d.day === viewDay ? 'selected' : ''}>${dayLabel(d.day)}</option>`).join('');
+    $('range').style.display = viewDay ? 'none' : '';
     const newest = rows.length ? rows[rows.length - 1] : null;
-    setLive(newest && newest.t + 5 * 60e3);
-    tiles(rows, newest);
-    const from = Date.now() - hours * 3600e3;
-    kneeChart(rows.filter(r => r.t >= from), from);
-    movesChart(rows.filter(r => r.t >= from), from);
+    if (viewDay) {
+      const el = $('live'); el.className = 'pill'; el.lastElementChild.textContent = 'Past day · ' + dayLabel(viewDay);
+      const from = dayStart(viewDay), to = dayEnd(viewDay);
+      tiles(rows, newest, viewDay);
+      kneeChart(rows, from, to);
+      movesChart(rows, from, to);
+    } else {
+      setLive(newest && newest.t + 5 * 60e3);
+      tiles(rows, newest, dayOf(Date.now()));
+      const from = Date.now() - hours * 3600e3;
+      kneeChart(rows.filter(r => r.t >= from), from, Date.now());
+      movesChart(rows.filter(r => r.t >= from), from, Date.now());
+    }
     table(days);
     dayCharts(days);
     $('foot').textContent = `Source: Google Sheet via Apps Script · refreshes every minute · last checked ${clock(Date.now())} ET`;
   }
 
-  function tiles(rows, newest) {
-    const today = dayOf(Date.now());
+  function tiles(rows, newest, today) {
+    const live = today === dayOf(Date.now()), when = live ? 'today' : 'that day';
     const tr = rows.filter(r => dayOf(r.t) === today);
     let run = 0, best = 0, prev = null;
     tr.forEach(r => {
@@ -104,10 +123,10 @@
       prev = r;
     });
     const t = [
-      ['Knee now', newest && newest.avg != null ? newest.avg.toFixed(1) + '°' : '—', newest ? 'at ' + clock(newest.t) + ' ET' : 'no rows yet'],
-      ['Moves today', tr.reduce((s, r) => s + r.moves, 0), tr.length ? (tr.length * 5 / 60).toFixed(1) + ' h recorded today' : 'nothing today yet'],
-      ['Longest still today', best ? (best >= 60 ? (best / 60).toFixed(1) + ' h' : best + ' min') : '—', 'no move counted'],
-      ['Cushion', newest ? newest.cushion || '—' : '—', 'latest 5 minutes'],
+      [live ? 'Knee now' : 'Knee, last row', newest && newest.avg != null ? newest.avg.toFixed(1) + '°' : '—', newest ? 'at ' + clock(newest.t) + ' ET' : 'no rows yet'],
+      ['Moves ' + when, tr.reduce((s, r) => s + r.moves, 0), tr.length ? (tr.length * 5 / 60).toFixed(1) + ' h recorded ' + when : 'nothing ' + when + (live ? ' yet' : '')],
+      ['Longest still ' + when, best ? (best >= 60 ? (best / 60).toFixed(1) + ' h' : best + ' min') : '—', 'no move counted'],
+      ['Cushion', newest ? newest.cushion || '—' : '—', live ? 'latest 5 minutes' : 'last row of the day'],
     ];
     $('tiles').innerHTML = t.map(([a, b, c]) => `<div class="tile"><div class="small">${a}</div><div class="num">${esc(b)}</div><div class="small">${esc(c)}</div></div>`).join('');
   }
@@ -135,8 +154,8 @@
     const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6)); return out;
   };
 
-  function kneeChart(rows, from) {
-    const to = Date.now(), box = $('knee');
+  function kneeChart(rows, from, to) {
+    const box = $('knee');
     const vals = rows.flatMap(r => [r.min, r.max, r.avg]).filter(v => v != null);
     if (!vals.length) { box.innerHTML = '<p class="small">No knee data in this window.</p>'; return; }
     let lo = Math.min(...vals), hi = Math.max(...vals);
@@ -154,7 +173,7 @@
       line += run.length > 1 ? `<path d="M${run.map(r => `${cx(r)},${f.y(r.avg)}`).join('L')}" fill="none" stroke="var(--green)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`
         : `<circle cx="${cx(run[0])}" cy="${f.y(run[0].avg)}" r="4" fill="var(--green)"/>`;
     });
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Knee angle over the last ${hours} hours">${f.s}${band}${line}
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Knee angle, ${viewDay ? dayLabel(viewDay) : 'last ' + hours + ' hours'}">${f.s}${band}${line}
       <line id="kx" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
       <circle id="kd" r="5" fill="var(--green)" stroke="#fff" stroke-width="2" visibility="hidden"/>
       <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="khit"/></svg><div class="tip" id="ktip"></div>`;
@@ -178,8 +197,8 @@
     hit.addEventListener('mouseleave', hide);
   }
 
-  function movesChart(rows, from) {
-    const to = Date.now(), box = $('moves');
+  function movesChart(rows, from, to) {
+    const box = $('moves');
     const h0 = Math.floor(from / 3600e3) * 3600e3;
     const bins = [];
     for (let t = h0; t < to; t += 3600e3) bins.push({ t, moves: 0, rec: 0 });
@@ -234,7 +253,7 @@
   function table(days) {
     const tb = $('days').tBodies[0];
     if (!days.length) { tb.innerHTML = '<tr><td colspan="6" class="small">No days in the archive yet.</td></tr>'; return; }
-    tb.innerHTML = days.slice().reverse().map(d => `<tr><td>${dayLabel(d.day)}</td><td>${d.hours}</td><td>${d.moves}</td><td>${d.night_moves}</td><td>${d.knee_avg === '' ? '—' : d.knee_avg}</td><td>${d.knee_min === '' ? '—' : d.knee_min + ' – ' + d.knee_max}</td></tr>`).join('');
+    tb.innerHTML = days.slice().reverse().map(d => `<tr data-day="${d.day}" style="cursor:pointer" title="Open this day"><td>${dayLabel(d.day)}</td><td>${d.hours}</td><td>${d.moves}</td><td>${d.night_moves}</td><td>${d.knee_avg === '' ? '—' : d.knee_avg}</td><td>${d.knee_min === '' ? '—' : d.knee_min + ' – ' + d.knee_max}</td></tr>`).join('');
   }
 
   async function csv() {
@@ -260,6 +279,9 @@
     if (last) draw();
   });
   $('device').addEventListener('change', e => { device = e.target.value; load(); });
+  const openDay = d => { viewDay = d; load(); scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('day').addEventListener('change', e => openDay(e.target.value));
+  $('days').addEventListener('click', e => { const tr = e.target.closest('tr[data-day]'); if (tr) openDay(tr.dataset.day); });
   $('csv').addEventListener('click', csv);
   $('go').addEventListener('click', () => {
     src = $('src').value.trim(); if (!src) return;

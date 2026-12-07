@@ -66,7 +66,10 @@
   <section class="card">
     <div class="row">
       <div><h2>Knee angle</h2><div class="small">Average of each 5 minutes, band = lowest to highest</div></div>
-      <div class="seg" id="range"><button data-h="6">6 h</button><button data-h="24" aria-pressed="true">24 h</button><button data-h="48">48 h</button></div>
+      <div class="row" style="gap:8px">
+        <div class="seg" id="range"><button data-h="6">6 h</button><button data-h="24" aria-pressed="true">24 h</button><button data-h="48">48 h</button></div>
+        <select id="day" class="btn" aria-label="Show a past day"><option value="">Live</option></select>
+      </div>
     </div>
     <div class="chart" id="knee"></div>
     <div class="legend"><span><span class="sw" style="background:var(--green)"></span>Knee angle (°)</span><span><span class="sw" style="background:var(--night-bg);border:1px solid var(--line)"></span>Night 22:00–06:00</span></div>
@@ -90,7 +93,7 @@
 
   <section class="card">
     <div class="row">
-      <div><h2>Telemetry archive</h2><div class="small">Every day in the Google Sheet, newest first</div></div>
+      <div><h2>Telemetry archive</h2><div class="small">Every day in the Google Sheet, newest first · click a day to open it</div></div>
       <button class="btn" id="csv">Download all rows (CSV)</button>
     </div>
     <div style="overflow-x:auto"><table id="days"><thead><tr><th>Day (ET)</th><th>Hours recorded</th><th>Moves</th><th>Night moves</th><th>Knee avg (°)</th><th>Knee range (°)</th></tr></thead><tbody></tbody></table></div>
