@@ -699,7 +699,7 @@
 
 <h2>7. Web app, telemetry archive and live dashboard</h2>
 <p>Two screens carry the data, one for each way of looking at it.</p>
-<p><b>Web app (bedside and phone).</b> A phone or laptop browser connects to the controller over Bluetooth (Nordic UART service; Web Bluetooth, so Chrome on Android or a laptop, Bluefy on iPhone) and reconnects by itself if the link drops. Each user opens it on their own home screen: the family carer sees whether care is happening, the nurse sees the ward sorted by who is overdue, and the clinician (Figure 11) sets the care stage and reviews what changed against the patient's own usual. The web app folds every reading into <b>5-minute rows</b> and uploads them to the archive; the address and write key are built in, so there is no set-up on the phone.</p>
+<p><b>Web app (bedside and phone).</b> A phone or laptop browser connects to the controller over Bluetooth (Nordic UART service; Web Bluetooth, so Chrome on Android or a laptop, Bluefy on iPhone) and reconnects by itself if the link drops. Each user opens it on their own home screen: the family carer sees whether care is happening, the nurse sees the ward sorted by who is overdue, and the clinician (Figure 11) sets the care stage and reviews what changed against the patient's own usual. The knee angle on the home screen (Figure 12) is the live view at the bedside; the live dashboard (Figure 13) is the same data over days. The web app folds every reading into <b>5-minute rows</b> and uploads them to the archive; the address and write key are built in, so there is no set-up on the phone.</p>
 <p><b>Telemetry archive.</b> A Google Sheet behind a Google Apps Script web app (<code>cloud/arc_telemetry.gs</code>, branch <code>web-app</code>). The script checks the write key and writes each row; a row with the same time and device replaces the old one, so a resend never duplicates data.</p>
 <table>
   <tr><th>Column</th><th>Meaning</th></tr>
@@ -708,15 +708,19 @@
   <tr><td><code>thigh_tilt</code>, <code>calf_tilt</code></td><td>average tilt of each pebble</td></tr>
   <tr><td><code>moves</code>, <code>cushion</code>, <code>night</code>, <code>stage</code>, <code>readings</code></td><td>moves counted, cushion state, day/night, care stage, number of readings</td></tr>
 </table>
-<p><b>Live dashboard (research and review).</b> The <a href="https://bysunnyliu.github.io/arc/dashboard.html">live dashboard</a> (Figure 12) is the clinician's and researcher's home for the long view. It reads the sheet every 60 s and shows the knee angle with its min–max band and night shading, moves per hour and per day (day / night), the largest knee bend per day, the archive table and a CSV download. A sleeve menu switches between devices, and a day menu (or a click on a day in the table) opens any past day.</p>
-<div class="pair">
+<p><b>Live dashboard (research and review).</b> The <a href="https://bysunnyliu.github.io/arc/dashboard.html">live dashboard</a> (Figure 13) is the clinician's and researcher's home for the long view. It reads the sheet every 60 s and shows the knee angle with its min–max band and night shading, moves per hour and per day (day / night), the largest knee bend per day, the archive table and a CSV download. A sleeve menu switches between devices, and a day menu (or a click on a day in the table) opens any past day.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr 2.3fr;gap:8pt;align-items:start">
 <figure style="margin:0">
-<img class="fig" style="height:3.1in;object-fit:contain" src="img/webapp_clinician_home.jpg" alt="Web app, clinician home screen">
+<img class="fig" style="height:2.9in;object-fit:contain" src="img/webapp_clinician_home.jpg" alt="Web app, clinician home screen">
 <figcaption><b>Figure 11. Web app, clinician home.</b> Care stage (C1 still moves, C2 barely moves, C3 comfort focus), the family knee check, notes, and what changed this week against the patient's usual.</figcaption>
 </figure>
 <figure style="margin:0">
-<img class="fig" style="height:3.1in;object-fit:contain" src="img/live_dashboard.jpg" alt="Live dashboard, past day view">
-<figcaption><b>Figure 12. Live dashboard</b>, opened on the Dec 6 session (device <code>room12</code>): day totals, knee angle by 5 minutes, moves per hour (5.4).</figcaption>
+<img class="fig" style="height:2.9in;object-fit:contain" src="img/webapp_home_angle.jpg" alt="Web app home with the live knee angle">
+<figcaption><b>Figure 12. Web app home, live knee angle.</b> The knee angle from the two pebbles, updated as the leg moves, under the time since the last move.</figcaption>
+</figure>
+<figure style="margin:0">
+<img class="fig" style="height:2.9in;object-fit:contain" src="img/live_dashboard.jpg" alt="Live dashboard, past day view">
+<figcaption><b>Figure 13. Live dashboard</b>, opened on the Dec 6 session (device <code>room12</code>): day totals, knee angle by 5 minutes, moves per hour (5.4).</figcaption>
 </figure>
 </div>
 
@@ -734,14 +738,14 @@
 </ul>
 
 <h2 class="page">9. Design intent: product concept</h2>
-<p>The tested build above is a breadboard prototype. The renders below show where the design is going: one battery-powered unit with the same two buttons, screen layout and air path, in a moulded shell. Parts marked "size estimate" in Figure 14 are not yet bought or measured.</p>
+<p>The tested build above is a breadboard prototype. The renders below show where the design is going: one battery-powered unit with the same two buttons, screen layout and air path, in a moulded shell. Parts marked "size estimate" in Figure 15 are not yet bought or measured.</p>
 <figure>
 <img class="fig" src="img/concept_front.jpg" alt="Product concept render of the arc controller" style="width:46%; margin:0 auto">
-<figcaption><b>Figure 13. Product concept, front.</b> Power button with light ring, inflate button, screen with time since last move, knee angle and motion.</figcaption>
+<figcaption><b>Figure 14. Product concept, front.</b> Power button with light ring, inflate button, screen with time since last move, knee angle and motion.</figcaption>
 </figure>
 <figure>
 <img class="fig" src="img/concept_exploded.jpg" alt="Product concept exploded view with labelled parts">
-<figcaption><b>Figure 14. Product concept, exploded.</b> Front panel → front shell → board layer → air and power layer → rear shell. This concept uses a CrowPanel Advance 2.8 (ESP32-S3), a single 3.7 V LiPo with a 5 V boost converter and USB-C charging, instead of the three supplies of the tested build.</figcaption>
+<figcaption><b>Figure 15. Product concept, exploded.</b> Front panel → front shell → board layer → air and power layer → rear shell. This concept uses a CrowPanel Advance 2.8 (ESP32-S3), a single 3.7 V LiPo with a 5 V boost converter and USB-C charging, instead of the three supplies of the tested build.</figcaption>
 </figure>
 
 </body>
