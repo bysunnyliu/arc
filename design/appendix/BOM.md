@@ -62,4 +62,44 @@ Three separate supplies (5 V adapter, 9 V battery, LiPo) share one ground on the
 | Button board | 4 × M2 × 6 self-tapping |
 | Misc. | VHB tape or glue, foam tape, cable ties |
 
+
+## Purchases (expensed)
+
+Everything bought for the project, one row per item, matched to where it is used. The same list as a spreadsheet: [`purchases.csv`](purchases.csv) (with empty Supplier and Cost columns to fill in). **Status:** *In build* = part of the documented build; *Earlier version* / *Prototyping* = bought for a version that was replaced; *Tool* = not part of the device.
+
+| Expense line | Item | Used as | Status |
+|---|---|---|---|
+| Air valve | Air valve | FA0520E 3-way solenoid valve | In build |
+| Long breadboard jumper wires | Long breadboard jumper wires | Jumper wires | In build |
+| IMU sensors (pack of 3) | IMU sensors (pack of 3) | Separate IMU boards; the final pebbles use the XIAO's on-board IMU | Prototyping (to confirm) |
+| Buffer Gates, Luer-to-barb adapter, Booster Power Converter | Buffer gates | Logic buffer / level shifting; not in the v2 wiring | Prototyping (to confirm) |
+| 〃 | Luer-to-barb adapter | Joins the silicone tube to the female Luer wall connector | In build |
+| 〃 | Booster power converter | Step-up converter; the v2 build uses three separate supplies instead | Prototyping (to confirm) |
+| LED ring light, female luer, usbc 90 degree cable, PCB board, DC Jacks, Expander Module | LED ring light | WS2812B status ring (HW_LED_RING = 0 in this build) | Optional, off |
+| 〃 | Female Luer | Wall tube connector | In build |
+| 〃 | USB-C 90° cable | USB-C power/programming lead (which board: to confirm) | In build (to confirm) |
+| 〃 | PCB board | Perfboard for the button board (3 × 7 cm) | In build |
+| 〃 | DC jacks | 5.5 × 2.1 mm panel jack | In build |
+| 〃 | Expander module | MCP23017 I/O expander; removed in v2 (HW_MCP23017 = 0) | Earlier version |
+| Xiao Sense Pack, Elecrow Screen | XIAO Sense pack | Seeed XIAO MG24 Sense, one per pebble | In build |
+| 〃 | Elecrow screen | CrowPanel ESP32 3.5" HMI | In build |
+| Soldering Kit, Masks | Soldering kit | Tool | Tool |
+| 〃 | Masks | Safety (soldering / printing) | Tool |
+| Elegoo UNO r3, TPU, Power Adapter, Silicone tube, tee connectors, alligator clips, MOSFET modules, air pump, battery holder, battery clip | Elegoo UNO R3 | Arduino UNO R3 (switching board) | In build |
+| 〃 | TPU filament | Flexible prints (which parts: to confirm) | In build (to confirm) |
+| 〃 | Power adapter | 5 V DC wall adapter | In build |
+| 〃 | Silicone tube | Air tubing | In build |
+| 〃 | Tee connectors | Tube tees (where used: to confirm) | To confirm |
+| 〃 | Alligator clips | Test leads | Tool |
+| 〃 | MOSFET modules | IRF520 MOSFET modules (pump, valve) | In build |
+| 〃 | Air pump | 5 V mini air pump | In build |
+| 〃 | Battery holder | Battery holder (which battery: to confirm) | To confirm |
+| 〃 | Battery clip | 9 V PP3 snap (valve supply) | In build |
+| Elegoo Starter Kit | Elegoo starter kit | Source of the breadboard, tact switches, 1N4007 diodes and jumpers (to confirm) | In build |
+| Cotton Webbing | Cotton webbing | Straps (to confirm: cushion and/or pebble straps) | In build (to confirm) |
+| Heavy Linen Fabric | Heavy linen fabric | Fabric cover / sleeve (to confirm) | In build (to confirm) |
+| Cuff Bladder | Cuff bladder | Inflatable bladder for the calf cushion (to confirm against the silicone cushion) | To confirm |
+
+Parts in the build with no matching purchase (from stock or not yet listed): CrowPanel LiPo, 9 V PP3 battery, fuse and holder, M3 heat-set inserts and screws, PETG/PLA filament, hook-and-loop straps.
+
 Wiring for these parts: [`../diagrams/two_board_wiring_v2_three_power.pdf`](../diagrams/two_board_wiring_v2_three_power.pdf).

@@ -616,6 +616,42 @@
 <p class="small">Full list with quantities, sizes and where each part goes: <code>BOM.md</code> / <code>BOM.csv</code>.</p>
 <div class="box warn"><p><b>Values still to record</b> <span class="tag t-todo">to confirm</span> CrowPanel LiPo capacity · 5 V adapter current rating · fuse rating · pump make and model · tube inner diameter · pebble power (battery or USB, capacity) · supplier and price for each line.</p></div>
 
+<h3>6.1 Purchases (expensed)</h3>
+<table class="small">
+  <tr><th style="width:26%">Item</th><th>Used as</th><th style="width:20%">Status</th></tr>
+  <tr><td>Air valve</td><td>FA0520E 3-way solenoid valve</td><td>In build</td></tr>
+  <tr><td>Long breadboard jumper wires</td><td>Jumper wires</td><td>In build</td></tr>
+  <tr><td>IMU sensors (pack of 3)</td><td>Separate IMU boards; the final pebbles use the XIAO&#x27;s on-board IMU</td><td>Prototyping (to confirm)</td></tr>
+  <tr><td>Buffer gates</td><td>Logic buffer / level shifting; not in the v2 wiring</td><td>Prototyping (to confirm)</td></tr>
+  <tr><td>Luer-to-barb adapter</td><td>Joins the silicone tube to the female Luer wall connector</td><td>In build</td></tr>
+  <tr><td>Booster power converter</td><td>Step-up converter; the v2 build uses three separate supplies instead</td><td>Prototyping (to confirm)</td></tr>
+  <tr><td>LED ring light</td><td>WS2812B status ring (HW_LED_RING = 0 in this build)</td><td>Optional, off</td></tr>
+  <tr><td>Female Luer</td><td>Wall tube connector</td><td>In build</td></tr>
+  <tr><td>USB-C 90° cable</td><td>USB-C power/programming lead (which board: to confirm)</td><td>In build (to confirm)</td></tr>
+  <tr><td>PCB board</td><td>Perfboard for the button board (3 × 7 cm)</td><td>In build</td></tr>
+  <tr><td>DC jacks</td><td>5.5 × 2.1 mm panel jack</td><td>In build</td></tr>
+  <tr><td>Expander module</td><td>MCP23017 I/O expander; removed in v2 (HW_MCP23017 = 0)</td><td>Earlier version</td></tr>
+  <tr><td>XIAO Sense pack</td><td>Seeed XIAO MG24 Sense, one per pebble</td><td>In build</td></tr>
+  <tr><td>Elecrow screen</td><td>CrowPanel ESP32 3.5&quot; HMI</td><td>In build</td></tr>
+  <tr><td>Soldering kit</td><td>Tool</td><td>Tool</td></tr>
+  <tr><td>Masks</td><td>Safety (soldering / printing)</td><td>Tool</td></tr>
+  <tr><td>Elegoo UNO R3</td><td>Arduino UNO R3 (switching board)</td><td>In build</td></tr>
+  <tr><td>TPU filament</td><td>Flexible prints (which parts: to confirm)</td><td>In build (to confirm)</td></tr>
+  <tr><td>Power adapter</td><td>5 V DC wall adapter</td><td>In build</td></tr>
+  <tr><td>Silicone tube</td><td>Air tubing</td><td>In build</td></tr>
+  <tr><td>Tee connectors</td><td>Tube tees (where used: to confirm)</td><td>To confirm</td></tr>
+  <tr><td>Alligator clips</td><td>Test leads</td><td>Tool</td></tr>
+  <tr><td>MOSFET modules</td><td>IRF520 MOSFET modules (pump, valve)</td><td>In build</td></tr>
+  <tr><td>Air pump</td><td>5 V mini air pump</td><td>In build</td></tr>
+  <tr><td>Battery holder</td><td>Battery holder (which battery: to confirm)</td><td>To confirm</td></tr>
+  <tr><td>Battery clip</td><td>9 V PP3 snap (valve supply)</td><td>In build</td></tr>
+  <tr><td>Elegoo starter kit</td><td>Source of the breadboard, tact switches, 1N4007 diodes and jumpers (to confirm)</td><td>In build</td></tr>
+  <tr><td>Cotton webbing</td><td>Straps (to confirm: cushion and/or pebble straps)</td><td>In build (to confirm)</td></tr>
+  <tr><td>Heavy linen fabric</td><td>Fabric cover / sleeve (to confirm)</td><td>In build (to confirm)</td></tr>
+  <tr><td>Cuff bladder</td><td>Inflatable bladder for the calf cushion (to confirm against the silicone cushion)</td><td>To confirm</td></tr>
+</table>
+<p class="small">Expense lines, suppliers and costs: <code>purchases.csv</code>. In the build but not on the expense list (stock or still to add): CrowPanel LiPo, 9 V battery, fuse and holder, M3 inserts and screws, PETG/PLA filament, hook-and-loop straps.</p>
+
 <h2>7. Telemetry archive and live dashboard</h2>
 <p>The controller (<code>controller_crowpanel35_uno_dark_cloud</code>; the plain <code>_dark</code> sketch has no Wi-Fi) folds every reading into <b>5-minute rows</b> and keeps them in a queue in flash (survives power loss). Every 60 s it sends waiting rows over Wi-Fi as an HTTPS POST to a Google Apps Script web app, which checks a write key and writes them to a Google Sheet; a row with the same time and device replaces the old one, so a resend never duplicates data. The web app (Web Serial) uploads the same rows when it is used instead.</p>
 <p><b>Set-up.</b> Create a Google Sheet → Extensions → Apps Script, paste <code>cloud/arc_telemetry.gs</code> (branch <code>web-app</code>), add a script property <code>WRITE_KEY</code>, and deploy it as a web app (execute as you, access: anyone). Put the <code>/exec</code> URL and the key in <code>arc_secrets.h</code> as <code>CLOUD_URL</code> and <code>CLOUD_KEY</code>, with <code>WIFI_NETWORKS</code> (2.4 GHz WPA2; log-in-page networks such as eduroam do not work). Serial <code>w</code> shows the upload status.</p>
