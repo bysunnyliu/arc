@@ -1,6 +1,6 @@
 # arc: sensor calibration notes
 
-How the knee angle is measured, how it is zeroed, how a "move" is decided, and how the timed air cushion is set. Values are the ones in the current firmware: `pebble_mg24.ino` (pebbles) and `controller_crowpanel35_uno_dark.ino` (controller), branch `crowpanel-pebbles`.
+How the knee angle is measured, how it is zeroed, how a "move" is decided, and how the timed air cushion is set. Values are the ones in the current firmware: `pebble_mg24.ino` (pebbles) and `controller_crowpanel35_uno_dark_cloud.ino` (controller; same movement and air logic as `controller_crowpanel35_uno_dark.ino`, plus the Wi-Fi upload), branch `crowpanel-pebbles`.
 
 ## 1. Signal chain
 

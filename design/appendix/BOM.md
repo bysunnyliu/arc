@@ -2,7 +2,7 @@
 
 Build: **controller v2, three power sources** (CrowPanel + Arduino UNO, breadboard, no solder) in the **v3.3 compact enclosure** (156 × 138 × 70 mm), with two wireless IMU pebbles. The same list as a spreadsheet: [`BOM.csv`](BOM.csv).
 
-Items marked *check* have no value on record yet (battery capacities, fuse rating, pump model, tube size). Prices and suppliers are not recorded.
+**Still to record** (marked *check* below): CrowPanel LiPo capacity, 5 V adapter current rating, fuse rating, pump make and model, tube inner diameter, and how each pebble is powered. Suppliers and prices are not recorded yet.
 
 ## Controller electronics
 | Item | Part / spec | Qty | Role |
@@ -10,10 +10,10 @@ Items marked *check* have no value on record yet (battery capacities, fuse ratin
 | Touch display controller | Elecrow CrowPanel ESP32 3.5" HMI (ESP32-WROVER, ILI9488 320 × 480) | 1 | Screen, Bluetooth pebbles, all decisions |
 | LiPo for the CrowPanel | 3.7 V single cell, JST to the BAT socket (capacity: *check*) | 1 | CrowPanel power; charges over its USB-C |
 | Arduino UNO R3 | — | 1 | Switches only: D3 pump, D4 valve, commands on D10 |
-| MOSFET module | IRF520 driver module | 2 | Pump (5 V) and valve (9 V) |
+| MOSFET module | IRF520 driver module | 2 | Pump (5 V) and valve (9 V). Not logic-level: only partly on at the UNO's 5 V gate drive; a logic-level module (e.g. IRLZ44N) is the better choice for a rebuild |
 | Flyback diode | 1N4007 | 2 | Across the pump and across the valve |
 | Breadboard | half size, 82 × 55 mm | 1 | Shared GND rail, button wires |
-| Push buttons | 6 × 6 mm tact switch on a 3 × 7 cm perfboard, under 29 mm printed caps | 2 | Power (IO32), inflate (IO21) |
+| Push buttons | 6 × 6 mm tact switch on a 3 × 7 cm perfboard, under 29 mm printed caps (enclosure version; the tested breadboard build uses a pair of loose wires per button) | 2 | Power (IO32), inflate (IO21), each to GND |
 | Light ring (optional) | WS2812B, 12 LEDs | 1 | Status colour around the power button; off in this build |
 | Jumpers, CrowPanel JST cables | — | 1 set | |
 

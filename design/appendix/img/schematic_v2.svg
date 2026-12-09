@@ -1,0 +1,158 @@
+<svg viewBox="0 0 720 440" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="#1d1f23" stroke-width="1.4">
+    <!-- U1 CrowPanel -->
+    <rect x="60" y="40" width="100" height="200" rx="3" fill="#fff"/>
+    <!-- U2 UNO -->
+    <rect x="280" y="40" width="90" height="200" rx="3" fill="#fff"/>
+
+    <!-- BT1 LiPo to BAT -->
+    <path d="M60,90 L30,90 L30,104"/>
+    <path d="M20,104 L40,104" stroke-width="2"/>
+    <path d="M25,112 L35,112" stroke-width="2"/>
+    <path d="M30,112 L30,130 L60,130"/>
+
+    <!-- IO22 -> D10 -->
+    <path d="M160,70 L280,70"/>
+    <!-- IO21 -> SW1 -> GND -->
+    <path d="M160,110 L193,110"/>
+    <circle cx="197" cy="110" r="3" fill="#fff"/>
+    <path d="M200,109 L222,99"/>
+    <circle cx="225" cy="110" r="3" fill="#fff"/>
+    <path d="M228,110 L245,110 L245,300"/>
+    <!-- IO32 -> SW2 -> GND -->
+    <path d="M160,150 L193,150"/>
+    <circle cx="197" cy="150" r="3" fill="#fff"/>
+    <path d="M200,149 L222,139"/>
+    <circle cx="225" cy="150" r="3" fill="#fff"/>
+    <path d="M228,150 L232,150 L232,300"/>
+    <!-- U1 GND -->
+    <path d="M160,190 L210,190 L210,300"/>
+    <!-- U2 GND -->
+    <path d="M280,190 L262,190 L262,300"/>
+    <!-- U2 outputs to net labels -->
+    <path d="M370,90 L410,90"/>
+    <path d="M370,130 L410,130"/>
+    <path d="M370,170 L410,170"/>
+
+    <!-- J1 + F1 + 5V line -->
+    <circle cx="470" cy="40" r="8" fill="#fff"/>
+    <path d="M478,40 L510,40"/>
+    <rect x="510" y="34" width="36" height="12" fill="#fff"/>
+    <path d="M510,40 L546,40"/>
+    <path d="M546,40 L650,40 L650,70"/>
+    <path d="M470,48 L470,64"/>
+    <path d="M461,64 L479,64 M464,68 L476,68 M467,72 L473,72"/>
+    <!-- M1 pump -->
+    <circle cx="650" cy="85" r="15" fill="#fff"/>
+    <path d="M650,100 L650,130"/>
+    <!-- D1 across pump -->
+    <path d="M650,50 L695,50 L695,72"/>
+    <path d="M685,92 L705,92 L695,74 Z" fill="#fff"/>
+    <path d="M685,72 L705,72" stroke-width="2"/>
+    <path d="M695,92 L695,120 L650,120"/>
+    <!-- Q1 -->
+    <rect x="625" y="130" width="50" height="50" rx="3" fill="#fff"/>
+    <path d="M650,180 L650,300"/>
+    <path d="M584,155 L625,155"/>
+    <!-- 5V_P tap to UNO -->
+    <path d="M600,40 L600,62"/>
+
+    <!-- BT2 9 V -->
+    <path d="M450,100 L530,100 L530,115"/>
+    <path d="M450,100 L450,160"/>
+    <path d="M440,160 L460,160" stroke-width="2"/>
+    <path d="M445,168 L455,168" stroke-width="2"/>
+    <path d="M450,168 L450,300"/>
+    <!-- L1 valve coil -->
+    <path d="M530,115 q8,5 0,10 q8,5 0,10 q8,5 0,10 q8,5 0,10"/>
+    <path d="M530,155 L530,190"/>
+    <!-- D2 across coil -->
+    <path d="M530,105 L572,105 L572,122"/>
+    <path d="M562,142 L582,142 L572,124 Z" fill="#fff"/>
+    <path d="M562,122 L582,122" stroke-width="2"/>
+    <path d="M572,142 L572,175 L530,175"/>
+    <!-- Q2 -->
+    <rect x="505" y="190" width="50" height="50" rx="3" fill="#fff"/>
+    <path d="M530,240 L530,300"/>
+    <path d="M470,215 L505,215"/>
+
+    <!-- GND rail -->
+    <path d="M200,300 L700,300" stroke-width="2"/>
+  </g>
+  <!-- junction dots -->
+  <g fill="#1d1f23">
+    <circle cx="650" cy="50" r="2.6"/><circle cx="650" cy="120" r="2.6"/><circle cx="600" cy="40" r="2.6"/>
+    <circle cx="530" cy="105" r="2.6"/><circle cx="530" cy="175" r="2.6"/>
+    <circle cx="210" cy="300" r="2.6"/><circle cx="232" cy="300" r="2.6"/><circle cx="245" cy="300" r="2.6"/><circle cx="262" cy="300" r="2.6"/>
+    <circle cx="450" cy="300" r="2.6"/><circle cx="530" cy="300" r="2.6"/><circle cx="650" cy="300" r="2.6"/>
+  </g>
+
+  <g font-size="9" fill="#1d1f23">
+    <!-- U1 -->
+    <text x="110" y="32" text-anchor="middle" font-weight="600" font-size="10">U1 CrowPanel ESP32 3.5"</text>
+    <text x="156" y="73" text-anchor="end">IO22</text>
+    <text x="156" y="113" text-anchor="end">IO21</text>
+    <text x="156" y="153" text-anchor="end">IO32</text>
+    <text x="156" y="193" text-anchor="end">GND</text>
+    <text x="64" y="93">BAT+</text>
+    <text x="64" y="133">BAT−</text>
+    <text x="110" y="225" text-anchor="middle" fill="#4a4f57" font-size="8">I2C + GPIO_D sockets</text>
+    <text x="8" y="80" fill="#4a4f57">BT1</text>
+    <text x="8" y="150" fill="#4a4f57" font-size="8">3.7 V</text>
+    <text x="8" y="160" fill="#4a4f57" font-size="8">LiPo</text>
+    <!-- link -->
+    <text x="220" y="83" text-anchor="middle" fill="#0f7b74" font-size="7.5">UART 3.3 V, 9600 Bd, one-way</text>
+    <!-- switches -->
+    <text x="211" y="95" text-anchor="middle" font-size="8">SW1 inflate</text>
+    <text x="211" y="135" text-anchor="middle" font-size="8">SW2 power</text>
+    <!-- U2 -->
+    <text x="325" y="32" text-anchor="middle" font-weight="600" font-size="10">U2 Arduino UNO R3</text>
+    <text x="284" y="73">D10 (RX)</text>
+    <text x="284" y="193">GND</text>
+    <text x="366" y="93" text-anchor="end">D3</text>
+    <text x="366" y="133" text-anchor="end">D4</text>
+    <text x="366" y="173" text-anchor="end">5V</text>
+    <text x="325" y="225" text-anchor="middle" fill="#4a4f57" font-size="8">uno_switch.ino</text>
+    <!-- net labels -->
+    <g font-size="8" font-weight="600" fill="#a45f00">
+      <text x="412" y="87">PUMP_SIG</text>
+      <text x="412" y="127">VALVE_SIG</text>
+      <text x="412" y="167">+5V_P</text>
+      <text x="622" y="150" text-anchor="end">PUMP_SIG</text>
+      <text x="503" y="211" text-anchor="end">VALVE_SIG</text>
+      <text x="596" y="74" text-anchor="middle">+5V_P</text>
+      <text x="490" y="96">+9V_V</text>
+    </g>
+    <!-- power parts -->
+    <text x="470" y="26" text-anchor="middle" font-size="8">J1 5 V DC</text>
+    <text x="528" y="28" text-anchor="middle" font-size="8">F1 fuse</text>
+    <text x="650" y="89" text-anchor="middle" font-weight="600">M</text>
+    <text x="640" y="114" text-anchor="end" font-size="8">M1 pump</text>
+    <text x="710" y="66" text-anchor="end" font-size="8">D1</text>
+    <text x="650" y="150" text-anchor="middle" font-size="8.5" font-weight="600">Q1</text>
+    <text x="650" y="162" text-anchor="middle" font-size="7.5">IRF520</text>
+    <text x="650" y="173" text-anchor="middle" font-size="7.5">module A1</text>
+    <text x="656" y="140" font-size="7">D</text><text x="656" y="190" font-size="7">S</text><text x="621" y="167" font-size="7" text-anchor="end">G</text>
+    <text x="458" y="183" font-size="8">BT2</text>
+    <text x="458" y="194" font-size="8">9 V PP3</text>
+    <text x="522" y="140" text-anchor="end" font-size="8">L1 valve</text>
+    <text x="522" y="150" text-anchor="end" font-size="8">coil</text>
+    <text x="588" y="136" font-size="8">D2</text>
+    <text x="530" y="210" text-anchor="middle" font-size="8.5" font-weight="600">Q2</text>
+    <text x="530" y="222" text-anchor="middle" font-size="7.5">IRF520</text>
+    <text x="530" y="233" text-anchor="middle" font-size="7.5">module A2</text>
+    <text x="536" y="200" font-size="7">D</text><text x="536" y="250" font-size="7">S</text>
+    <text x="700" y="316" text-anchor="end" font-weight="600">GND (common, breadboard rail)</text>
+  </g>
+
+  <!-- notes -->
+  <line x1="8" y1="332" x2="712" y2="332" stroke="#d5d8de"/>
+  <g font-size="8.6" fill="#4a4f57">
+    <text x="8" y="350"><tspan font-weight="600" fill="#1d1f23">U1 → U2:</tspan> one character about 5 × a second: 0 all off, 1 pump on, 2 valve on. U2 turns both off after 3 s with no character.</text>
+    <text x="8" y="366"><tspan font-weight="600" fill="#1d1f23">+5V_P:</tspan> after F1. Feeds M1 through Q1 and the UNO 5V pin directly (bypasses the UNO regulator; never also power the UNO from USB).</text>
+    <text x="8" y="382"><tspan font-weight="600" fill="#1d1f23">Q1, Q2:</tspan> IRF520 modules (gate resistor and pull-down on board); SIG = G, V− = D, GND screw = S; header VCC not connected.</text>
+    <text x="8" y="398"><tspan font-weight="600" fill="#1d1f23">D1, D2:</tspan> 1N4007 flyback diodes, stripe (cathode) to the + side of the load.  <tspan font-weight="600" fill="#1d1f23">L1:</tspan> FA0520E 3-way valve, 12 V coil run at 9 V.</text>
+    <text x="8" y="414"><tspan font-weight="600" fill="#1d1f23">SW1, SW2:</tspan> pull IO21 / IO32 to GND; internal pull-ups. Tested build: loose wire pairs. Enclosure: 6 × 6 mm tact switches.</text>
+    <text x="8" y="430"><tspan font-weight="600" fill="#1d1f23">F1 rating, J1 adapter current, BT1 capacity:</tspan> see "Values still to record" in section 6.</text>
+  </g>
+</svg>

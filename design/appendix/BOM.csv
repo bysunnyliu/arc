@@ -1,5 +1,5 @@
 Group,Item,Part / spec,Qty,Where it goes,Notes
-Controller electronics,Touch display controller,"Elecrow CrowPanel ESP32 3.5"" HMI (ESP32-WROVER, ILI9488 320 x 480)",1,Front panel,"Runs the screen, reads the pebbles over Bluetooth, decides when to fill and vent. Firmware: controller_crowpanel35_uno_dark.ino"
+Controller electronics,Touch display controller,"Elecrow CrowPanel ESP32 3.5"" HMI (ESP32-WROVER, ILI9488 320 x 480)",1,Front panel,"Runs the screen, reads the pebbles over Bluetooth, decides when to fill and vent. Firmware: controller_crowpanel35_uno_dark_cloud.ino"
 Controller electronics,LiPo battery for the CrowPanel,"3.7 V single-cell LiPo, JST plug for the CrowPanel BAT socket",1,"Rear tray, on its long edge (55 x 12 x 36 mm slot)",Capacity: check the label. Charges only through the CrowPanel USB-C
 Controller electronics,Microcontroller (switching),Arduino UNO R3,1,"Rear tray, bottom left",Only switches the pump (D3) and valve (D4) on commands from the CrowPanel (IO22 -> D10). Firmware: uno_switch.ino
 Controller electronics,MOSFET module,"IRF520 MOSFET driver module (SIG / VCC / GND header, VIN / GND / V+ / V- screws)",2,"Rear tray, on edge (34 x 18 mm on the wall)",One for the pump (5 V) and one for the valve (9 V). Header VCC left empty
