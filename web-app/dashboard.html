@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arc live dashboard</title>
+<style>
+  :root { --ink:#163F33; --ink-2:#3E4F47; --muted:#5A6B63; --line:#E6E9ED; --surface:#F4F6F8; --page:#EEF0EC;
+    --green:#2FA58A; --night:#3B4A8C; --green-d:#1D7A64; --mint:#E6F8EE; --band:#CDEFD9; --night-bg:#EEF1FB; --red:#A33E17; --red-bg:#FDEDE6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 20px; }
+  h1 { font-size:22px; font-weight:500; margin:0; } h2 { font-size:16px; font-weight:500; margin:0 0 4px; }
+  .small { font-size:13px; color:var(--muted); }
+  .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:99px; font-size:13px; background:var(--surface); color:var(--muted); }
+  .pill .dot { width:8px; height:8px; border-radius:50%; background:#B8C1CA; }
+  .pill.live { background:var(--mint); color:var(--green-d); } .pill.live .dot { background:var(--green); }
+  .pill.stale { background:var(--red-bg); color:var(--red); } .pill.stale .dot { background:#E5673A; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+  .tile .num { font-size:28px; font-weight:500; line-height:1.2; }
+  .chart { position:relative; } .chart svg { display:block; width:100%; height:auto; overflow:visible; }
+  .tip { position:absolute; pointer-events:none; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 10px;
+    font-size:13px; box-shadow:0 4px 12px rgba(22,63,51,.08); white-space:nowrap; display:none; }
+  .legend { display:flex; gap:16px; font-size:13px; color:var(--muted); margin-top:6px; flex-wrap:wrap; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:6px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } th, td { text-align:right; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; } th { font-weight:500; color:var(--muted); font-size:13px; }
+  tbody tr:hover { background:var(--surface); }
+  button, select, input { font:inherit; color:inherit; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:10px; padding:7px 14px; cursor:pointer; }
+  .btn:hover { border-color:#C7CED5; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .seg button { border:0; background:#fff; padding:6px 12px; cursor:pointer; } .seg button[aria-pressed="true"] { background:var(--mint); color:var(--green-d); }
+  .setup input { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:10px; }
+  .err { color:var(--red); }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#E4ECE8; --ink-2:#C6D2CC; --muted:#9AABA3; --line:#2B3632; --surface:#1E2724; --page:#121816;
+      --mint:#16362C; --band:#24473B; --night-bg:#1D2340; --night:#8C9BE0; --red:#F09A7A; --red-bg:#3A2019; --green-d:#7BE0A6; }
+    .card, .tile, .btn, .seg button, .tip, .setup input { background:#18201D; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="row">
+    <div><h1>arc live dashboard</h1><div class="small" id="sub">Knee sleeve telemetry, 5-minute rows, US Eastern Time</div></div>
+    <div class="row" style="gap:8px">
+      <select id="device" class="btn" aria-label="Sleeve" hidden></select>
+      <span class="pill" id="live"><span class="dot"></span><span>Connecting…</span></span>
+    </div>
+  </div>
+
+  <section class="card setup" id="setup" hidden>
+    <h2>Connect the archive</h2>
+    <p class="small">Paste the Apps Script web app URL (ends in /exec). It is saved in this browser only.</p>
+    <div class="row" style="flex-wrap:nowrap"><input id="src" type="url" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn" id="go">Open</button></div>
+  </section>
+
+  <p class="err" id="err" hidden></p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <div class="row">
+      <div><h2>Knee angle</h2><div class="small">Average of each 5 minutes, band = lowest to highest</div></div>
+      <div class="row" style="gap:8px">
+        <div class="seg" id="range"><button data-h="6">6 h</button><button data-h="24" aria-pressed="true">24 h</button><button data-h="48">48 h</button></div>
+        <select id="day" class="btn" aria-label="Show a past day"><option value="">Live</option></select>
+      </div>
+    </div>
+    <div class="chart" id="knee"></div>
+    <div class="legend"><span><span class="sw" style="background:var(--green)"></span>Knee angle (°)</span><span><span class="sw" style="background:var(--night-bg);border:1px solid var(--line)"></span>Night 22:00–06:00</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Moves per hour</h2><div class="small">Counted by the sleeve's movement rule</div>
+    <div class="chart" id="moves"></div>
+  </section>
+
+  <section class="card">
+    <h2>Moves per day</h2><div class="small">Every day in the archive · night = 22:00–06:00</div>
+    <div class="chart" id="daymoves"></div>
+    <div class="legend"><span><span class="sw" style="background:var(--green)"></span>Day moves</span><span><span class="sw" style="background:var(--night)"></span>Night moves</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Highest knee bend per day</h2><div class="small">Usually reached in a calf-cushion stretch · a falling line = the knee bends less</div>
+    <div class="chart" id="dayknee"></div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div><h2>Telemetry archive</h2><div class="small">Every day in the Google Sheet, newest first · click a day to open it</div></div>
+      <button class="btn" id="csv">Download all rows (CSV)</button>
+    </div>
+    <div style="overflow-x:auto"><table id="days"><thead><tr><th>Day (ET)</th><th>Hours recorded</th><th>Moves</th><th>Night moves</th><th>Knee avg (°)</th><th>Knee range (°)</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <p class="small" id="foot"></p>
+</main>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

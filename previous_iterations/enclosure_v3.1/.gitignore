@@ -1,0 +1,5 @@
+__pycache__/
+# the generator writes these next to itself; the checked copies are in ../print_files and ../assembly
+generator/print/
+generator/assembly/
+*.rhl

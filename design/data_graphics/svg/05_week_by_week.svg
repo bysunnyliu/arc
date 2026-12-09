@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1696" height="504" viewBox="0 0 1696 504" fill="none">
+<g id="Week_by_week">
+<rect id="Card" x="0.5" y="0.5" width="1695" height="503" rx="28" fill="#FFFFFF" fill-opacity="0.86" stroke="#163F33" stroke-opacity="0.08"/>
+<g id="Chart" transform="translate(48 48)">
+<g id="Title">
+<text x="0" y="32" font-family="General Sans" font-size="28" fill="#163F33">Week by week</text>
+</g>
+<g id="Header">
+<text x="20" y="116" font-family="General Sans" font-size="18" fill="#5C7970">Week</text>
+<text x="573.93" y="116" font-family="General Sans" font-size="18" fill="#5C7970">Days</text>
+<text x="710.47" y="92" font-family="General Sans" font-size="18" fill="#5C7970">Own moves</text>
+<text x="747.09" y="116" font-family="General Sans" font-size="18" fill="#5C7970">per day</text>
+<text x="883.86" y="92" font-family="General Sans" font-size="18" fill="#5C7970">Helped moves</text>
+<text x="940.42" y="116" font-family="General Sans" font-size="18" fill="#5C7970">per day</text>
+<text x="1094.03" y="92" font-family="General Sans" font-size="18" fill="#5C7970">Night wakes</text>
+<text x="1120.85" y="116" font-family="General Sans" font-size="18" fill="#5C7970">per night</text>
+<text x="1298.61" y="92" font-family="General Sans" font-size="18" fill="#5C7970">Awake min</text>
+<text x="1314.18" y="116" font-family="General Sans" font-size="18" fill="#5C7970">per night</text>
+<text x="1479.38" y="92" font-family="General Sans" font-size="18" fill="#5C7970">Bend gained</text>
+<text x="1490.27" y="116" font-family="General Sans" font-size="18" fill="#5C7970">per stretch</text>
+<line x1="0" y1="144" x2="1600" y2="144" stroke="#163F33" stroke-opacity="0.32" stroke-width="1"/>
+</g>
+<g id="Rows">
+<g id="Week_1_Nov_8–14">
+<line x1="0" y1="208" x2="1600" y2="208" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<text x="20" y="185" font-family="General Sans" font-size="24" fill="#163F33">Week 1</text>
+<text x="105.98" y="185" font-family="General Sans" font-size="20" fill="#5C7970">Nov 8–14</text>
+<text x="601.67" y="185" font-family="General Sans" font-size="24" fill="#163F33">7</text>
+<text x="774.55" y="185" font-family="General Sans" font-size="24" fill="#163F33">5.4</text>
+<text x="966.88" y="185" font-family="General Sans" font-size="24" fill="#163F33">3.0</text>
+<text x="1167.99" y="185" font-family="General Sans" font-size="24" fill="#163F33">1.9</text>
+<text x="1340.44" y="185" font-family="General Sans" font-size="24" fill="#163F33">34.3</text>
+<text x="1524.82" y="185" font-family="General Sans" font-size="24" fill="#163F33">25.5°</text>
+</g>
+<g id="Week_2_Nov_15–21">
+<line x1="0" y1="272" x2="1600" y2="272" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<text x="20" y="249" font-family="General Sans" font-size="24" fill="#163F33">Week 2</text>
+<text x="110.9" y="249" font-family="General Sans" font-size="20" fill="#5C7970">Nov 15–21</text>
+<text x="601.67" y="249" font-family="General Sans" font-size="24" fill="#163F33">7</text>
+<text x="774.29" y="249" font-family="General Sans" font-size="24" fill="#163F33">5.0</text>
+<text x="966.88" y="249" font-family="General Sans" font-size="24" fill="#163F33">3.0</text>
+<text x="1166.57" y="249" font-family="General Sans" font-size="24" fill="#163F33">1.4</text>
+<text x="1345.22" y="249" font-family="General Sans" font-size="24" fill="#163F33">25.7</text>
+<text x="1525.4" y="249" font-family="General Sans" font-size="24" fill="#163F33">24.2°</text>
+</g>
+<g id="Week_3_Nov_22–28">
+<line x1="0" y1="336" x2="1600" y2="336" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<text x="20" y="313" font-family="General Sans" font-size="24" fill="#163F33">Week 3</text>
+<text x="112.36" y="313" font-family="General Sans" font-size="20" fill="#5C7970">Nov 22–28</text>
+<text x="601.67" y="313" font-family="General Sans" font-size="24" fill="#163F33">7</text>
+<text x="775.97" y="313" font-family="General Sans" font-size="24" fill="#163F33">5.9</text>
+<text x="974.92" y="313" font-family="General Sans" font-size="24" fill="#163F33">2.1</text>
+<text x="1166.43" y="313" font-family="General Sans" font-size="24" fill="#163F33">1.3</text>
+<text x="1347.64" y="313" font-family="General Sans" font-size="24" fill="#163F33">21.4</text>
+<text x="1531.02" y="313" font-family="General Sans" font-size="24" fill="#163F33">25.1°</text>
+</g>
+<g id="Week_4_Nov_29–Dec_4">
+<rect x="0" y="336" width="1600" height="64" rx="12" fill="#7BE0A6" fill-opacity="0.18"/>
+<text x="20" y="377" font-family="General Sans" font-size="24" fill="#163F33">Week 4</text>
+<text x="112.1" y="377" font-family="General Sans" font-size="20" fill="#5C7970">Nov 29–Dec 4</text>
+<text x="600.25" y="377" font-family="General Sans" font-size="24" fill="#163F33">6</text>
+<text x="774.34" y="377" font-family="General Sans" font-size="24" fill="#163F33">3.5</text>
+<text x="967.62" y="377" font-family="General Sans" font-size="24" fill="#163F33">5.0</text>
+<text x="1163.41" y="377" font-family="General Sans" font-size="24" fill="#163F33">3.7</text>
+<text x="1340.42" y="377" font-family="General Sans" font-size="24" fill="#163F33">60.0</text>
+<text x="1528.23" y="377" font-family="General Sans" font-size="24" fill="#163F33">18.3°</text>
+</g>
+</g>
+</g>
+</g>
+</svg>
