@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="258" viewBox="0 0 1600 258" fill="none">
+<g id="Stat_tiles">
+<g id="Tiles">
+<g id="Own_moves_per_day">
+<rect x="0" y="0" width="382" height="214" rx="20" fill="#FFFFFF" fill-opacity="0.78" stroke="#163F33" stroke-opacity="0.1"/>
+<text x="28" y="50" font-family="General Sans" font-size="20" fill="#5C7970">Own moves per day</text>
+<text x="28" y="136" font-family="Feature Deck" font-size="76" fill="#163F33">4.1</text>
+<rect x="28" y="158" width="77.23" height="34" rx="17" fill="#FFB547" fill-opacity="0.34"/>
+<path d="M42 171L47 179L52 171Z" fill="#163F33"/>
+<text x="60" y="181" font-family="General Sans" font-size="18" fill="#163F33">−1.2</text>
+<text x="117.23" y="181" font-family="General Sans" font-size="18" fill="#5C7970">vs baseline 5.3</text>
+</g>
+<g id="Share_of_moves_with_help">
+<rect x="406" y="0" width="382" height="214" rx="20" fill="#FFFFFF" fill-opacity="0.78" stroke="#163F33" stroke-opacity="0.1"/>
+<text x="434" y="50" font-family="General Sans" font-size="20" fill="#5C7970">Share of moves with help</text>
+<text x="434" y="136" font-family="Feature Deck" font-size="76" fill="#163F33">53%</text>
+<rect x="434" y="158" width="103.67" height="34" rx="17" fill="#FFB547" fill-opacity="0.34"/>
+<path d="M448 179L453 171L458 179Z" fill="#163F33"/>
+<text x="466" y="181" font-family="General Sans" font-size="18" fill="#163F33">+19 pts</text>
+<text x="549.67" y="181" font-family="General Sans" font-size="18" fill="#5C7970">vs baseline 34%</text>
+</g>
+<g id="Night_wakes_per_night">
+<rect x="812" y="0" width="382" height="214" rx="20" fill="#FFFFFF" fill-opacity="0.78" stroke="#163F33" stroke-opacity="0.1"/>
+<text x="840" y="50" font-family="General Sans" font-size="20" fill="#5C7970">Night wakes per night</text>
+<text x="840" y="136" font-family="Feature Deck" font-size="76" fill="#163F33">3.3</text>
+<rect x="840" y="158" width="75.75" height="34" rx="17" fill="#FFB547" fill-opacity="0.34"/>
+<path d="M854 179L859 171L864 179Z" fill="#163F33"/>
+<text x="872" y="181" font-family="General Sans" font-size="18" fill="#163F33">+1.7</text>
+<text x="927.75" y="181" font-family="General Sans" font-size="18" fill="#5C7970">vs baseline 1.6</text>
+</g>
+<g id="Knee_bend_gained_per_stretch">
+<rect x="1218" y="0" width="382" height="214" rx="20" fill="#FFFFFF" fill-opacity="0.78" stroke="#163F33" stroke-opacity="0.1"/>
+<text x="1246" y="50" font-family="General Sans" font-size="20" fill="#5C7970">Knee bend gained per stretch</text>
+<text x="1246" y="136" font-family="Feature Deck" font-size="76" fill="#163F33">19.4°</text>
+<rect x="1246" y="158" width="90.06" height="34" rx="17" fill="#FFB547" fill-opacity="0.34"/>
+<path d="M1260 171L1265 179L1270 171Z" fill="#163F33"/>
+<text x="1278" y="181" font-family="General Sans" font-size="18" fill="#163F33">−5.5°</text>
+<text x="1348.06" y="181" font-family="General Sans" font-size="18" fill="#5C7970">vs baseline 24.9°</text>
+</g>
+</g>
+<g id="Note">
+<text x="0" y="250" font-family="General Sans" font-size="16" fill="#7F958F">Last 7 days (Nov 28–Dec 4) vs baseline (Nov 8–27). Daily averages.</text>
+</g>
+</g>
+</svg>

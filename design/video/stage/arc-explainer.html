@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en" data-format="16x9">
+<head>
+<meta charset="utf-8">
+<title>arc · explainer stage</title>
+<!--
+  The arc explainer for the final presentation (16:9, ~58 s, on-screen text, no voice).
+  Every frame is window.seek(t): no CSS animations, timers or rAF state. See video/SKILL.md.
+  Draft 3, 2026-12-05 (drafts 1 and 2 kept beside this file). From the user's storyboard:
+  white opening, centred General Sans, a thin "journey" line with a dot that tangles at contractures,
+  two siblings texting (iMessage gray + blue, then typing dots), colour comes in with arc.
+  window.CUES lists the sound effects (typing, sent, received) for the mix.
+  Open with ?dev for a scrubber (Chrome with --allow-file-access-from-files).
+-->
+<script src="assets/data/brand.js"></script>
+<style>
+  @font-face{font-family:'ArcText';src:local('GeneralSans-Regular'),local('General Sans Regular'),local('General Sans');font-weight:400}
+  :root{--forest:#163F33;--mint:#7BE0A6;--teal:#2FA58A;--blue:#3466D6;--sun:#FFB547;--linen:#F1EDE4}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0b0b0b;overflow:hidden}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#fff;font-family:'ArcText',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+  .fill{position:absolute;inset:0}
+  .blob{position:absolute;border-radius:50%}
+  .scene{position:absolute;inset:0;opacity:0}
+  svg{position:absolute;left:0;top:0;overflow:visible}
+  .t{position:absolute;left:0;width:1920px;text-align:center;font-family:'ArcText',sans-serif;font-weight:400;margin:0}
+  .main{font-size:72px;line-height:1.24;color:var(--teal)}
+  .head{font-size:62px;line-height:1.2;color:var(--teal)}
+  .ln{display:block;will-change:transform,opacity}
+  svg.lg{position:static;display:inline-block;vertical-align:baseline;overflow:visible}
+  .card{position:absolute;overflow:hidden;border-radius:28px;box-shadow:0 30px 80px rgba(22,63,51,.18),0 4px 14px rgba(22,63,51,.08);background:#e9e4da}
+  .card img{position:absolute;display:block}
+  canvas{position:absolute;display:block}
+  /* iMessage-style bubbles, centred under the main text */
+  .bubble{position:absolute;top:806px;left:960px;width:max-content;white-space:nowrap;padding:17px 30px 19px;border-radius:44px;font:400 42px/1.22 -apple-system,'SF Pro Text',system-ui,sans-serif;letter-spacing:-.01em;opacity:0;filter:drop-shadow(0 6px 14px rgba(22,40,34,.11)) drop-shadow(0 1px 2px rgba(22,40,34,.08))}
+  .bubble.in{background:#E9E9EB;color:#000;transform-origin:50% 100%}
+  .bubble.out{background:#0A84FF;color:#fff;transform-origin:50% 100%}
+  .bubble .tail{position:absolute;top:auto;left:auto;bottom:0;width:30px;height:34px;overflow:visible}
+  .bubble.in .tail{left:-9px}
+  .bubble.out .tail{right:-9px;transform:scaleX(-1)}
+  .dots{display:flex;gap:12px;padding:30px 30px 31px}
+  .dots i{width:18px;height:18px;border-radius:50%;background:#8E8E93;display:block}
+  .grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.25}
+  #dev{position:fixed;left:16px;right:16px;bottom:12px;z-index:9;display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- background: white until arc, then the brand-v2 colours come in and change at every scene -->
+  <div id="bg" class="fill"></div>
+
+  <!-- the user's journey line (thin, with a dot) across the opening -->
+  <svg id="journey" width="1920" height="1080"></svg>
+
+  <!-- OPENING (white, lowercase, centred) -->
+  <div class="scene" id="s1">
+    <p class="t main" style="top:160px"><span class="ln">1 in 6</span><span class="ln">older adults are bedbound in</span><span class="ln">their last year of life.</span></p>
+  </div>
+  <div class="scene" id="s2">
+    <p class="t main" id="s2text" style="top:180px"><span class="ln">Prolonged immobility can lead to<br>complications such as joint contractures.</span></p>
+  </div>
+  <div class="scene" id="s3">
+    <p class="t main" style="top:190px"><span class="ln">It’s hard to reverse.</span></p>
+  </div>
+  <div class="scene" id="s4">
+    <p class="t main" style="top:180px"><span class="ln">Today, prevention depends entirely</span><span class="ln">on care providers.</span></p>
+  </div>
+
+  <!-- the siblings' messages -->
+  <div id="chat">
+    <div class="bubble in" id="m1" style="top:491px">Hey! Have you checked in on<br>how dad’s doing?<svg class="tail" viewBox="0 0 30 34"><path d="M30 0 V20 C30 28 26 32 14 34 C6 34 2 33 0 32 C10 30 16 22 16 8 V0 Z" fill="#E9E9EB"/></svg></div>
+    <div class="bubble out" id="m2" style="top:491px">The nurse said he’s doing well,<br>but something seemed off with his knee<svg class="tail" viewBox="0 0 30 34"><path d="M30 0 V20 C30 28 26 32 14 34 C6 34 2 33 0 32 C10 30 16 22 16 8 V0 Z" fill="#0A84FF"/></svg></div>
+    <div class="bubble in" id="m3" style="top:517px">Let me call the nurse<svg class="tail" viewBox="0 0 30 34"><path d="M30 0 V20 C30 28 26 32 14 34 C6 34 2 33 0 32 C10 30 16 22 16 8 V0 Z" fill="#E9E9EB"/></svg></div>
+    <div class="bubble in" id="m4" data-thread="1" style="top:455px">I called the nurse but<br>he isn’t responding<svg class="tail" viewBox="0 0 30 34"><path d="M30 0 V20 C30 28 26 32 14 34 C6 34 2 33 0 32 C10 30 16 22 16 8 V0 Z" fill="#E9E9EB"/></svg></div>
+    <div class="bubble in" id="m5" data-thread="1" style="top:607px;padding:0"><div class="dots"><i></i><i></i><i></i></div><svg class="tail" viewBox="0 0 30 34"><path d="M30 0 V20 C30 28 26 32 14 34 C6 34 2 33 0 32 C10 30 16 22 16 8 V0 Z" fill="#E9E9EB"/></svg></div>
+    <div class="bubble out" id="m6" style="top:596px">Going over to visit dad, thnx!<svg class="tail" viewBox="0 0 30 34"><path d="M30 0 V20 C30 28 26 32 14 34 C6 34 2 33 0 32 C10 30 16 22 16 8 V0 Z" fill="#0A84FF"/></svg></div>
+  </div>
+
+  <!-- ARC (colour, centred General Sans, sentence case) -->
+  <div class="scene" id="s5">
+    <svg id="s5svg" width="1920" height="1080"></svg>
+    <div class="t" style="top:0;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;filter:drop-shadow(0 4px 30px rgba(22,63,51,.22))">
+      <svg class="lg ln" data-logo style="height:96px;width:270px"></svg>
+      <span class="ln" style="font-size:92px;line-height:1.1;margin-top:24px">changes this.</span>
+    </div>
+  </div>
+
+  <div class="scene" id="s6">
+    <div class="t main" style="top:0;height:1080px;display:flex;align-items:center;justify-content:center;font-size:76px">
+      <span class="ln" id="p6a"><svg class="lg" data-logo style="height:.6em;width:1.685em;margin-right:.26em"></svg>monitors</span>
+      <canvas id="pbl" width="496" height="560" style="position:static;width:230px;height:260px;margin:0 26px 0 34px"></canvas>
+      <span class="ln" id="p6b">at‑risk joints continuously.</span>
+    </div>
+  </div>
+
+  <div class="scene" id="s7">
+    <svg id="s7svg" width="1920" height="1080"></svg>
+    <p class="t main" id="s7a" style="top:262px"><span class="ln">After two hours</span></p>
+    <p class="t main" id="s7b" style="top:806px"><span class="ln">without movement…</span></p>
+  </div>
+
+  <div class="scene" id="s8">
+    <canvas id="s8cv" width="1920" height="1080" style="left:0;top:0;width:1920px;height:1080px"></canvas>
+    <div class="fill" style="background:radial-gradient(ellipse 48% 24% at 50% 50%,rgba(10,25,21,.42),rgba(10,25,21,0))"></div>
+    <p class="t head" style="top:0;height:1080px;display:flex;align-items:center;justify-content:center;color:#fff;text-shadow:0 2px 28px rgba(0,0,0,.4)"><span class="ln" style="line-height:1.25">Cushions passively flex the joint,<br>then let it rest.</span></p>
+  </div>
+
+  <div class="scene" id="s9">
+    <p class="t head" id="s9text" style="left:170px;width:760px;top:0;height:1080px;display:flex;align-items:center;text-align:left;font-size:70px"><span class="ln">Caregivers see how it’s moving, day and night.</span></p>
+    <canvas id="s9cv" width="1200" height="2040" style="left:1050px;top:44px;width:582px;height:990px"></canvas>
+  </div>
+
+  <div class="scene" id="s11">
+    <svg id="s11svg" width="1920" height="1080"></svg>
+    <p class="t main" style="top:330px"><span class="ln">So families can rest easy seeing</span><span class="ln">their loved one’s mobility care.</span></p>
+  </div>
+
+  <div class="scene" id="s10">
+    <svg id="s10svg" width="1920" height="1080"></svg>
+    <div class="t" style="top:0;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--teal)">
+      <svg class="lg ln" data-logo style="height:108px;width:303px"></svg>
+      <span class="ln" style="font-size:70px;line-height:1.1;margin-top:38px">Movement, made visible.</span>
+    </div>
+  </div>
+
+  <svg class="grain" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+    <filter id="noise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="1920" height="1080" filter="url(#noise)"/>
+  </svg>
+</div>
+<input id="dev" type="range" min="0" max="60" step="0.01" value="0">
+
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const set = (n, attrs) => { for (const k in attrs) n.setAttribute(k, attrs[k]); };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const cubicOut = (u) => 1 - Math.pow(1 - u, 3);
+const cubicInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const backOut = (u, s = 1.4) => (u <= 0 ? 0 : u >= 1 ? 1 : 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2));
+const TAU = Math.PI * 2;
+const C = { forest: '#163F33', mint: '#7BE0A6', teal: '#2FA58A', blue: '#3466D6', sun: '#FFB547', linen: '#F1EDE4' };
+const THIN = 2.4;   // every line graphic is thin, like the knee lens
+
+document.querySelectorAll('svg[data-logo]').forEach((s) => {
+  s.setAttribute('viewBox', BRAND.logoViewBox.join(' '));
+  BRAND.logo.forEach((d) => el('path', { d, fill: 'currentColor' }, s));
+});
+
+// ---------- timeline ----------
+const SCENES = [
+  { id: 's1', in: 0.0, out: 7.4, copy: '1 in 6 / older adults are bedbound in / their last year of life' },
+  { id: 's2', in: 7.4, out: 14.6, copy: 'Prolonged immobility can lead to / complications such as joint contractures.' },
+  { id: 's3', in: 14.6, out: 19.6, copy: 'it’s hard to reverse' },
+  { id: 's4', in: 19.6, out: 26.6, copy: 'today, prevention depends entirely on care providers' },
+  { id: 's5', in: 26.6, out: 29.8, copy: '[arc logo] changes this.' },
+  { id: 's6', in: 29.8, out: 35.3, copy: '[arc logo] monitors [floating pebble] at risk joints continuously' },
+  { id: 's7', in: 35.3, out: 39.8, copy: 'after two hours [dial] without movement…' },
+  { id: 's8', in: 39.8, out: 46.8, copy: 'Cushions passively flex the joint, / then let it rest.' },
+  { id: 's9', in: 46.8, out: 52.8, copy: 'Caregivers see how it’s moving, day and night.' },
+  { id: 's11', in: 52.8, out: 57.4, copy: 'so families can rest easy seeing / their loved one’s mobility care.' },
+  { id: 's10', in: 57.4, out: 61.0, copy: '[arc logo] Movement, made visible.' },
+];
+// the siblings' thread
+const MSG = [
+  { id: 'm1', side: 'in', type: [2.6, 3.7], at: 3.8, gone: 7.3 },
+  { id: 'm2', side: 'out', type: [8.7, 9.9], at: 10.0, gone: 14.5 },
+  { id: 'm3', side: 'in', type: [15.6, 16.6], at: 16.7, gone: 19.5 },
+  { id: 'm4', side: 'in', type: [20.5, 21.7], at: 21.8, gone: 26.6, fade: 0.25 },
+  { id: 'm5', side: 'in', at: 23.5, gone: 26.6, fade: 0.25, dots: true },   // leaves with everything else
+  { id: 'm6', side: 'out', type: [53.7, 54.7], at: 54.8, gone: 57.3 },   // the thread's ending, under "So families can rest easy…"
+];
+window.SCENES = SCENES.map(({ id, in: i, out, copy }) => ({ id, in: i, out, copy }));
+window.DUR = SCENES.at(-1).out;
+window.STILLS = SCENES.map((s) => ({ name: s.id, t: +(s.in + (s.out - s.in) * 0.75).toFixed(2) }));
+window.CUES = [
+  ...MSG.filter((m) => m.type).map((m) => ({ type: 'typing', t0: m.type[0], t1: m.type[1] })),
+  ...MSG.filter((m) => !m.dots).map((m) => ({ type: m.side === 'out' ? 'sent' : 'received', t: m.at })),
+];
+const S = Object.fromEntries(SCENES.map((s) => [s.id, s]));
+const sceneAlpha = (s, t) => {
+  const first = s === SCENES[0], last = s === SCENES.at(-1);
+  const fi = first ? 1 : cubicInOut(ramp(t, s.in - 0.25, s.in + 0.25));
+  const fo = last ? 1 : 1 - cubicInOut(ramp(t, s.out - 0.25, s.out + 0.25));
+  return Math.min(fi, fo);
+};
+const local = (s, t) => Math.max(0, t - s.in);
+const lineIn = (n, lt, start) => { const u = cubicOut(ramp(lt, start, start + 0.8)); n.style.opacity = u; n.style.transform = `translateY(${(1 - u) * 30}px)`; };
+const textIn = (root, lt, start = 0.15) => root.querySelectorAll('.ln').forEach((n, k) => lineIn(n, lt, start + k * 0.14));
+
+// ---------- background ----------
+const BLUE = [52, 102, 214], BLUE2 = [78, 130, 226], SKY = [150, 190, 240], MINT = [123, 224, 166], MINT2 = [110, 221, 160],
+  TEAL = [47, 165, 138], TEAL2 = [36, 158, 126], GREEN = [64, 190, 144], PALE = [140, 228, 178], PEACH = [255, 204, 168],
+  WARM = [255, 214, 182], AMBER = [255, 176, 118], WHITE = [255, 250, 244];
+const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const P = (ang, stops, blobs) => ({ ang, stops: stops.map(([c, p]) => [hx(c), p]), blobs });
+const LIGHT = P(168, [['#FCFEFD', 0], ['#F3FAF6', 0.48], ['#F3FAF6', 0.5], ['#E4F2EA', 1]], [
+  [390, 150, 650, 410, BLUE2, 0.62, 70], [305, 780, 625, 450, MINT2, 0.95, 60], [610, 950, 550, 310, TEAL2, 0.6, 80],
+  [975, 540, 645, 290, TEAL2, 0.95, 34], [1590, 540, 300, 300, PEACH, 0.72, 48], [960, 540, 730, 390, PALE, 0.6, 60], [1590, 540, 90, 90, WHITE, 1, 8]]);
+// white: the same masses, pushed out past the edges and invisible, so at arc they flow in
+const WHITEP = P(168, [['#FFFFFF', 0], ['#FFFFFF', 0.48], ['#FFFFFF', 0.5], ['#FFFFFF', 1]], LIGHT.blobs.map(([x, y, rx, ry, c, a, b]) => {
+  const dx = x - 960, dy = y - 540, k = 1.9; return [960 + dx * k, 540 + dy * k, rx * 0.6, ry * 0.6, c, 0, b];
+}));
+const PAL = {
+  s1: WHITEP, s2: WHITEP, s3: WHITEP, s4: WHITEP, s5: LIGHT,
+  // second half: light, with more visible colour than draft 5
+  s6: P(165, [['#FDFEFD', 0], ['#F4FBF7', 0.5], ['#EEF8F2', 0.52], ['#E4F4EA', 1]], [
+    [1700, 120, 640, 400, SKY, 0.34, 85], [180, 900, 780, 480, MINT, 0.5, 85], [1650, 980, 720, 380, MINT2, 0.36, 85],
+    [300, 180, 520, 340, PEACH, 0.26, 85], [960, 560, 560, 320, PALE, 0.22, 85], [1000, 60, 720, 240, WARM, 0.2, 85], [960, 540, 60, 60, WHITE, 0, 8]]),
+  s7: P(150, [['#FEFDFB', 0], ['#FAF6EF', 0.5], ['#F6F2EA', 0.52], ['#E9F4EC', 1]], [
+    [200, 140, 620, 400, BLUE2, 0.28, 85], [160, 960, 720, 440, MINT2, 0.44, 85], [1600, 1000, 720, 340, TEAL2, 0.22, 85],
+    [1700, 200, 580, 480, PEACH, 0.42, 85], [960, 600, 480, 300, PALE, 0.16, 85], [1100, 90, 640, 240, WARM, 0.28, 85], [960, 540, 60, 60, WHITE, 0, 8]]),
+  s8: P(160, [['#FDFEFD', 0], ['#F2F9F5', 0.5], ['#F2F9F5', 0.52], ['#E5F3EB', 1]], [
+    [200, 120, 620, 400, SKY, 0.3, 85], [1400, 820, 900, 520, MINT, 0.4, 85], [600, 1000, 720, 320, MINT2, 0.32, 85],
+    [1700, 200, 420, 380, PEACH, 0.26, 85], [960, 540, 520, 300, PALE, 0.16, 85], [1300, 300, 620, 320, PALE, 0.2, 85], [960, 540, 60, 60, WHITE, 0, 8]]),
+  s9: (lt) => { const k = cubicInOut(ramp(lt, 0.8, 5.4));   // day to dusk, still light
+    return P(165, [['#FDFEFD', 0], ['#F3F8F7', 0.5], ['#F0F5F6', 0.52], ['#E4EFEE', 1]], [
+      [lerp(240, 420, k), 140, 640, 400, BLUE2, lerp(0.22, 0.42, k), 85], [lerp(300, 200, k), 920, 820, 440, MINT2, lerp(0.46, 0.24, k), 85], [1600, 940, 720, 420, TEAL, lerp(0.16, 0.3, k), 85],
+      [1650, 260, 520, 380, PEACH, lerp(0.34, 0.12, k), 85], [960, 120, 820, 320, BLUE, lerp(0.04, 0.26, k), 85], [960, 540, 520, 300, PALE, 0.14, 85], [960, 540, 60, 60, WHITE, 0, 8]]); },
+  s11: P(160, [['#FEFDFB', 0], ['#FBF6EE', 0.5], ['#F7F2E9', 0.52], ['#EAF5EE', 1]], [
+    [1600, 160, 640, 420, PEACH, 0.44, 85], [240, 940, 800, 460, MINT, 0.42, 85], [300, 160, 560, 360, WARM, 0.32, 85],
+    [1600, 980, 640, 360, MINT2, 0.3, 85], [960, 560, 560, 320, PALE, 0.16, 85], [960, 80, 700, 240, SKY, 0.16, 85], [960, 540, 60, 60, WHITE, 0, 8]]),
+  s10: P(160, [['#FDFEFD', 0], ['#F4FAF6', 0.5], ['#F4FAF6', 0.52], ['#E5F4EA', 1]], [
+    [200, 1000, 720, 420, MINT, 0.44, 85], [1600, 920, 620, 420, TEAL2, 0.22, 85], [300, 100, 520, 320, SKY, 0.26, 85],
+    [1650, 160, 520, 380, PEACH, 0.3, 85], [960, 540, 520, 300, PALE, 0.16, 85], [960, 540, 400, 300, PALE, 0.0, 85], [960, 540, 60, 60, WHITE, 0, 8]]),
+};
+const palOf = (i, t) => { const p = PAL[SCENES[i].id]; return typeof p === 'function' ? p(local(SCENES[i], t)) : p; };
+const mixPal = (A, B, u) => ({
+  ang: lerp(A.ang, B.ang, u),
+  stops: A.stops.map(([c, p], k) => [c.map((v, j) => lerp(v, B.stops[k][0][j], u)), lerp(p, B.stops[k][1], u)]),
+  blobs: A.blobs.map((a, k) => { const b = B.blobs[k]; return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u), a[4].map((v, j) => lerp(v, b[4][j], u)), lerp(a[5], b[5], u), lerp(a[6], b[6], u)]; }),
+});
+// morph window either side of each cut; the colour arriving with arc takes longer
+const MORPH = (i) => (SCENES[i + 1] && SCENES[i + 1].id === 's5' ? [0.3, 1.9] : [0.8, 0.8]);
+const palAt = (t) => {
+  for (let i = 0; i < SCENES.length; i++) {
+    const s = SCENES[i];
+    if (t < s.out || i === SCENES.length - 1) {
+      if (i < SCENES.length - 1) { const [a, b] = MORPH(i); if (t > s.out - a) return mixPal(palOf(i, t), palOf(i + 1, t), cubicInOut(ramp(t, s.out - a, s.out + b))); }
+      if (i > 0) { const [a, b] = MORPH(i - 1); if (t < s.in + b) return mixPal(palOf(i - 1, t), palOf(i, t), cubicInOut(ramp(t, s.in - a, s.in + b))); }
+      return palOf(i, t);
+    }
+  }
+};
+const bg = $('#bg');
+const blobs = LIGHT.blobs.map(() => { const d = document.createElement('div'); d.className = 'blob'; bg.appendChild(d); return d; });
+const rgba = (c, a) => `rgba(${c.map((v) => Math.round(v)).join(',')},${a.toFixed(3)})`;
+const drawBg = (t) => {
+  const p = palAt(t);
+  bg.style.background = `linear-gradient(${p.ang.toFixed(1)}deg,${p.stops.map(([c, s]) => `${rgba(c, 1)} ${(s * 100).toFixed(1)}%`).join(',')})`;
+  p.blobs.forEach(([cx, cy, rx, ry, c, a, blur], k) => {
+    const ph = (k * 0.618) % 1, per = 11 + (k % 4) * 3.5, amp = k === 6 ? 2 : 26 + (k % 3) * 18, ang = TAU * (t * 0.9 / per + ph);
+    Object.assign(blobs[k].style, {
+      left: `${(cx - rx).toFixed(1)}px`, top: `${(cy - ry).toFixed(1)}px`, width: `${(2 * rx).toFixed(1)}px`, height: `${(2 * ry).toFixed(1)}px`,
+      background: `radial-gradient(closest-side,${rgba(c, a)},${rgba(c, a * 0.42)} 55%,${rgba(c, 0)})`, filter: `blur(${blur.toFixed(1)}px)`, opacity: a > 0.002 ? 1 : 0,
+      transform: `translate(${(Math.sin(ang) * amp).toFixed(1)}px,${(Math.cos(ang * 0.83) * amp * 0.6).toFixed(1)}px) scale(${(1 + 0.05 * Math.sin(ang * 0.6)).toFixed(4)})`,
+    });
+  });
+};
+
+// ---------- shared ----------
+const defs = (svg) => { const d = el('defs', {}, svg); const f = el('filter', { id: `soft-${svg.id}`, x: '-100%', y: '-100%', width: '300%', height: '300%' }, d); el('feGaussianBlur', { stdDeviation: 6 }, f); return d; };
+const polyD = (pts, n) => { let d = ''; for (let i = 0; i < n; i++) d += `${i ? 'L' : 'M'}${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`; return d; };
+const cumLen = (pts) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return L; };
+const headAt = (pts, L, len) => { // index + exact point at a given length along the polyline
+  let i = 1; while (i < L.length - 1 && L[i] < len) i++;
+  const u = clamp((len - L[i - 1]) / ((L[i] - L[i - 1]) || 1));
+  return { n: i, p: [lerp(pts[i - 1][0], pts[i][0], u), lerp(pts[i - 1][1], pts[i][1], u)] };
+};
+
+// ---------- the journey line ----------
+const journey = (() => {
+  const svg = $('#journey'); defs(svg);
+  const mk = () => ({ path: el('path', { fill: 'none', stroke: C.mint, 'stroke-width': THIN, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg) });
+  // S1: lively loops that slope downward and suddenly taper into a flat line
+  const A = [];
+  { const P0 = [-140, 40], Pc = [360, 800], P1 = [800, 780], N = 1600, LOOPS = 5.2;
+    for (let i = 0; i <= N; i++) { const u = i / N, w = 1 - u;
+      const bx = w * w * P0[0] + 2 * w * u * Pc[0] + u * u * P1[0], by = w * w * P0[1] + 2 * w * u * Pc[1] + u * u * P1[1];
+      const r = 125 * Math.pow(w, 1.15), th = TAU * LOOPS * u;
+      A.push([bx - r * Math.sin(th), by - r * (1 - Math.cos(th)) * 0.85]); }
+    for (let x = 810; x <= 2000; x += 10) A.push([x, 780]); }
+  const LA = cumLen(A);
+  // S2: in from the left, into a dense ball of yarn (contractures), then the thread keeps going while the ball unravels
+  const B = []; for (let x = -40; x <= 560; x += 10) B.push([x, 780]);
+  { const C0 = [560, 780], C1 = [770, 880], N = 30; for (let i = 1; i <= N; i++) { const u = i / N; B.push([lerp(C0[0], C1[0], u), lerp(C0[1], C1[1], cubicInOut(u)) - 30 * Math.sin(u * Math.PI)]); } }
+  const BFLAT = B.length;
+  { // a ball of yarn: many wraps of a circle whose tilt keeps turning, seen from the front
+    const cx = 960, cy = 850, R = 138, N = 7000, WRAPS = 16;
+    const st = B.at(-1);
+    for (let i = 1; i <= N; i++) {
+      const s_ = i / N, th = TAU * WRAPS * s_, al = TAU * 1.35 * s_ + 0.4, be = TAU * 0.93 * s_ + 1.1, r = R * (0.9 + 0.1 * Math.sin(TAU * 7 * s_));
+      const ux = Math.cos(al), uy = Math.sin(al) * Math.cos(be), vx = -Math.sin(al) * Math.cos(be * 0.7), vy = Math.cos(al) * Math.cos(be * 0.7);
+      const px = cx + r * (Math.cos(th) * ux + Math.sin(th) * vx), py = cy + r * 0.86 * (Math.cos(th) * uy + Math.sin(th) * vy);
+      const g = cubicInOut(Math.min(1, s_ * 14));
+      B.push([lerp(st[0], px, g), lerp(st[1], py, g)]); } }
+  const BBALL = B.length;
+  { // the loose end wanders off along the lower right and leaves the frame just as arc arrives
+    const ex = B.at(-1), hp = document.createElementNS(NS, 'path');
+    const way = [ex, [ex[0] + 120, ex[1] + 40], [1380, 950], [1640, 975], [1810, 880], [1835, 745], [1700, 675], [1560, 745], [1600, 880], [1760, 965], [1990, 935]];
+    let d = `M ${way[0][0]} ${way[0][1]}`;
+    for (let i = 0; i < way.length - 1; i++) { const p0 = way[i - 1] || way[i], p1 = way[i], p2 = way[i + 1], p3 = way[i + 2] || p2;
+      d += ` C ${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`; }
+    hp.setAttribute('d', d); svg.appendChild(hp); const HL = hp.getTotalLength();
+    for (let k = 1; k <= 600; k++) { const q = hp.getPointAtLength(HL * k / 600); B.push([q.x, q.y]); }
+    hp.remove(); }
+  const LB = cumLen(B);
+  const a = mk(), b = mk();
+  const dots = [0, 1].map(() => ({ glow: el('circle', { r: 16, fill: C.teal, opacity: 0.18, filter: `url(#soft-journey)` }, svg), dot: el('circle', { r: 7.5, fill: C.teal }, svg) }));
+  const draw = (seg, pts, L, len, dot, alpha, tail = 0) => {
+    const h = headAt(pts, L, len), tl = headAt(pts, L, tail);
+    let d = '';
+    if (len > 0.5) { d = `M${tl.p[0].toFixed(1)} ${tl.p[1].toFixed(1)}`; for (let i = tl.n; i < h.n; i++) d += `L${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`; d += `L${h.p[0].toFixed(1)} ${h.p[1].toFixed(1)}`; }
+    seg.path.setAttribute('d', d);
+    seg.path.setAttribute('opacity', alpha.toFixed(3));
+    for (const n of [dot.glow, dot.dot]) set(n, { cx: h.p[0].toFixed(1), cy: h.p[1].toFixed(1), opacity: len > 0.5 ? (n === dot.dot ? alpha : 0.18 * alpha).toFixed(3) : 0 });
+  };
+  return (t) => {
+    // S1 segment
+    const l1 = local(S.s1, t), aA = 1 - cubicInOut(ramp(t, S.s1.out - 0.3, S.s1.out + 0.2));
+    const lenA = LA.at(-1) * cubicInOut(ramp(l1, 1.0, 6.4));
+    draw(a, A, LA, aA > 0.001 ? lenA : 0, dots[0], aA);
+    // S2 segment: ball of yarn, then the thread keeps moving while the ball unravels behind it
+    const l2 = local(S.s2, t), Lf = LB[BFLAT - 1], Lb = LB[BBALL - 1], Lt = LB.at(-1), END = S.s5.in + 0.4 - S.s2.in;
+    let lenB = 0;
+    if (t >= S.s2.in - 0.2) lenB = l2 < 0.9 ? Lf * cubicOut(ramp(l2, 0.1, 0.9)) : l2 < 4.6 ? Lf + (Lb - Lf) * ramp(l2, 0.9, 4.6) : Lb + (Lt - Lb) * ramp(l2, 4.6, END);
+    const tailB = Lb * 0.985 * Math.pow(ramp(l2, S.s3.in - S.s2.in - 0.6, END), 1.15);
+    const aB = Math.min(cubicInOut(ramp(t, S.s2.in - 0.2, S.s2.in + 0.3)), 1 - cubicInOut(ramp(t, S.s5.in - 0.25, S.s5.in + 0.25)));
+    draw(b, B, LB, aB > 0.001 ? lenB : 0, dots[1], aB, tailB);
+  };
+})();
+
+// ---------- the thread ----------
+const chat = (t) => {
+  for (const m of MSG) {
+    const n = document.getElementById(m.id);
+    const pop = backOut(ramp(t, m.at, m.at + 0.6), 1.15), fd = m.fade ?? 0.35, gone = cubicInOut(ramp(t, m.gone - fd, m.gone + fd));
+    const o = cubicOut(ramp(t, m.at, m.at + 0.3)) * (1 - gone);
+    n.style.opacity = o.toFixed(3);
+    n.style.visibility = o > 0.001 ? 'visible' : 'hidden';
+    n.style.transform = `${n.dataset.thread ? '' : 'translateX(-50%) '}translateY(${((1 - pop) * 22 - gone * 12).toFixed(1)}px) scale(${(0.8 + 0.2 * pop).toFixed(3)})`;
+    if (m.dots) n.querySelectorAll('i').forEach((d, k) => { d.style.opacity = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(TAU * 1.5 * (t - m.at) - k * 1.0))).toFixed(3); });
+  }
+};
+
+// the two-bubble moment reads as a thread: both left-aligned, the pair centred on the frame
+const alignThread = () => { const w = document.getElementById('m4').offsetWidth; for (const id of ['m4', 'm5']) { const n = document.getElementById(id); n.style.left = `${960 - w / 2}px`; n.style.transformOrigin = '0% 100%'; } };
+
+// ---------- S2: the second line arrives with the tangle ----------
+const s2 = () => {};
+
+// ---------- S5: the knee lens, thin ----------
+const s5 = (() => {
+  const svg = $('#s5svg'); const dd = defs(svg);
+  const A = { x: 330, y: 540 }, B = { x: 1590, y: 540 }, Y = 540;
+  const TR = [
+    { fy: 250, px: 930, py: 340, w: 2.4, o: 1.0, primary: true }, { fy: 330, px: 995, py: 290, w: 1.3, o: 0.8 },
+    { fy: 400, px: 875, py: 245, w: 1.1, o: 0.6, dot: true }, { fy: 465, px: 1045, py: 205, w: 0.9, o: 0.42 },
+    { fy: 615, px: 1010, py: 740, w: 2.4, o: 1.0, primary: true }, { fy: 680, px: 925, py: 790, w: 1.3, o: 0.8 },
+    { fy: 755, px: 1065, py: 840, w: 1.1, o: 0.6 }, { fy: 840, px: 895, py: 885, w: 0.9, o: 0.42, dot: true },
+  ];
+  const clip = el('clipPath', { id: 's5clip' }, dd); const cr = el('rect', { x: -50, y: 0, width: 0, height: 1080 }, clip);
+  const g = el('g', { 'clip-path': 'url(#s5clip)' }, svg);
+  const paths = TR.map((tr) => el('path', { fill: 'none', stroke: '#fff', 'stroke-opacity': tr.o, 'stroke-width': tr.dot ? tr.w + 0.9 : tr.w, 'stroke-linecap': 'round', 'stroke-dasharray': tr.dot ? '0 7' : 'none' }, g));
+  el('path', { d: `M ${B.x} ${Y} L 1960 ${Y}`, fill: 'none', stroke: '#fff', 'stroke-opacity': 0.7, 'stroke-width': 1.4 }, g);
+  const dots = []; TR.forEach((tr, i) => { if (tr.primary) for (let k = 0; k < 3; k++) dots.push({ i, k, n: el('circle', { r: 3.8, fill: '#fff' }, g) }); });
+  const peaks = TR.map((tr) => tr.primary ? { a: el('circle', { r: 11, fill: 'none', stroke: '#fff', 'stroke-width': 1.4, 'stroke-opacity': 0.9 }, g), b: el('circle', { r: 5, fill: '#fff' }, g) } : null);
+  const jr = [46, 26, 9].map((r, k) => el('circle', { cx: B.x, cy: B.y, r, fill: k === 2 ? '#fff' : 'none', stroke: '#fff', 'stroke-opacity': [0.28, 0.6, 1][k], 'stroke-width': [1, 1.2, 0][k] }, g));
+  el('circle', { cx: A.x, cy: A.y, r: 3.2, fill: '#fff' }, g);
+  const dPath = (tr, b) => {
+    const py = Y + (tr.py - Y) * b, fy = lerp(Y, tr.fy, 0.35 + 0.65 * b);
+    const k1 = (tr.px - A.x) * 0.45, k2 = (B.x - tr.px) * 0.45;
+    return `M -40 ${fy} C 90 ${fy}, 200 ${Y}, ${A.x} ${Y} C ${A.x + k1} ${Y}, ${tr.px - k1} ${py}, ${tr.px} ${py} C ${tr.px + k2} ${py}, ${B.x - k2} ${Y}, ${B.x} ${Y}`;
+  };
+  return (t, lt) => {
+    set(cr, { width: lerp(0, 2020, cubicInOut(ramp(lt, 0.2, 1.7))) });
+    const b = cubicInOut(ramp(lt, 0.7, 2.3));
+    TR.forEach((tr, i) => {
+      paths[i].setAttribute('d', dPath(tr, b));
+      if (peaks[i]) { const py = Y + (tr.py - Y) * b; for (const n of [peaks[i].a, peaks[i].b]) set(n, { cx: tr.px, cy: py.toFixed(1) }); }
+    });
+    for (const d of dots) { const p = paths[d.i], Lp = p.getTotalLength(), f = (0.08 + d.k * 0.3 + lt * 0.1) % 1, q = p.getPointAtLength(Lp * f); set(d.n, { cx: q.x.toFixed(1), cy: q.y.toFixed(1) }); }
+    const pz = (lt * 0.7) % 1; set(jr[0], { r: 30 + pz * 34, 'stroke-opacity': (0.5 * (1 - pz)).toFixed(3) });
+  };
+})();
+
+// ---------- cards (S6, S7) ----------
+const IMG = { w: 2560, h: 1440 }, CW = 1260, CH = 760;
+const cardGeom = (z, focus, zo) => {
+  const s0 = Math.max(CW / IMG.w, CH / IMG.h), iw = IMG.w * s0, ih = IMG.h * s0;
+  const ox = clamp(CW / 2 - focus[0] * iw, CW - iw, 0), oy = clamp(CH / 2 - focus[1] * ih, CH - ih, 0);
+  const O = [ox + zo[0] * iw, oy + zo[1] * ih];
+  const map = (n) => { const px = ox + n[0] * iw, py = oy + n[1] * ih; return [O[0] + (px - O[0]) * z, O[1] + (py - O[1]) * z]; };
+  return { iw, ih, ox, oy, O, z, map };
+};
+const placeImg = (img, g) => Object.assign(img.style, { width: g.iw + 'px', height: g.ih + 'px', left: g.ox + 'px', top: g.oy + 'px', transformOrigin: `${g.O[0] - g.ox}px ${g.O[1] - g.oy}px`, transform: `scale(${g.z})` });
+const FLAT = { thigh: [0.669, 0.603], shin: [0.953, 0.685], screen: [0.515, 0.262] };
+const sensor = (svg) => {
+  const g = el('g', {}, svg);
+  const waves = [0, 1].map(() => el('circle', { r: 30, fill: 'none', stroke: C.mint, 'stroke-width': 2 }, g));
+  el('circle', { r: 30, fill: 'none', stroke: '#fff', 'stroke-width': 2.4 }, g);
+  return { g, waves };
+};
+const placeSensor = (s, p, sc, lt) => {
+  set(s.g, { transform: `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(${sc.toFixed(3)})`, opacity: sc > 0.01 ? 1 : 0 });
+  s.waves.forEach((w, k) => { const u = (lt * 0.55 + k * 0.5) % 1; set(w, { r: 30 + u * 60, 'stroke-opacity': (0.9 * (1 - u)).toFixed(3) }); });
+};
+const s7 = (() => {
+  const svg = $('#s7svg'); defs(svg);
+  const CX = 960, CY = 600, R = 186, A0 = 125, SW = 290;   // open at the bottom, like the reference
+  const pt = (deg, r) => [CX + r * Math.cos(deg * Math.PI / 180), CY + r * Math.sin(deg * Math.PI / 180)];
+  const arcD = (r, f) => { const p0 = pt(A0, r), p1 = pt(A0 + SW * f, r); return `M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${r} ${r} 0 ${SW * f > 180 ? 1 : 0} 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`; };
+  const track = el('path', { fill: 'none', stroke: C.forest, 'stroke-opacity': 0.28, 'stroke-width': THIN, 'stroke-linecap': 'round' }, svg);
+  const prog = el('path', { fill: 'none', stroke: C.teal, 'stroke-width': 3.4, 'stroke-linecap': 'round' }, svg);
+  const halo = el('circle', { r: 34, fill: C.sun, opacity: 0, filter: 'url(#soft-s7svg)' }, svg);
+  const ring = el('circle', { r: 14, fill: '#fff', stroke: C.forest, 'stroke-width': 2.4 }, svg);
+  const dot = el('circle', { r: 5.5, fill: C.forest }, svg);
+  return (t, lt) => {
+    lineIn($('#s7a span'), lt, 0.15); lineIn($('#s7b span'), lt, 2.9);
+    const tr = cubicInOut(ramp(lt, 0.35, 1.1)), p = cubicInOut(ramp(lt, 0.9, 3.0)), done = ramp(lt, 3.0, 3.3);
+    set(track, { d: arcD(R, Math.max(0.001, tr)), opacity: tr > 0.002 ? 1 : 0 });
+    set(prog, { d: arcD(R, Math.max(0.001, p)), opacity: p > 0.002 ? 1 : 0 });
+    const hp = pt(A0 + SW * p, R), vis = cubicOut(ramp(lt, 0.8, 1.1));
+    for (const n of [ring, dot, halo]) set(n, { cx: hp[0].toFixed(1), cy: hp[1].toFixed(1) });
+    set(ring, { opacity: vis }); set(dot, { opacity: vis, fill: done > 0.5 ? C.sun : C.forest }); set(halo, { opacity: (0.6 * done).toFixed(3) });
+  };
+})();
+
+// ---------- frame sequences (S8 in-situ animation, S9 app) ----------
+const seq = (dir, n, ext) => Array.from({ length: n }, (_, i) => { const im = new Image(); im.src = `assets/shots/${dir}/f_${String(i + 1).padStart(4, '0')}.${ext}`; return im; });
+const INSITU = seq('insitu12_hd', 204, 'jpg'), APP = seq('app_hd', 156, 'png'), PEBBLE = seq('pebble_hd', 165, 'png');   // pebble: View 13's approved HD spin (5.5 s, one turn)
+const s6 = (t, lt) => {
+  lineIn($('#p6a'), lt, 0.25); lineIn($('#p6b'), lt, 1.05);
+  const cv = $('#pbl'), c = cv.getContext('2d'), n = PEBBLE.length, i = ((Math.floor((lt - 2.0) * 30) % n) + n) % n;   // one full turn; faces the camera as the line completes (2.0 s)
+  c.clearRect(0, 0, 496, 560); c.drawImage(PEBBLE[i], 0, 0);
+  const u = cubicOut(ramp(lt, 0.55, 1.3));
+  cv.style.opacity = u.toFixed(3); cv.style.transform = `translateY(${((1 - u) * 30 + Math.sin(lt * 1.6) * 7).toFixed(1)}px) scale(${(0.9 + 0.1 * u).toFixed(3)})`;
+};
+const s8 = (t, lt) => { const cv = $('#s8cv'), c = cv.getContext('2d'), i = clamp(Math.floor(lt / (S.s8.out - S.s8.in) * INSITU.length), 0, INSITU.length - 1); c.drawImage(INSITU[i], 0, 0, 1920, 1080); };
+const s9 = (t, lt) => {
+  const cv = $('#s9cv'), c = cv.getContext('2d'), i = clamp(Math.floor(lt * 24), 0, APP.length - 1);
+  c.clearRect(0, 0, 1200, 2040); c.drawImage(APP[i], 0, 0);
+  const u = cubicOut(ramp(lt, 0.15, 1.0)); cv.style.opacity = u; cv.style.transform = `translateY(${((1 - u) * 60).toFixed(1)}px)`;
+};
+
+// ---------- S11: calm wave, the counterpart of the opening tangle ----------
+const s11 = (() => {
+  const svg = $('#s11svg'); defs(svg);
+  const pts = []; for (let x = -40; x <= 1960; x += 6) pts.push([x, 760 + 20 * Math.sin((x / 1920) * TAU * 2.6)]);
+  const L = cumLen(pts);
+  const path = el('path', { fill: 'none', stroke: C.mint, 'stroke-width': THIN, 'stroke-linecap': 'round' }, svg);
+  const glow = el('circle', { r: 16, fill: C.teal, opacity: 0.18, filter: 'url(#soft-s11svg)' }, svg), dot = el('circle', { r: 7.5, fill: C.teal }, svg);
+  return (t, lt) => {
+    const len = L.at(-1) * ramp(lt, 0.2, 4.6), h = headAt(pts, L, len);
+    path.setAttribute('d', len > 0.5 ? polyD(pts, h.n) + `L${h.p[0].toFixed(1)} ${h.p[1].toFixed(1)}` : '');
+    for (const n of [glow, dot]) set(n, { cx: h.p[0].toFixed(1), cy: h.p[1].toFixed(1), opacity: len > 0.5 ? (n === dot ? 1 : 0.18) : 0 });
+  };
+})();
+
+// ---------- S10: the end card; the loop drawn thin, no knockout ----------
+const s10 = (() => {
+  const svg = $('#s10svg');
+  const g = el('g', { transform: 'translate(960 540) scale(19) translate(-45 -62)' }, svg);
+  const pm = el('path', { d: BRAND.icon[0], fill: 'none', stroke: C.mint, 'stroke-width': 2.4 / 19, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1, 'stroke-dasharray': '1 1', opacity: 0.85 }, g);
+  return (t, lt) => { set(pm, { 'stroke-dashoffset': (1 - cubicInOut(ramp(lt, 0.1, 2.4))).toFixed(4) }); };
+})();
+
+// ---------- seek ----------
+const sceneFns = { s2, s5, s6, s7, s8, s9, s11, s10 };
+const textStart = { s5: 1.0, s10: 0.8, s2: 0.15 };
+window.seek = (t) => {
+  t = clamp(t, 0, window.DUR - 1e-6);
+  drawBg(t);
+  journey(t);
+  for (const s of SCENES) {
+    const node = document.getElementById(s.id), a = sceneAlpha(s, t);
+    node.style.opacity = a; node.style.visibility = a > 0.001 ? 'visible' : 'hidden';
+    if (a > 0.001) {
+      const lt = local(s, t);
+      if (s.id === 's2') lineIn(node.querySelector('.ln'), lt, 0.15); else if (s.id !== 's6' && s.id !== 's7') textIn(node, lt, textStart[s.id] ?? 0.15);
+      if (sceneFns[s.id]) sceneFns[s.id](t, lt);
+    }
+  }
+  chat(t);
+};
+
+// ---------- ready ----------
+const loaded = (im) => (im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; }));
+const imgs = [...[...document.images].map((im) => loaded(im).then(() => im.decode?.().catch(() => {}))), ...[...INSITU, ...APP, ...PEBBLE].map(loaded)];
+const fonts = document.fonts.load("72px 'ArcText'").then(() => { if (!document.fonts.check("72px 'ArcText'")) console.error('General Sans (ArcText) did not load'); });
+window.READY = Promise.all([fonts, document.fonts.ready, ...imgs]).then(() => { alignThread(); window.seek(0); return true; });
+
+if (new URLSearchParams(location.search).has('dev')) {
+  const r = $('#dev'); r.style.display = 'block'; r.max = window.DUR;
+  r.addEventListener('input', () => window.seek(+r.value));
+  const fit = () => { const s = Math.min(innerWidth / 1920, (innerHeight - 40) / 1080); $('#stage').style.transform = `scale(${s})`; $('#stage').style.transformOrigin = '0 0'; };
+  addEventListener('resize', fit); fit();
+}
+})();
+</script>
+</body>
+</html>

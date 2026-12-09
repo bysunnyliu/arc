@@ -56,3 +56,26 @@ The firmware these diagrams match is on the [`crowpanel-pebbles`](https://github
 Pebble renders use the same shell off-white, with a warm frosted cap (`#FFD7A6`, LED glow `#FFB45E`).
 
 Controller colours used in the renders: shell off-white `#EDEAE3`, panel `#F6F5F2`, inflate button arc green `#2FA58A`, power button / rubber cool grey `#B2B8BE`, strap `#3466D6`, ink `#163F33`.
+
+## 3d/ additions (from Cristóbal's working folder)
+| Path | What it is |
+|---|---|
+| `3d/controller_v3/` | Controller enclosure **v3** (review copy based on Soomin's v2): Rhino file, generator, print files, renders. Superseded by v3.1 and the v3.3 compact case, kept for the record. See its README. |
+| `3d/controller_v3_1/print_files/light_ring_fit_test/` | Light-ring fit test: three outer diameters (35.4 / 35.6 / 35.8 mm, marked with 1–3 notches), 3MF plates and the script that makes them |
+| `3d/valve.STL` | The 3-way valve, as a reference model |
+
+## concepts/
+| Folder | What it is |
+|---|---|
+| `form-factors/` | Form-factor study: overview plus four directions (A second skin, B cradle wrap, C modules, D everyday wear) |
+| `modular-system/` | Modular system: where everything goes, attachment options, pod-dock-band, clip-on cushions, putting it on |
+| `product-concepts/` | "Halo" concept: hero and exploded view |
+
+## data_graphics/
+Motion-data charts for the final presentation (the 4-week sample patient from the web app), Figma-ready: `svg/` (live text in General Sans + Feature Deck), `png/` (@2x, transparent). Rebuild with `build/build.py` (Playwright + the two fonts installed).
+
+## photo_look/
+The product-photo look: white balance and grade as LUTs (`arc_look_session.cube` for the Dec 6 shoot, `arc_look_grade.cube` for anything else), a Photoshop curve preset, and `arc_polish.py`, the non-generative still-photo clean-up (backdrop, colour casts, spill). See its README.
+
+## video/
+The product explainer for the final presentation: the `arc-video` skill, the seek(t) HTML stage, render and sound scripts, and the final 1080p cut. See `video/README.md`.

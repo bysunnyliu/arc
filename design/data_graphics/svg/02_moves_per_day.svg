@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1696" height="670" viewBox="0 0 1696 670" fill="none">
+<g id="Knee_moves_per_day">
+<rect id="Card" x="0.5" y="0.5" width="1695" height="669" rx="28" fill="#FFFFFF" fill-opacity="0.86" stroke="#163F33" stroke-opacity="0.08"/>
+<g id="Chart" transform="translate(48 48)">
+<g id="Title">
+<text x="0" y="32" font-family="General Sans" font-size="28" fill="#163F33">Knee moves per day: own vs with help</text>
+</g>
+<g id="Legend">
+<rect x="0" y="64" width="14" height="14" rx="3" fill="#2FA58A"/>
+<text x="22" y="78" font-family="General Sans" font-size="18" fill="#163F33">Own move</text>
+<rect x="140.9" y="64" width="14" height="14" rx="3" fill="#3466D6"/>
+<text x="162.9" y="78" font-family="General Sans" font-size="18" fill="#163F33">Moved with help</text>
+</g>
+<g id="Last_7_days_band">
+<rect x="1200.74" y="108" width="399.26" height="418" rx="12" fill="#7BE0A6" fill-opacity="0.16"/>
+</g>
+<g id="Period_labels">
+<text x="60" y="138" font-family="General Sans" font-size="18" fill="#5C7970">Baseline · Nov 8–27</text>
+<text x="1214.74" y="138" font-family="General Sans" font-size="18" fill="#5C7970">Last 7 days · Nov 28–Dec 4</text>
+</g>
+<g id="Grid">
+<line x1="60" y1="526" x2="1600" y2="526" stroke="#163F33" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="60" y1="464.33" x2="1600" y2="464.33" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="60" y1="402.67" x2="1600" y2="402.67" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="60" y1="341" x2="1600" y2="341" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="60" y1="279.33" x2="1600" y2="279.33" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="60" y1="217.67" x2="1600" y2="217.67" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="60" y1="156" x2="1600" y2="156" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+</g>
+<g id="Y_axis">
+<text x="35.52" y="532" font-family="General Sans" font-size="18" fill="#5C7970">0</text>
+<text x="36.8" y="470.33" font-family="General Sans" font-size="18" fill="#5C7970">2</text>
+<text x="35.9" y="408.67" font-family="General Sans" font-size="18" fill="#5C7970">4</text>
+<text x="36.19" y="347" font-family="General Sans" font-size="18" fill="#5C7970">6</text>
+<text x="35.33" y="285.33" font-family="General Sans" font-size="18" fill="#5C7970">8</text>
+<text x="30.02" y="223.67" font-family="General Sans" font-size="18" fill="#5C7970">10</text>
+<text x="31.29" y="162" font-family="General Sans" font-size="18" fill="#5C7970">12</text>
+</g>
+<g id="Dates">
+<text x="65.31" y="562" font-family="General Sans" font-size="18" fill="#5C7970">Nov 8</text>
+<text x="462.28" y="562" font-family="General Sans" font-size="18" fill="#5C7970">Nov 15</text>
+<text x="859.97" y="562" font-family="General Sans" font-size="18" fill="#5C7970">Nov 22</text>
+<text x="1258.89" y="562" font-family="General Sans" font-size="18" fill="#5C7970">Nov 29</text>
+</g>
+<g id="Bars">
+<g id="2026-11-08">
+<rect x="76.52" y="341" width="24" height="185" fill="#2FA58A"/>
+<path d="M76.52 339V283.33A4 4 0 0 1 80.52 279.33H96.52A4 4 0 0 1 100.52 283.33V339Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-09">
+<rect x="133.56" y="371.83" width="24" height="154.17" fill="#2FA58A"/>
+<path d="M133.56 369.83V221.67A4 4 0 0 1 137.56 217.67H153.56A4 4 0 0 1 157.56 221.67V369.83Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-10">
+<rect x="190.59" y="341" width="24" height="185" fill="#2FA58A"/>
+<path d="M190.59 339V221.67A4 4 0 0 1 194.59 217.67H210.59A4 4 0 0 1 214.59 221.67V339Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-11">
+<rect x="247.63" y="341" width="24" height="185" fill="#2FA58A"/>
+<path d="M247.63 339V314.17A4 4 0 0 1 251.63 310.17H267.63A4 4 0 0 1 271.63 314.17V339Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-12">
+<rect x="304.67" y="341" width="24" height="185" fill="#2FA58A"/>
+<path d="M304.67 339V221.67A4 4 0 0 1 308.67 217.67H324.67A4 4 0 0 1 328.67 221.67V339Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-13">
+<rect x="361.7" y="402.67" width="24" height="123.33" fill="#2FA58A"/>
+<path d="M361.7 400.67V314.17A4 4 0 0 1 365.7 310.17H381.7A4 4 0 0 1 385.7 314.17V400.67Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-14">
+<rect x="418.74" y="371.83" width="24" height="154.17" fill="#2FA58A"/>
+<path d="M418.74 369.83V314.17A4 4 0 0 1 422.74 310.17H438.74A4 4 0 0 1 442.74 314.17V369.83Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-15">
+<rect x="475.78" y="371.83" width="24" height="154.17" fill="#2FA58A"/>
+<path d="M475.78 369.83V283.33A4 4 0 0 1 479.78 279.33H495.78A4 4 0 0 1 499.78 283.33V369.83Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-16">
+<rect x="532.81" y="433.5" width="24" height="92.5" fill="#2FA58A"/>
+<path d="M532.81 431.5V314.17A4 4 0 0 1 536.81 310.17H552.81A4 4 0 0 1 556.81 314.17V431.5Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-17">
+<rect x="589.85" y="310.17" width="24" height="215.83" fill="#2FA58A"/>
+<path d="M589.85 308.17V252.5A4 4 0 0 1 593.85 248.5H609.85A4 4 0 0 1 613.85 252.5V308.17Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-18">
+<rect x="646.89" y="371.83" width="24" height="154.17" fill="#2FA58A"/>
+<path d="M646.89 369.83V283.33A4 4 0 0 1 650.89 279.33H666.89A4 4 0 0 1 670.89 283.33V369.83Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-19">
+<rect x="703.93" y="371.83" width="24" height="154.17" fill="#2FA58A"/>
+<path d="M703.93 369.83V314.17A4 4 0 0 1 707.93 310.17H723.93A4 4 0 0 1 727.93 314.17V369.83Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-20">
+<rect x="760.96" y="464.33" width="24" height="61.67" fill="#2FA58A"/>
+<path d="M760.96 462.33V283.33A4 4 0 0 1 764.96 279.33H780.96A4 4 0 0 1 784.96 283.33V462.33Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-21">
+<rect x="818" y="279.33" width="24" height="246.67" fill="#2FA58A"/>
+<path d="M818 277.33V252.5A4 4 0 0 1 822 248.5H838A4 4 0 0 1 842 252.5V277.33Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-22">
+<rect x="875.04" y="371.83" width="24" height="154.17" fill="#2FA58A"/>
+<path d="M875.04 369.83V314.17A4 4 0 0 1 879.04 310.17H895.04A4 4 0 0 1 899.04 314.17V369.83Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-23">
+<path d="M932.07 526V345A4 4 0 0 1 936.07 341H952.07A4 4 0 0 1 956.07 345V526Z" fill="#2FA58A"/>
+</g>
+<g id="2026-11-24">
+<rect x="989.11" y="248.5" width="24" height="277.5" fill="#2FA58A"/>
+<path d="M989.11 246.5V221.67A4 4 0 0 1 993.11 217.67H1009.11A4 4 0 0 1 1013.11 221.67V246.5Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-25">
+<rect x="1046.15" y="433.5" width="24" height="92.5" fill="#2FA58A"/>
+<path d="M1046.15 431.5V283.33A4 4 0 0 1 1050.15 279.33H1066.15A4 4 0 0 1 1070.15 283.33V431.5Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-26">
+<rect x="1103.19" y="402.67" width="24" height="123.33" fill="#2FA58A"/>
+<path d="M1103.19 400.67V283.33A4 4 0 0 1 1107.19 279.33H1123.19A4 4 0 0 1 1127.19 283.33V400.67Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-27">
+<path d="M1160.22 526V345A4 4 0 0 1 1164.22 341H1180.22A4 4 0 0 1 1184.22 345V526Z" fill="#2FA58A"/>
+</g>
+<g id="2026-11-28">
+<rect x="1217.26" y="279.33" width="24" height="246.67" fill="#2FA58A"/>
+<path d="M1217.26 277.33V190.83A4 4 0 0 1 1221.26 186.83H1237.26A4 4 0 0 1 1241.26 190.83V277.33Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-29">
+<rect x="1274.3" y="433.5" width="24" height="92.5" fill="#2FA58A"/>
+<path d="M1274.3 431.5V283.33A4 4 0 0 1 1278.3 279.33H1294.3A4 4 0 0 1 1298.3 283.33V431.5Z" fill="#3466D6"/>
+</g>
+<g id="2026-11-30">
+<rect x="1331.33" y="402.67" width="24" height="123.33" fill="#2FA58A"/>
+<path d="M1331.33 400.67V314.17A4 4 0 0 1 1335.33 310.17H1351.33A4 4 0 0 1 1355.33 314.17V400.67Z" fill="#3466D6"/>
+</g>
+<g id="2026-12-01">
+<rect x="1388.37" y="402.67" width="24" height="123.33" fill="#2FA58A"/>
+<path d="M1388.37 400.67V283.33A4 4 0 0 1 1392.37 279.33H1408.37A4 4 0 0 1 1412.37 283.33V400.67Z" fill="#3466D6"/>
+</g>
+<g id="2026-12-02">
+<rect x="1445.41" y="433.5" width="24" height="92.5" fill="#2FA58A"/>
+<path d="M1445.41 431.5V221.67A4 4 0 0 1 1449.41 217.67H1465.41A4 4 0 0 1 1469.41 221.67V431.5Z" fill="#3466D6"/>
+</g>
+<g id="2026-12-03">
+<rect x="1502.44" y="433.5" width="24" height="92.5" fill="#2FA58A"/>
+<path d="M1502.44 431.5V221.67A4 4 0 0 1 1506.44 217.67H1522.44A4 4 0 0 1 1526.44 221.67V431.5Z" fill="#3466D6"/>
+</g>
+<g id="2026-12-04">
+<rect x="1559.48" y="402.67" width="24" height="123.33" fill="#2FA58A"/>
+<path d="M1559.48 400.67V283.33A4 4 0 0 1 1563.48 279.33H1579.48A4 4 0 0 1 1583.48 283.33V400.67Z" fill="#3466D6"/>
+</g>
+</g>
+</g>
+</g>
+</svg>
