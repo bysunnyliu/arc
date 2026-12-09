@@ -67,7 +67,7 @@ Three separate supplies (5 V adapter, 9 V battery, LiPo) share one ground on the
 
 ## Purchases (expensed)
 
-Everything bought for the project, one row per item, matched to where it is used. The same list as a spreadsheet: [`purchases.csv`](purchases.csv) (Supplier column still to fill in). **Status:** *In build* = part of the documented build; *Earlier version* / *Prototyping* = bought for a version that was replaced; *Not used* = bought but never used; *Tool* = not part of the device.
+Everything bought for the project, one row per item, matched to where it is used. The same list as a spreadsheet: [`purchases.csv`](purchases.csv) (Supplier column still to fill in). **Status:** *In build* = part of the documented build; *Earlier version* / *Prototyping* = bought for a version that was replaced; *Tool* = not part of the device.
 
 Cost is per expense line (one receipt line can cover several items), so it is shown once, on the line's first row.
 
@@ -78,7 +78,7 @@ Cost is per expense line (one receipt line can cover several items), so it is sh
 | IMU sensors (pack of 3) | IMU sensors (pack of 3) | Separate IMU boards for the first wired sleeve; the final pebbles use the XIAO's on-board IMU | Prototyping | 15.93 |
 | Buffer Gates, Luer-to-barb adapter, Booster Power Converter | Buffer gates | 74AHCT125 logic buffer (3.3 V → 5 V gate drive) for the earlier MCP23017 version; not in the v2 wiring | Prototyping | 25.04 |
 | 〃 | Luer-to-barb adapter | Joins the silicone tube to the female Luer wall connector | In build | |
-| 〃 | Booster power converter | Step-up converter; not used (the v2 build uses three separate supplies) | Not used | |
+| 〃 | Booster power converter | Step-up converter, tried in prototyping; the v2 build uses three separate supplies instead | Prototyping | |
 | LED ring light, female luer, usbc 90 degree cable, PCB board, DC Jacks, Expander Module | LED ring light | WS2812B status ring (HW_LED_RING = 0 in this build) | Optional, off | 62.12 |
 | 〃 | Female Luer | Wall tube connector | In build | |
 | 〃 | USB-C 90° cable | USB-C power/programming lead | In build | |
