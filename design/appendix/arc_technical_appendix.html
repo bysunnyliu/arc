@@ -507,8 +507,8 @@
     <text x="73" y="210" text-anchor="middle" fill="#4a4f57">still timer runs</text>
     <rect x="196" y="162" width="140" height="58" rx="6" fill="#fff" stroke="#6b4aa0" stroke-width="1.6"/>
     <text x="266" y="182" text-anchor="middle" font-weight="600" font-size="10.5">Filling</text>
-    <text x="266" y="197" text-anchor="middle" fill="#4a4f57">pump on, up to 20 s total</text>
-    <text x="266" y="210" text-anchor="middle" fill="#4a4f57">since last full vent</text>
+    <text x="266" y="197" text-anchor="middle" fill="#4a4f57">pump on, 20 s (manual: +20 s</text>
+    <text x="266" y="210" text-anchor="middle" fill="#4a4f57">a press, max 45 s)</text>
     <rect x="394" y="162" width="140" height="58" rx="6" fill="#eee8f7" stroke="#6b4aa0" stroke-width="1.6"/>
     <text x="464" y="182" text-anchor="middle" font-weight="600" font-size="10.5">Holding</text>
     <text x="464" y="197" text-anchor="middle" fill="#4a4f57">pump off, valve off</text>
@@ -529,13 +529,13 @@
   <path d="M652,220 L652,244 L73,244 L73,222" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#d)"/>
   <text x="362" y="240" font-size="8" text-anchor="middle" fill="#4a4f57">15 s done → Empty; still timer restarts</text>
 </svg>
-<figcaption><b>Figure 9. Air path and cushion states.</b> The valve is normally open from pump to cushion (P → A); energising it vents the cushion to the room (A → R). A fill that is pressed again before a full vent only tops up the time still missing, so the cushion can never be pumped past 20 s in total; <code>MAX_PUMP_MS</code> = 45 s is a second, hard cap.</figcaption>
+<figcaption><b>Figure 9. Air path and cushion states.</b> The valve is normally open from pump to cushion (P → A); energising it vents the cushion to the room (A → R). A fill that is pressed again before a full vent only tops up the time still missing, so an automatic fill never pumps past 20 s in total. Each manual press adds up to 20 s more, up to <code>MAX_PUMP_MS</code> = 45 s since the last full vent.</figcaption>
 </figure>
 
 <table>
   <tr><th>Setting</th><th class="n">Value</th><th>Why this value</th></tr>
   <tr><td><code>INFLATE_MS</code> (fill)</td><td class="n">20 s</td><td><b>Set from wearing tests:</b> with the cushion worn under the calf, 20 s of pumping lifted the calf enough to give the knee a stretch. The first value, 30 s, was cut to 20 s on Dec 6 (5.3).</td></tr>
-  <tr><td><code>MAX_PUMP_MS</code></td><td class="n">45 s</td><td>Independent cap between full vents, in case the top-up logic fails</td></tr>
+  <tr><td><code>MAX_PUMP_MS</code></td><td class="n">45 s</td><td>Hard cap between full vents: the limit for repeated manual presses, and a backstop if the top-up logic fails</td></tr>
   <tr><td><code>DEFLATE_MS</code> (vent)</td><td class="n">15 s</td><td>Time allowed for a full vent (bench value)</td></tr>
   <tr><td>Still time before an automatic fill</td><td class="n">5 s</td><td>Prototype setting, so a fill can be shown and tested at the bedside in seconds. Bedside setting: 120 min, from the common 2-hour repositioning interval (due warning at 90 min)</td></tr>
   <tr><td>Max hold (automatic fill)</td><td class="n">30 s</td><td>Prototype setting. The stretch is given and then released even if the person does not move. Bedside setting: 20 min.</td></tr>
@@ -545,7 +545,7 @@
 <table>
   <tr><th style="width:18%"></th><th style="width:41%">Automatic</th><th>Manual</th></tr>
   <tr><td>Starts a fill</td><td>Knee still for 5 s (bedside: 120 min). Needs both pebbles, a set zero, the system on, and at least one move since the last automatic fill (so the same position is not stretched again and again)</td><td>Inflate button (IO21), or Inflate in the web app. Works without the pebbles</td></tr>
-  <tr><td>Fill</td><td colspan="2">Pump runs until the total pump time since the last full vent reaches 20 s: a second press only adds the time still missing, and a full cushion is just held. Hard cap 45 s</td></tr>
+  <tr><td>Fill</td><td>Pump runs until the total pump time since the last full vent reaches 20 s; a full cushion is just held</td><td>Each press pumps up to 20 s more, so a press always adds air, until 45 s in total since the last full vent (<code>MAX_PUMP_MS</code>)</td></tr>
   <tr><td>While held</td><td>A move (more than 8° held 2 s) lets the air out at once; otherwise the air is let out after 30 s (bedside: 20 min)</td><td>Held until someone lets it out: moves and the hold limit are ignored, because a person chose to fill it</td></tr>
   <tr><td>Lets air out</td><td>Automatically, as above</td><td>Short press of the power button (whole system off, cushion vented), or Let air out in the web app</td></tr>
   <tr><td>After venting</td><td colspan="2">Valve open 15 s, then empty; the still timer starts again from zero</td></tr>
@@ -601,7 +601,7 @@
 <p><b>What it shows.</b> The full chain worked on a body: sensors → knee angle → move detection → web app → saved record, and the manual "repositioned" button logged correctly. The move at 15:07 (73°) is a large knee bend; the negative readings at 14:35–14:42 show the leg past the zero position, most likely because the zero was not taken with the leg fully straight. This is the reason for the rule in section 3: zero with the leg straight, every time the pebbles go on. The session also used the old 3° rule, which is why small shifts were counted; it was replaced the next day (5.1).</p>
 
 <h3>5.3 Wearing test → 20 s fill <span class="tag t-done">done, Dec 6</span></h3>
-<p>The cushion was worn under the calf and filled by the controller. The first firmware value was 30 s; in the wearing tests <b>20 s of pumping lifted the calf enough to give the knee a stretch</b>, so <code>INFLATE_MS</code> was set to 20 s in <code>controller_crowpanel35_uno_pump20</code> and every later sketch. Because the fill now tops up rather than restarting, repeated button presses cannot add more than 20 s of air before the cushion is vented.</p>
+<p>The cushion was worn under the calf and filled by the controller. The first firmware value was 30 s; in the wearing tests <b>20 s of pumping lifted the calf enough to give the knee a stretch</b>, so <code>INFLATE_MS</code> was set to 20 s in <code>controller_crowpanel35_uno_pump20</code> and every later sketch. An automatic fill tops up to 20 s rather than restarting; a manual press adds up to 20 s more each time, capped at 45 s before the cushion is vented.</p>
 
 
 <h2 class="page">6. Bill of materials (summary)</h2>
@@ -614,7 +614,7 @@
   <tr><td>Enclosure</td><td>v3.3 printed in three files (front shell, rear tray with locating fences, front panel + handle) + small parts plate · M3 heat-set inserts and screws</td></tr>
 </table>
 <p class="small">Full list with quantities, sizes and where each part goes: <code>BOM.md</code> / <code>BOM.csv</code>.</p>
-<div class="box warn"><p><b>Values still to record</b> <span class="tag t-todo">to confirm</span> CrowPanel LiPo capacity · 5 V adapter current rating · fuse rating · pump make and model · tube inner diameter · cuff bladder size and make · pebble power (battery or USB, capacity) · supplier and price for each line.</p></div>
+<div class="box warn"><p><b>Values still to record</b> <span class="tag t-todo">to confirm</span> CrowPanel LiPo capacity · 5 V adapter current rating · fuse rating · pump make and model · tube inner diameter · cuff bladder size and make · pebble power (battery or USB, capacity) · supplier for each line.</p></div>
 
 <h3>6.1 Purchases (expensed)</h3>
 <table class="small">
@@ -650,7 +650,24 @@
   <tr><td>Heavy linen fabric</td><td>Sleeve around the cuff bladder</td><td>In build</td></tr>
   <tr><td>Cuff bladder</td><td>Calf air cushion (bladder inside the linen sleeve)</td><td>In build</td></tr>
 </table>
-<p class="small">Expense lines, suppliers and costs: <code>purchases.csv</code>. In the build but not on the expense list (stock or still to add): CrowPanel LiPo, 9 V battery, fuse and holder, M3 inserts and screws, PETG/PLA filament, hook-and-loop straps.</p>
+<table class="small">
+  <tr><th>Expense line (receipt)</th><th class="n" style="width:14%">Cost (USD)</th></tr>
+  <tr><td>Air valve</td><td class="n">10.61</td></tr>
+  <tr><td>Long breadboard jumper wires</td><td class="n">14.86</td></tr>
+  <tr><td>IMU sensors (pack of 3)</td><td class="n">15.93</td></tr>
+  <tr><td>Buffer Gates, Luer-to-barb adapter, Booster Power Converter</td><td class="n">25.04</td></tr>
+  <tr><td>LED ring light, female luer, usbc 90 degree cable, PCB board, DC Jacks, Expander Module</td><td class="n">62.12</td></tr>
+  <tr><td>XIAO Sense Pack, Elecrow Screen</td><td class="n">81.79</td></tr>
+  <tr><td>Soldering Kit, Masks</td><td class="n">40.35</td></tr>
+  <tr><td>Elegoo UNO r3, TPU, Power Adapter, Silicone tube, tee connectors, alligator clips, MOSFET modules, air pump, battery holder, battery clip</td><td class="n">153.66</td></tr>
+  <tr><td>Elegoo Starter Kit</td><td class="n">39.30</td></tr>
+  <tr><td>Cotton Webbing</td><td class="n">9.99</td></tr>
+  <tr><td>Heavy Linen Fabric</td><td class="n">14.86</td></tr>
+  <tr><td>Cuff Bladder</td><td class="n">9.02</td></tr>
+  <tr><td><b>Total spent</b></td><td class="n"><b>477.53</b></td></tr>
+  <tr><td>Without tools (soldering kit, masks)</td><td class="n">437.18</td></tr>
+</table>
+<p class="small">One receipt line can cover several items, so cost is per line. Some lines include parts not in the final build and multi-packs, so one unit costs less than the total. Expense lines and costs: <code>purchases.csv</code>. In the build but not on the expense list (stock or still to add): CrowPanel LiPo, 9 V battery, fuse and holder, M3 inserts and screws, PETG/PLA filament, hook-and-loop straps.</p>
 
 <h2>7. Telemetry archive and live dashboard</h2>
 <p>The controller (<code>controller_crowpanel35_uno_dark_cloud</code>; the plain <code>_dark</code> sketch has no Wi-Fi) folds every reading into <b>5-minute rows</b> and keeps them in a queue in flash (survives power loss). Every 60 s it sends waiting rows over Wi-Fi as an HTTPS POST to a Google Apps Script web app, which checks a write key and writes them to a Google Sheet; a row with the same time and device replaces the old one, so a resend never duplicates data. The web app (Web Serial) uploads the same rows when it is used instead.</p>
