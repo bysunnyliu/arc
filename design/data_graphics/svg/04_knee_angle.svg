@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1696" height="680" viewBox="0 0 1696 680" fill="none">
+<g id="Knee_angle_in_stretches">
+<rect id="Card" x="0.5" y="0.5" width="1695" height="679" rx="28" fill="#FFFFFF" fill-opacity="0.86" stroke="#163F33" stroke-opacity="0.08"/>
+<g id="Chart" transform="translate(48 48)">
+<g id="Title">
+<text x="0" y="32" font-family="General Sans" font-size="28" fill="#163F33">Knee angle in each day’s stretches: start to reached</text>
+<text x="0" y="66" font-family="General Sans" font-size="18" fill="#5C7970">Average over the day’s cushion stretches. The line runs from the angle the knee started at to the bend it reached.</text>
+</g>
+<g id="Legend">
+<circle cx="7" cy="105" r="5" stroke="#2FA58A" stroke-width="2"/>
+<text x="22" y="112" font-family="General Sans" font-size="18" fill="#163F33">Angle the knee started at</text>
+<circle cx="265.34" cy="105" r="6" fill="#2FA58A"/>
+<text x="280.34" y="112" font-family="General Sans" font-size="18" fill="#163F33">Bend it reached</text>
+</g>
+<g id="Last_7_days_band">
+<rect x="1200.74" y="148" width="399.26" height="388" rx="12" fill="#7BE0A6" fill-opacity="0.16"/>
+</g>
+<g id="Period_labels">
+<text x="60" y="178" font-family="General Sans" font-size="18" fill="#5C7970">Baseline · Nov 8–27</text>
+<text x="1214.74" y="178" font-family="General Sans" font-size="18" fill="#5C7970">Last 7 days · Nov 28–Dec 4</text>
+</g>
+<g id="Grid">
+<line x1="60" y1="536" x2="1600" y2="536" stroke="#163F33" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="60" y1="451" x2="1600" y2="451" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="60" y1="366" x2="1600" y2="366" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="60" y1="281" x2="1600" y2="281" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="60" y1="196" x2="1600" y2="196" stroke="#163F33" stroke-opacity="0.12" stroke-width="1"/>
+</g>
+<g id="Y_axis">
+<text x="27.03" y="542" font-family="General Sans" font-size="18" fill="#5C7970">0°</text>
+<text x="21.52" y="457" font-family="General Sans" font-size="18" fill="#5C7970">10°</text>
+<text x="17.83" y="372" font-family="General Sans" font-size="18" fill="#5C7970">20°</text>
+<text x="16.73" y="287" font-family="General Sans" font-size="18" fill="#5C7970">30°</text>
+<text x="16.93" y="202" font-family="General Sans" font-size="18" fill="#5C7970">40°</text>
+</g>
+<g id="Dates">
+<text x="65.31" y="572" font-family="General Sans" font-size="18" fill="#5C7970">Nov 8</text>
+<text x="462.28" y="572" font-family="General Sans" font-size="18" fill="#5C7970">Nov 15</text>
+<text x="859.97" y="572" font-family="General Sans" font-size="18" fill="#5C7970">Nov 22</text>
+<text x="1258.89" y="572" font-family="General Sans" font-size="18" fill="#5C7970">Nov 29</text>
+</g>
+<g id="Stretches">
+<g id="2026-11-08">
+<line x1="88.52" y1="244.5" x2="88.52" y2="453.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="88.52" cy="459.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="88.52" cy="238.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-09">
+<line x1="145.56" y1="244.5" x2="145.56" y2="462" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="145.56" cy="468" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="145.56" cy="238.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-10">
+<line x1="202.59" y1="261.5" x2="202.59" y2="445" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="202.59" cy="451" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="202.59" cy="255.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-11">
+<line x1="259.63" y1="244.5" x2="259.63" y2="453.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="259.63" cy="459.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="259.63" cy="238.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-12">
+<line x1="316.67" y1="244.5" x2="316.67" y2="445" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="316.67" cy="451" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="316.67" cy="238.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-13">
+<line x1="373.7" y1="253" x2="373.7" y2="474.75" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="373.7" cy="480.75" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="373.7" cy="247" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-14">
+<line x1="430.74" y1="244.5" x2="430.74" y2="436.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="430.74" cy="442.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="430.74" cy="238.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-15">
+<line x1="487.78" y1="236" x2="487.78" y2="445" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="487.78" cy="451" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="487.78" cy="230" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-16">
+<line x1="544.81" y1="219" x2="544.81" y2="428" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="544.81" cy="434" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="544.81" cy="213" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-17">
+<line x1="601.85" y1="282.75" x2="601.85" y2="470.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="601.85" cy="476.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="601.85" cy="276.75" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-18">
+<line x1="658.89" y1="287" x2="658.89" y2="470.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="658.89" cy="476.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="658.89" cy="281" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-19">
+<line x1="715.93" y1="244.5" x2="715.93" y2="445" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="715.93" cy="451" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="715.93" cy="238.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-20">
+<line x1="772.96" y1="253" x2="772.96" y2="428" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="772.96" cy="434" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="772.96" cy="247" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-21">
+<line x1="830" y1="261.5" x2="830" y2="453.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="830" cy="459.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="830" cy="255.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-22">
+<line x1="887.04" y1="261.5" x2="887.04" y2="445" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="887.04" cy="451" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="887.04" cy="255.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-23">
+<line x1="944.07" y1="244.5" x2="944.07" y2="436.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="944.07" cy="442.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="944.07" cy="238.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-24">
+<line x1="1001.11" y1="227.5" x2="1001.11" y2="436.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1001.11" cy="442.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1001.11" cy="221.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-25">
+<line x1="1058.15" y1="253" x2="1058.15" y2="462" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1058.15" cy="468" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1058.15" cy="247" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-26">
+<line x1="1115.19" y1="261.5" x2="1115.19" y2="474.75" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1115.19" cy="480.75" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1115.19" cy="255.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-27">
+<line x1="1172.22" y1="261.5" x2="1172.22" y2="453.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1172.22" cy="459.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1172.22" cy="255.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-28">
+<line x1="1229.26" y1="244.5" x2="1229.26" y2="453.5" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1229.26" cy="459.5" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1229.26" cy="238.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-29">
+<line x1="1286.3" y1="312.5" x2="1286.3" y2="462" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1286.3" cy="468" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1286.3" cy="306.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-11-30">
+<line x1="1343.33" y1="329.5" x2="1343.33" y2="479" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1343.33" cy="485" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1343.33" cy="323.5" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-12-01">
+<line x1="1400.37" y1="304" x2="1400.37" y2="457.75" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1400.37" cy="463.75" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1400.37" cy="298" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-12-02">
+<line x1="1457.41" y1="338" x2="1457.41" y2="462" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1457.41" cy="468" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1457.41" cy="332" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-12-03">
+<line x1="1514.44" y1="308.25" x2="1514.44" y2="457.75" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1514.44" cy="463.75" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1514.44" cy="302.25" r="6" fill="#2FA58A"/>
+</g>
+<g id="2026-12-04">
+<line x1="1571.48" y1="308.25" x2="1571.48" y2="440.75" stroke="#2FA58A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1571.48" cy="446.75" r="5" stroke="#2FA58A" stroke-width="2"/>
+<circle cx="1571.48" cy="302.25" r="6" fill="#2FA58A"/>
+</g>
+</g>
+</g>
+</g>
+</svg>

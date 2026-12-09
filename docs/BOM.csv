@@ -1,0 +1,37 @@
+Group,Item,Part / spec,Qty,Where it goes,Notes
+Controller electronics,Touch display controller,"Elecrow CrowPanel ESP32 3.5"" HMI (ESP32-WROVER, ILI9488 320 x 480)",1,Front panel,"Runs the screen, reads the pebbles over Bluetooth, decides when to fill and vent. Firmware: controller_crowpanel35_uno_dark_cloud.ino"
+Controller electronics,LiPo battery for the CrowPanel,"3.7 V single-cell LiPo, JST plug for the CrowPanel BAT socket",1,"Rear tray, on its long edge (55 x 12 x 36 mm slot)",Charges only through the CrowPanel USB-C
+Controller electronics,Microcontroller (switching),Arduino UNO R3,1,"Rear tray, bottom left",Only switches the pump (D3) and valve (D4) on commands from the CrowPanel (IO22 -> D10). Firmware: uno_switch.ino
+Controller electronics,MOSFET module,"IRF520 MOSFET driver module (SIG / VCC / GND header, VIN / GND / V+ / V- screws)",2,"Rear tray, on edge (34 x 18 mm on the wall)",One for the pump (5 V) and one for the valve (9 V). Header VCC left empty
+Controller electronics,Flyback diode,1N4007,2,Across the pump and across the valve,Stripe to the + side
+Controller electronics,Solderless breadboard,Half-size breadboard (82 x 55 mm),1,"Rear tray, above the UNO",Common GND rail for CrowPanel / UNO / both MOSFET modules; the two button wire pairs
+Controller electronics,Jumper wires,Male-male and male-female Dupont jumpers,1 set,Breadboard and modules,
+Controller electronics,CrowPanel connector cables,JST cables for the I2C socket and GPIO_D socket (come with the CrowPanel),2,CrowPanel back,"I2C: IO22 -> UNO D10, IO21 -> inflate button. GPIO_D: IO32 -> power button. Unused wires taped"
+Controller electronics,Push buttons,"6 x 6 mm tact switch (kit), on a 3 x 7 cm perfboard",2,Behind the two 29 mm printed caps,"Power (IO32) and inflate (IO21), each to GND. Build now: two loose wires per button"
+Controller electronics,Button board,"3 x 7 cm perfboard",1,Behind the button caps,4 x M2 x 6 self-tapping screws
+Controller electronics,Status light ring,"WS2812B 12-LED ring",1,Around the power button,Optional: HW_LED_RING = 0 in the current build (IO25 used by the UNO link)
+Power,Wall adapter,"5 V DC adapter, 5.5 x 2.1 mm barrel, centre positive",1,Outside the box,Feeds the pump and the UNO
+Power,DC jack,"5.5 x 2.1 mm panel jack with screw terminals",1,"Left side wall, 10 mm hole",Measure 5 V across the screws before wiring onward
+Power,Fuse and holder,Glass fuse in an inline holder,1,Between DC jack + and pump MOSFET VIN,
+Power,9 V battery and snap,9 V PP3 battery + snap lead,1,"Rear tray, standing on its end",Powers the valve only
+Air path,Air pump,5 V DC mini air pump,1,"Rear tray, bottom right, nozzle down",
+Air path,3-way solenoid valve,"FA0520E 3-way valve (P / A / R), 12 V coil, run at 9 V",1,"Rear tray, right side, standing","Off: pump -> P -> A -> cushion (air held). On: cushion -> A -> R -> out"
+Air path,Wall tube connector,Screw-in panel fitting for the air tube (female Luer; 1/4-28 UNF thread),1,"Right side wall, 10 mm hole",Air line out to the cushion
+Air path,Air tubing,Soft silicone air tube,1 length,Pump -> valve -> wall connector -> cushion,
+Air path,Calf air cushion,Inflatable cuff bladder,1,"Under the calf, inside the linen sleeve",No pressure sensor yet: inflation is timed and supervised
+Air path,Cushion sleeve,Heavy linen fabric sewn into a sleeve,1,Around the cuff bladder,"Holds the bladder in place under the calf"
+Air path,Cushion straps,Cotton webbing,1 length,Around the calf,Holds the sleeve on the leg
+Knee sensing,IMU pebble board,"Seeed Studio XIAO MG24 Sense (EFR32MG24, on-board LSM6DS3TR-C 6-axis IMU, BLE)",2,"One on the thigh, one on the shin",Firmware: pebble_mg24.ino (PEBBLE_ROLE 1 = thigh, 2 = shin)
+Knee sensing,Pebble power,Small single-cell LiPo or USB-C power for each XIAO,2,Inside each pebble,
+Knee sensing,Pebble straps,Soft hook-and-loop straps,2,Around thigh and shin,
+Printed parts,Front shell,controller_v3_3_compact print_three_files/1_front_shell.3mf,1,Enclosure,PETG or PLA
+Printed parts,Rear tray,controller_v3_3_compact print_three_files/2_rear_tray.3mf,1,Enclosure,Holds every board on locating fences
+Printed parts,Front panel and handle,controller_v3_3_compact print_three_files/3_front_panel_and_handle.3mf,1 + 1,Enclosure front and top,Handle clicks into the strap mounts; PETG best
+Printed parts,Small parts (same as v3.1),"controller_v3_1 plate_4_small_parts.3mf: power cap, inflate cap, light ring, 2 cap washers, 2 feet, 2 strap mounts, back clip",1 set,Enclosure,Reuse the v3.1 prints; light ring in translucent PETG
+Printed parts,Pebble shells,"pebble_base, pebble_lid, pebble_cap",2 sets,Pebbles,design/3d/pebble
+Fasteners,Case screws,4 x M3 heat-set insert + 4 x M3 x 12 cap screw,4,Front shell to rear tray,From the back; long hex key
+Fasteners,Strap mount screws,4 x M3 heat-set insert + 4 x M3 x 6 screw,4,Strap mounts,From inside
+Fasteners,Back clip screws,2 x M3 heat-set insert + 2 x M3 x 8 button-head screw,2,Back clip,From inside the rear tray
+Fasteners,CrowPanel screws,M3 x 5 self-tapping,4,CrowPanel to front panel posts,
+Fasteners,Button board screws,M2 x 6 self-tapping,4,Button board posts,
+Fasteners,Tape and ties,"VHB tape or glue, foam tape, cable ties",1 set,"Panel ledge, LED ring, cap washers, UNO, pump",
