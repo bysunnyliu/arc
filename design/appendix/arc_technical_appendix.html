@@ -381,7 +381,7 @@
   <tr><td>Fit</td><td>Front panel: 0.25 mm gap per side to the rim, held on its ledge with VHB tape or glue. Every back-wall part sits between locating fences on the rear tray (depths in Figure 4); UNO and pump on foam tape, breadboard on its sticky back.</td></tr>
   <tr><td>Assembly order</td><td>Press in the inserts → fix the parts to the rear tray → wire (section 2.1) → CrowPanel and button board onto the front panel posts → front panel into the shell → close the case with the 4 screws → handle and feet.</td></tr>
   <tr><td>Pebble shells</td><td>Base and lid in white PLA/PETG, cap in translucent PETG or resin; the lid prints seam-down and needs light supports. The lid is a press fit (0.2 mm clearance), no screws. <span class="tag t-todo">to confirm</span> how each XIAO is powered (battery type and capacity, or USB) and how the board is held in its pocket.</td></tr>
-  <tr><td>Calf cushion</td><td>Custom inflatable silicone (shape: <code>design/3d/QuickSketch_Inflatable-Silicone.3dm</code>). <span class="tag t-todo">to confirm</span> silicone grade, mould and casting method, how the seams are sealed, wall thickness, finished size, and how the tube port is bonded.</td></tr>
+  <tr><td>Calf cushion</td><td>An inflatable cuff bladder inside a sewn heavy-linen sleeve, held on the calf with cotton webbing straps. The bladder's tube joins the silicone air line, which reaches the wall's female Luer through a Luer-to-barb adapter. <span class="tag t-todo">to confirm</span> bladder size and make, sleeve pattern and seams, and strap layout.</td></tr>
   <tr><td>Firmware</td><td>Pebbles: <code>pebble_mg24.ino</code>, board "Seeed Studio XIAO MG24 (Sense)" (Silicon Labs core), protocol stack "BLE (Silabs)", library Seeed Arduino LSM6DS3; set <code>PEBBLE_ROLE</code> 1 (thigh) or 2 (shin). UNO: <code>uno_switch.ino</code>, board Arduino UNO, no extra libraries. Controller: <code>controller_crowpanel35_uno_dark_cloud.ino</code> with <code>HW_UNO_LINK 1</code>, <code>HW_MCP23017 0</code>, <code>HW_LED_RING 0</code>, <code>HW_POWER_BTN 1</code>; copy <code>arc_secrets.example.h</code> to <code>arc_secrets.h</code> and fill in Wi-Fi, the Apps Script URL and its write key (section 7). <span class="tag t-todo">to confirm</span> ESP32 board package and display library versions used.</td></tr>
 </table>
 
@@ -609,12 +609,12 @@
   <tr><th style="width:20%">Group</th><th>Parts</th></tr>
   <tr><td>Controller</td><td>Elecrow CrowPanel ESP32 3.5" HMI (ESP32-WROVER, 320 × 480 touch) · Arduino UNO R3 · 2 × IRF520 MOSFET module · 2 × 1N4007 flyback diode · half-size breadboard · 2 buttons (tested build: loose wire pairs; enclosure: 6 × 6 mm tact switches on a 3 × 7 cm perfboard under 29 mm printed caps) · jumpers</td></tr>
   <tr><td>Power</td><td>5 V DC wall adapter (5.5 × 2.1 mm) + panel jack + inline fuse · 9 V PP3 + snap (valve) · 3.7 V LiPo (CrowPanel)</td></tr>
-  <tr><td>Air path</td><td>5 V mini air pump · FA0520E 3-way solenoid valve (12 V coil run at 9 V) · tube connector in the right wall · silicone tubing · custom silicone calf cushion</td></tr>
+  <tr><td>Air path</td><td>5 V mini air pump · FA0520E 3-way solenoid valve (12 V coil run at 9 V) · tube connector in the right wall · silicone tubing · cuff bladder in a sewn linen sleeve with cotton webbing straps</td></tr>
   <tr><td>Knee sensing</td><td>2 × Seeed XIAO MG24 Sense (EFR32MG24, LSM6DS3TR-C IMU, BLE) · pebble power (see below) · printed pebble shells · hook-and-loop straps</td></tr>
   <tr><td>Enclosure</td><td>v3.3 printed in three files (front shell, rear tray with locating fences, front panel + handle) + small parts plate · M3 heat-set inserts and screws</td></tr>
 </table>
 <p class="small">Full list with quantities, sizes and where each part goes: <code>BOM.md</code> / <code>BOM.csv</code>.</p>
-<div class="box warn"><p><b>Values still to record</b> <span class="tag t-todo">to confirm</span> CrowPanel LiPo capacity · 5 V adapter current rating · fuse rating · pump make and model · tube inner diameter · pebble power (battery or USB, capacity) · supplier and price for each line.</p></div>
+<div class="box warn"><p><b>Values still to record</b> <span class="tag t-todo">to confirm</span> CrowPanel LiPo capacity · 5 V adapter current rating · fuse rating · pump make and model · tube inner diameter · cuff bladder size and make · pebble power (battery or USB, capacity) · supplier and price for each line.</p></div>
 
 <h3>6.1 Purchases (expensed)</h3>
 <table class="small">
@@ -646,9 +646,9 @@
   <tr><td>Battery holder</td><td>Battery holder (which battery: to confirm)</td><td>To confirm</td></tr>
   <tr><td>Battery clip</td><td>9 V PP3 snap (valve supply)</td><td>In build</td></tr>
   <tr><td>Elegoo starter kit</td><td>Source of the breadboard, tact switches, 1N4007 diodes and jumpers (to confirm)</td><td>In build</td></tr>
-  <tr><td>Cotton webbing</td><td>Straps (to confirm: cushion and/or pebble straps)</td><td>In build (to confirm)</td></tr>
-  <tr><td>Heavy linen fabric</td><td>Fabric cover / sleeve (to confirm)</td><td>In build (to confirm)</td></tr>
-  <tr><td>Cuff bladder</td><td>Inflatable bladder for the calf cushion (to confirm against the silicone cushion)</td><td>To confirm</td></tr>
+  <tr><td>Cotton webbing</td><td>Straps holding the cushion sleeve on the calf (to confirm)</td><td>In build</td></tr>
+  <tr><td>Heavy linen fabric</td><td>Sleeve around the cuff bladder</td><td>In build</td></tr>
+  <tr><td>Cuff bladder</td><td>Calf air cushion (bladder inside the linen sleeve)</td><td>In build</td></tr>
 </table>
 <p class="small">Expense lines, suppliers and costs: <code>purchases.csv</code>. In the build but not on the expense list (stock or still to add): CrowPanel LiPo, 9 V battery, fuse and holder, M3 inserts and screws, PETG/PLA filament, hook-and-loop straps.</p>
 

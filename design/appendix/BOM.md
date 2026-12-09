@@ -2,7 +2,7 @@
 
 Build: **controller v2, three power sources** (CrowPanel + Arduino UNO, breadboard, no solder) in the **v3.3 compact enclosure** (156 × 138 × 70 mm), with two wireless IMU pebbles. The same list as a spreadsheet: [`BOM.csv`](BOM.csv).
 
-**Still to record** (marked *check* below): CrowPanel LiPo capacity, 5 V adapter current rating, fuse rating, pump make and model, tube inner diameter, and how each pebble is powered. Suppliers and prices are not recorded yet.
+**Still to record** (marked *check* below): CrowPanel LiPo capacity, 5 V adapter current rating, fuse rating, pump make and model, tube inner diameter, cuff bladder size and make, and how each pebble is powered. Suppliers and prices are not recorded yet.
 
 ## Controller electronics
 | Item | Part / spec | Qty | Role |
@@ -34,7 +34,9 @@ Three separate supplies (5 V adapter, 9 V battery, LiPo) share one ground on the
 | 3-way solenoid valve | FA0520E (P / A / R), 12 V coil run at 9 V | 1 |
 | Wall tube connector | screw-in panel fitting for the air tube (female Luer, 1/4-28 UNF thread); right wall, 10 mm hole | 1 |
 | Air tubing | soft silicone (inner diameter: *check*) | 1 length |
-| Calf air cushion | inflatable silicone, custom (`design/3d/QuickSketch_Inflatable-Silicone.3dm`) | 1 |
+| Calf air cushion | inflatable cuff bladder, its tube joined to the silicone air line (size / make: *check*) | 1 |
+| Cushion sleeve | heavy linen, sewn to hold the bladder under the calf | 1 |
+| Cushion straps | cotton webbing | 1 length |
 
 ## Knee sensing
 | Item | Part / spec | Qty |
@@ -96,9 +98,9 @@ Everything bought for the project, one row per item, matched to where it is used
 | 〃 | Battery holder | Battery holder (which battery: to confirm) | To confirm |
 | 〃 | Battery clip | 9 V PP3 snap (valve supply) | In build |
 | Elegoo Starter Kit | Elegoo starter kit | Source of the breadboard, tact switches, 1N4007 diodes and jumpers (to confirm) | In build |
-| Cotton Webbing | Cotton webbing | Straps (to confirm: cushion and/or pebble straps) | In build (to confirm) |
-| Heavy Linen Fabric | Heavy linen fabric | Fabric cover / sleeve (to confirm) | In build (to confirm) |
-| Cuff Bladder | Cuff bladder | Inflatable bladder for the calf cushion (to confirm against the silicone cushion) | To confirm |
+| Cotton Webbing | Cotton webbing | Straps holding the cushion sleeve on the calf (to confirm) | In build |
+| Heavy Linen Fabric | Heavy linen fabric | Sleeve around the cuff bladder | In build |
+| Cuff Bladder | Cuff bladder | Calf air cushion (bladder inside the linen sleeve) | In build |
 
 Parts in the build with no matching purchase (from stock or not yet listed): CrowPanel LiPo, 9 V PP3 battery, fuse and holder, M3 heat-set inserts and screws, PETG/PLA filament, hook-and-loop straps.
 

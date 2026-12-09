@@ -18,7 +18,9 @@ Air path,Air pump,5 V DC mini air pump,1,"Rear tray, bottom right, nozzle down",
 Air path,3-way solenoid valve,"FA0520E 3-way valve (P / A / R), 12 V coil, run at 9 V",1,"Rear tray, right side, standing","Off: pump -> P -> A -> cushion (air held). On: cushion -> A -> R -> out"
 Air path,Wall tube connector,Screw-in panel fitting for the air tube (female Luer; 1/4-28 UNF thread),1,"Right side wall, 10 mm hole",Air line out to the cushion
 Air path,Air tubing,Soft silicone air tube,1 length,Pump -> valve -> wall connector -> cushion,Inner diameter: measure to the pump nozzle and connector barb
-Air path,Calf air cushion,Inflatable silicone calf cushion (custom; QuickSketch_Inflatable-Silicone.3dm),1,Under the calf,No pressure sensor yet: inflation is timed and supervised
+Air path,Calf air cushion,Inflatable cuff bladder,1,"Under the calf, inside the linen sleeve","Size and make: check and record. No pressure sensor yet: inflation is timed and supervised"
+Air path,Cushion sleeve,Heavy linen fabric sewn into a sleeve,1,Around the cuff bladder,"Holds the bladder in place under the calf"
+Air path,Cushion straps,Cotton webbing,1 length,Around the calf,Holds the sleeve on the leg
 Knee sensing,IMU pebble board,"Seeed Studio XIAO MG24 Sense (EFR32MG24, on-board LSM6DS3TR-C 6-axis IMU, BLE)",2,"One on the thigh, one on the shin",Firmware: pebble_mg24.ino (PEBBLE_ROLE 1 = thigh, 2 = shin)
 Knee sensing,Pebble power,Small single-cell LiPo or USB-C power for each XIAO,2,Inside each pebble,Check capacity and record
 Knee sensing,Pebble straps,Soft hook-and-loop straps,2,Around thigh and shin,
