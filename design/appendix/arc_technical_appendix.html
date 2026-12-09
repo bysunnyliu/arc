@@ -42,7 +42,7 @@
 <body>
 
 <h1>arc: Technical Appendix</h1>
-<div class="sub">Knee-movement sensing sleeve with a timed calf air cushion &middot; controller v2 (CrowPanel ESP32 + Arduino UNO, breadboard, three power sources) &middot; December 6, 2026, revised December 9, 2026</div>
+<div class="sub">Knee-movement sensing sleeve with a timed calf air cushion &middot; controller v2 (CrowPanel ESP32 + Arduino UNO, breadboard, three power sources) &middot; December 6, 2026, revised December 10, 2026</div>
 
 <table>
   <tr><th style="width:22%">Part</th><th>Where (repository <a href="https://github.com/bysunnyliu/arc">github.com/bysunnyliu/arc</a>)</th></tr>
@@ -529,7 +529,7 @@
   <path d="M652,220 L652,244 L73,244 L73,222" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#d)"/>
   <text x="362" y="240" font-size="8" text-anchor="middle" fill="#4a4f57">15 s done → Empty; still timer restarts</text>
 </svg>
-<figcaption><b>Figure 9. Air path and cushion states.</b> The valve is normally open from pump to cushion (P → A); energising it vents the cushion to the room (A → R). A fill that is pressed again before a full vent only tops up the time still missing, so an automatic fill never pumps past 20 s in total. Each manual press adds up to 20 s more, up to <code>MAX_PUMP_MS</code> = 45 s since the last full vent.</figcaption>
+<figcaption><b>Figure 9. Air path and cushion states.</b> The valve is normally open from pump to cushion (P → A); energising it vents the cushion to the room (A → R). An automatic fill only tops up the time still missing, so it never pumps past 20 s in total. Each manual press adds up to 20 s more, up to <code>MAX_PUMP_MS</code> = 45 s since the last full vent.</figcaption>
 </figure>
 
 <table>
@@ -554,10 +554,10 @@
 
 <h2>5. Validation from experiments</h2>
 
-<h3>5.1 Resting jitter → move threshold <span class="tag t-done">measured, Nov 15–16</span></h3>
-<p>With the leg still, the knee reading on the first sleeve (MPU-6050 sensors, smoothing 0.2, sensor low-pass 44 Hz) wandered by about <b>±2–3°</b>. The 3° move threshold then counted this noise as movement. Changes made on Nov 16: smoothing 0.2 → 0.05, sensor low-pass 44 → 10 Hz, 3 s settle at boot, and a move must exceed <b>8°</b> and be held <b>2 s</b>. 8° is 1.3–1.6 × the 5–6° peak-to-peak spread, so it meets the 1.5 × rule (section 3) only at the low end of that range. The web app now shows a live 10 s jitter readout so the rule can be re-checked on each new sensor; the current pebbles use a different IMU (LSM6DS3TR-C), so this check should be repeated on them.</p>
+<h3>5.1 Resting jitter → move threshold</h3>
+<p>With the leg still, the knee reading on the first sleeve (MPU-6050 sensors, smoothing 0.2, sensor low-pass 44 Hz) wandered by about <b>±2–3°</b>. The 3° move threshold then counted this noise as movement. Changes made on Nov 16: smoothing 0.2 → 0.05, sensor low-pass 44 → 10 Hz, 3 s settle at boot, and a move must exceed <b>8°</b> and be held <b>2 s</b>. 8° is 1.3–1.6 × the 5–6° peak-to-peak spread, so it meets the 1.5 × rule (section 3) only at the low end of that range. The web app now shows a live 10 s jitter readout so the rule can be re-checked on each new sensor; the current pebbles use a different IMU (LSM6DS3TR-C), so the check was repeated on Dec 6: with the leg still for 5 minutes they spread only 0.2–1.4° (5.4).</p>
 
-<h3>5.2 UNO sleeve session, Nov 15 <span class="tag t-done">recorded</span></h3>
+<h3>5.2 UNO sleeve session, Nov 15</h3>
 <p>The first wired sleeve (Arduino UNO, sketch <code>airhold1116</code>) was connected to the web app over USB on Nov 15, 2026. The web app saved every event it saw; these are the rows sent to the archive as device <code>uno-test</code>. The continuous angle was not saved that day (the 5-minute log was added to the web app that afternoon).</p>
 <div class="cols">
 <table>
@@ -600,8 +600,10 @@
 </div>
 <p><b>What it shows.</b> The full chain worked on a body: sensors → knee angle → move detection → web app → saved record, and the manual "repositioned" button logged correctly. The move at 15:07 (73°) is a large knee bend; the negative readings at 14:35–14:42 show the leg past the zero position, most likely because the zero was not taken with the leg fully straight. This is the reason for the rule in section 3: zero with the leg straight, every time the pebbles go on. The session also used the old 3° rule, which is why small shifts were counted; it was replaced the next day (5.1).</p>
 
-<h3>5.3 Wearing test → 20 s fill <span class="tag t-done">done, Dec 6</span></h3>
+<h3>5.3 Wearing test → 20 s fill</h3>
 <p>The cushion was worn under the calf and filled by the controller. The first firmware value was 30 s; in the wearing tests <b>20 s of pumping lifted the calf enough to give the knee a stretch</b>, so <code>INFLATE_MS</code> was set to 20 s in <code>controller_crowpanel35_uno_pump20</code> and every later sketch. An automatic fill tops up to 20 s rather than restarting; a manual press adds up to 20 s more each time, capped at 45 s before the cushion is vented.</p>
+<h3>5.4 Bluetooth session, Dec 6</h3>
+<p>The final build (two pebbles, CrowPanel controller, cuff-bladder cushion) was worn with the web app connected over Bluetooth, which uploaded 17 five-minute rows (33,832 readings) between 15:55 and 21:45 ET as device <code>room12</code>. Three things showed up: with the leg still the new pebbles spread only 0.2–1.4°, far below the 8° move rule; a −16° plateau with the leg still came from a zero set in the wrong position; and 7 of 17 rows held angles a knee cannot reach (pebbles handled off the leg), which also added false moves. Only 24% of the session span was recorded, because rows are uploaded only while the web app is connected. Plots and details: <code>design/empirical/05_EmpiricalSummary.pdf</code>.</p>
 
 
 <h2 class="page">6. Bill of materials (summary)</h2>
@@ -610,7 +612,7 @@
   <tr><td>Controller</td><td>Elecrow CrowPanel ESP32 3.5" HMI (ESP32-WROVER, 320 × 480 touch) · Arduino UNO R3 · 2 × IRF520 MOSFET module · 2 × 1N4007 flyback diode · half-size breadboard · 2 buttons (tested build: loose wire pairs; enclosure: 6 × 6 mm tact switches on a 3 × 7 cm perfboard under 29 mm printed caps) · jumpers</td></tr>
   <tr><td>Power</td><td>5 V DC wall adapter (5.5 × 2.1 mm) + panel jack + inline fuse · 9 V PP3 + snap (valve) · 3.7 V LiPo (CrowPanel)</td></tr>
   <tr><td>Air path</td><td>5 V mini air pump · FA0520E 3-way solenoid valve (12 V coil run at 9 V) · tube connector in the right wall · silicone tubing · cuff bladder in a sewn linen sleeve with cotton webbing straps</td></tr>
-  <tr><td>Knee sensing</td><td>2 × Seeed XIAO MG24 Sense (EFR32MG24, LSM6DS3TR-C IMU, BLE) · pebble power (see below) · printed pebble shells · hook-and-loop straps</td></tr>
+  <tr><td>Knee sensing</td><td>2 × Seeed XIAO MG24 Sense (EFR32MG24, LSM6DS3TR-C IMU, BLE) · printed pebble shells · hook-and-loop straps</td></tr>
   <tr><td>Enclosure</td><td>v3.3 printed in three files (front shell, rear tray with locating fences, front panel + handle) + small parts plate · M3 heat-set inserts and screws</td></tr>
 </table>
 <p class="small">Full list with quantities, sizes and where each part goes: <code>BOM.md</code> / <code>BOM.csv</code>.</p>
@@ -687,7 +689,7 @@
 </figure>
 <figure style="margin:0">
 <img class="fig" style="height:3.1in;object-fit:contain" src="img/live_dashboard.jpg" alt="Live dashboard, past day view">
-<figcaption><b>Figure 12. Live dashboard</b>, opened on the Nov 15 sleeve session (device <code>uno-test</code>): day totals, knee angle by 5 minutes with night shading, moves per hour.</figcaption>
+<figcaption><b>Figure 12. Live dashboard</b>, opened on the Dec 6 session (device <code>room12</code>): day totals, knee angle by 5 minutes, moves per hour (5.4).</figcaption>
 </figure>
 </div>
 
