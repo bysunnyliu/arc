@@ -151,7 +151,8 @@
   }
   const ticks = (lo, hi, k = 4) => {
     const raw = (hi - lo) / k, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 5, 10].map(m => m * mag).find(m => m >= raw);
-    const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6)); return out;
+    // floor/ceil so the ticks always cover lo..hi (a scale that stops short lets bars run off the chart)
+    const out = []; for (let v = Math.floor(lo / st + 1e-9) * st; v < hi + st - 1e-9; v += st) out.push(+v.toFixed(6)); return out;
   };
 
   function kneeChart(rows, from, to) {
