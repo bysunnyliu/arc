@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>arc: Empirical Summary</title>
+<style>
+  @page { size: Letter; margin: 1in 1in 0.9in; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #000; font-size: 10.5pt; line-height: 1.25; margin: 0; }
+  h1 { font-family: "Calibri Light", Calibri, sans-serif; font-weight: normal; font-size: 26pt; margin: 0 0 2pt; letter-spacing: -0.5px; }
+  .sub { color: #595959; font-size: 11pt; margin-bottom: 12pt; }
+  h2 { font-family: "Calibri Light", Calibri, sans-serif; font-weight: normal; font-size: 15pt; color: #2F5496; margin: 14pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  a { color: #0563C1; text-decoration: underline; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 10pt; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 2pt 5pt; border: 0.75pt solid #000; }
+  th { font-weight: bold; }
+  figure { margin: 6pt 0 9pt; break-inside: avoid; }
+  figcaption { font-size: 9pt; font-style: italic; color: #44546A; margin-top: 4pt; line-height: 1.3; }
+  figcaption b { font-style: italic; }
+  img.fig { display: block; width: 100%; height: auto; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Calibri, "Segoe UI", Arial, sans-serif; }
+  .legend { font-size: 9pt; color: #000; margin-top: 3pt; display: flex; flex-wrap: wrap; gap: 2pt 12pt; }
+  .sw { display: inline-block; width: 9px; height: 9px; vertical-align: -1px; margin-right: 4px; border: 1px solid transparent; }
+  ul { margin: 0 0 7pt; padding-left: 18pt; } li { margin-bottom: 2pt; }
+</style>
+</head>
+<body>
+
+<h1>arc: Empirical Summary</h1>
+<div class="sub">What our tests showed so far &middot; knee sleeve with a calf air cushion &middot; December 10, 2026</div>
+
+<p><b>About this data.</b> These tests were done by our team wearing the prototype, not by patients. All numbers come from our online data sheet (saved as <code>archive_rows_2026-12-10.json</code>) or from our dated test notes.</p>
+
+<h2>1. What we tested</h2>
+<table>
+  <tr><th style="width:13%">Date</th><th style="width:32%">What we used</th><th>What we recorded</th></tr>
+  <tr><td>Nov 15</td><td>First sleeve: two motion sensors wired to an Arduino, connected to the web app by USB</td><td>6 events while worn: 5 knee movements and 1 test of the "I repositioned them" button.</td></tr>
+  <tr><td>Nov 15–16</td><td>Same sleeve, leg kept still</td><td>How much the knee reading shakes when the leg does not move.</td></tr>
+  <tr><td>Dec 6</td><td>Final prototype: two wireless sensors ("pebbles") on the thigh and shin, the controller, the calf cushion, and the web app over Bluetooth</td><td>{{N_ROWS}} data rows, one per 5 minutes ({{READS}} sensor readings), from 15:55 to 21:45. We also timed how long the cushion needs to fill: 20 s.</td></tr>
+</table>
+
+<p><b>Key numbers (Dec 6):</b></p>
+<ul>
+  <li><b>{{REC_H}} hours</b> of data recorded.</li>
+  <li><b>{{COVER}}%</b> of the session was recorded; the rest of the time the app was not connected.</li>
+  <li><b>0.2–1.4°</b>: how much the new sensors shake when the leg is still.</li>
+  <li><b>{{OFFSCALE}} of {{N_ROWS}}</b> rows had angles a real knee cannot make.</li>
+</ul>
+
+<h2>2. Dec 6: one session, every 5 minutes</h2>
+<figure>
+{{FIG1}}
+<div class="legend"><span><span class="sw" style="background:#1f8a70"></span>knee angle (5-minute average)</span><span><span class="sw" style="background:#1f8a70;opacity:.25"></span>lowest to highest angle in those 5 minutes</span><span><span class="sw" style="background:#c98a1b"></span>angle off the chart</span><span><span class="sw" style="background:#f3f4f6;border-color:#d5d8de"></span>no data</span><span>cushion: <b>E</b> empty · <b>H</b> inflated · <b>L</b> deflating</span></div>
+<figcaption><b>Figure 1. Dec 6 session.</b> Each dot is one 5-minute row.
+<b>A</b>: the leg is still and the cushion is inflated. The angle stays at −16° instead of 0°, so the starting point ("zero") was set wrong. The reading hardly shakes (0.2–0.5°).
+<b>B</b> and <b>D</b>: angles like −135° or +216° are impossible for a knee. The sensors were off the leg, being handled.
+<b>C</b>: after putting the sensors back on, the still leg reads close to 0°.
+Grey areas: the web app was closed or disconnected, so nothing was saved.</figcaption>
+</figure>
+
+<h2>3. Calibrating the sensors</h2>
+<figure>
+{{FIG2}}
+<figcaption><b>Figure 2. How much the reading shakes when the leg is still.</b> On the first sleeve the reading shook by 5–6°, so our first rule (a move = more than 3°) counted that shaking as movement. We changed the rule to <i>more than 8°, held for 2 seconds</i>. The new sensors shake only 0.2–1.4°, far below 8°, so the rule now has plenty of room.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:20%">What</th><th style="width:25%">How we set it</th><th>What we learned</th></tr>
+  <tr><td>Knee angle</td><td>thigh angle minus shin angle</td><td>Each sensor measures its own tilt and sends it 10 times a second.</td></tr>
+  <tr><td>Starting point (zero)</td><td>leg fully straight, hold 3 s</td><td>Both wrong readings (Nov 15 and Dec 6) came from setting the zero with the leg not straight. Now we set it every time the sensors are put on.</td></tr>
+  <tr><td>What counts as a move</td><td>more than 8°, held 2 s</td><td>Set from the shaking test (Figure 2). Works well on the new sensors.</td></tr>
+  <tr><td>Sensor direction</td><td>check once per sensor</td><td>Tilt the sensor along the leg; the reading should follow.</td></tr>
+  <tr><td>Cushion fill</td><td>20 s automatic; each button press adds up to 20 s, 45 s at most</td><td>20 s lifted the calf enough to bend the knee gently. The cushion holds about 0.95 L.</td></tr>
+  <tr><td>Accuracy</td><td>compare with a goniometer</td><td><b>Not done yet.</b> The reading is steady, but we have not checked it against a measuring tool.</td></tr>
+</table>
+
+<figure>
+{{FIG3}}
+<figcaption><b>Figure 3. Nov 15, first test on a person.</b> The whole chain worked for the first time: sensors → knee angle → move detected → web app → saved. Readings below 0° showed the zero was not set with the leg straight, which gave us the zero rule above.</figcaption>
+</figure>
+
+<h2>4. What the care team sees</h2>
+<figure>
+<img class="fig" style="width:62%;margin:0 auto;border:0.75pt solid #bfbfbf" src="img/dashboard_dec6.jpg" alt="Live dashboard opened on Dec 6 for device room12">
+<figcaption><b>Figure 4. The live dashboard for Dec 6</b> (<a href="https://bysunnyliu.github.io/arc/dashboard.html?device=room12&amp;day=2026-12-06">open this day</a>). At the top: 17 moves, 1.4 hours recorded, longest time without moving 15 minutes, cushion inflated at the end. Below: the knee angle and moves per hour. The off-leg readings stretch the chart and add fake moves, so these need to be filtered out before they reach the dashboard (section 5).</figcaption>
+</figure>
+
+<h2>5. What the sensors made visible</h2>
+<table>
+  <tr><th style="width:25%">We can now see</th><th>What it showed, and what we changed or will change</th></tr>
+  <tr><td><b>How long the leg has not moved</b></td><td>Every row counts moves, so long still periods are easy to spot (longest on Dec 6: 15 minutes, while the cushion was inflated). This is the number caregivers act on.</td></tr>
+  <tr><td><b>The cushion and the knee together</b></td><td>The cushion state sits next to the knee angle in the same row, so we can check what the knee did while the cushion was inflated.</td></tr>
+  <tr><td><b>A wrong zero</b></td><td>Negative angles showed the zero was set wrong. Now: set the zero with the leg straight every time.</td></tr>
+  <tr><td><b>Sensor shaking</b></td><td>Fake moves on Nov 15 revealed the shaking. It set our 8° / 2 s rule. The new sensors shake much less.</td></tr>
+  <tr><td><b>Sensors off the leg</b></td><td>{{OFFSCALE}} of {{N_ROWS}} rows on Dec 6 had impossible angles, which also added fake moves. Next: ignore impossible angles before counting moves, and show "sensor off the leg".</td></tr>
+  <tr><td><b>Missing time</b></td><td>Only {{COVER}}% of the session was saved, because data is uploaded only while the web app is open and connected (gaps: {{GAPS}}). Next: the controller keeps the data and sends it when the app reconnects.</td></tr>
+</table>
+
+<h2>6. Next tests</h2>
+<p>Wear it for a full 24 hours with the app connected, check accuracy with a goniometer, and measure the cushion's pressure and air volume. The dashboard and data sheet are ready to record all three.</p>
+
+</body>
+</html>
