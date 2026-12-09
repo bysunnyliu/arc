@@ -1,6 +1,6 @@
 # arc: technical appendix
 
-**PDF (14 pages: wiring diagram, schematic, CAD, pebbles, system figures, test data, costs, web app and live dashboard, product concept): [arc_technical_appendix.pdf](arc_technical_appendix.pdf)** (source: `arc_technical_appendix.html`).
+**PDF (16 pages: wiring diagram, schematic, power architecture, CAD, pebbles, system figures, physical & environmental resilience, test data, costs, web app and live dashboard, product concept): [arc_technical_appendix.pdf](arc_technical_appendix.pdf)** (source: `arc_technical_appendix.html`).
 
 One page that links every piece of the design package. Repository: [github.com/bysunnyliu/arc](https://github.com/bysunnyliu/arc). Hardware and CAD are on branch `enclosure-v3.1-breadboard`, firmware on `crowpanel-pebbles`, the web app and telemetry on `web-app`.
 

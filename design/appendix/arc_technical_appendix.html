@@ -350,6 +350,21 @@
 <img class="fig" src="img/wiring_v2_three_power_diagram.png" alt="Two-board wiring v2 with three power sources">
 <figcaption><b>Figure 3. Wiring, controller v2 with three power sources</b> (as built, on the breadboard, no solder). 5 V adapter → fuse → pump MOSFET and UNO 5V; 9 V battery → valve MOSFET only; LiPo → CrowPanel BAT. CrowPanel IO22 → UNO D10 (commands at 9600 baud); UNO D3 → pump MOSFET SIG, D4 → valve MOSFET SIG; buttons on IO21 (inflate) and IO32 (power). In this tested build each button is a pair of loose wires (touch the ends together to press); the enclosure version puts two 6 × 6 mm tact switches on a 3 × 7 cm perfboard behind the 29 mm caps, wired the same way. All grounds meet on the breadboard rail; a 1N4007 sits across each load. Source: <a href="https://github.com/bysunnyliu/arc/blob/enclosure-v3.1-breadboard/design/diagrams/two_board_wiring_v2_three_power.pdf">two_board_wiring_v2_three_power.pdf</a>. The PDF's "Build order" panel starts by removing parts from an earlier build; for a fresh build, follow the build order in section 2.1 instead.</figcaption>
 </figure>
+<h3>2.2.1 Power architecture</h3>
+<p>The controller plugs into the wall. The pebbles on the leg run on their own batteries.</p>
+<table>
+  <tr><th style="width:22%">Part</th><th style="width:18%">Power from</th><th class="n" style="width:11%">Draws</th><th>How long it runs, and what that means</th></tr>
+  <tr><td>Pump</td><td>5 V wall adapter</td><td class="n">≤ 500 mA</td><td>20 s per fill, at most every 2 h: under 4 min a day. A 1 A adapter is enough.</td></tr>
+  <tr><td>Valve</td><td>9 V battery</td><td class="n">≈ 180 mA</td><td>Only while letting air out, 15 s per cycle: about 9 mAh a day, so one battery lasts about a month.</td></tr>
+  <tr><td>Arduino UNO</td><td>5 V wall adapter</td><td class="n">≈ 50 mA</td><td>Always on.</td></tr>
+  <tr><td>CrowPanel screen</td><td>Its LiPo, charged by USB-C</td><td class="n">≈ 150 mA</td><td>Always on. Kept plugged in at the bedside; the LiPo covers short unplugged moments.</td></tr>
+  <tr><td>Each pebble</td><td>Its own LiPo</td><td class="n">≈ 8.5 mA</td><td>Always on: about 205 mAh a day, so a 250 mAh battery lasts a day and is charged daily.</td></tr>
+</table>
+<ul>
+  <li><b>Three separate supplies.</b> The pump and valve never share power with the screen, so switching them cannot reset it.</li>
+  <li><b>Protection.</b> A fuse on the pump line, a diode across the pump and the valve, and one shared ground for all three supplies.</li>
+  <li><b>Safe voltage on the body.</b> Wall power stays inside the adapter. Nothing on the leg is above 3.7 V.</li>
+</ul>
 
 
 <h2 class="page">2.3 Enclosure and pebbles</h2>
@@ -551,6 +566,18 @@
   <tr><td>After venting</td><td colspan="2">Valve open 15 s, then empty; the still timer starts again from zero</td></tr>
 </table>
 <p class="small">Timing: the board starts with the prototype timing (5 s still, 30 s hold). The key <code>t</code> (serial or web app) switches to the bedside timing (90 / 120 min, 20 min hold) and back.</p>
+
+<h3>4.2 Physical &amp; environmental resilience</h3>
+<p>Arc is used indoors and touches the body, so it is checked for repeated use, noise, cleaning and skin contact.</p>
+<table>
+  <tr><th style="width:19%">Concern</th><th>How the build handles it</th></tr>
+  <tr><td>Repeated filling</td><td>At most 12 fills a day. The bladder and valve are blood-pressure-monitor parts, and a 24-hour BP monitor fills its cuff 50–90 times a day, so Arc uses them far less than they are made for.</td></tr>
+  <tr><td>Noise</td><td>Pumps of this type are rated under 60 dB, about as loud as a normal hospital ward (50–60 dB). It runs only 20 s at a time, and the controller sits at the foot of the bed.</td></tr>
+  <tr><td>Vibration</td><td>The pump sits on foam tape, held in place by the case's inner walls.</td></tr>
+  <tr><td>Wear and cleaning</td><td>The linen sleeve and cotton straps come off and are machine-washed. The bladder, tubes, pebbles and case are smooth plastic and are wiped with alcohol, like a reusable BP cuff.</td></tr>
+  <tr><td>Removable pebbles</td><td>The pebbles are not built into the strap: each one attaches with hook-and-loop and comes off in seconds. The straps can then be washed with the other fabric parts, the pebble is wiped and charged on its own, and a worn strap or a broken pebble is replaced without replacing the other.</td></tr>
+  <tr><td>Skin contact</td><td>Only fabric, hook-and-loop straps and the rounded pebble shells touch the skin. No metal touches the skin.</td></tr>
+</table>
 
 <h2>5. Validation from experiments</h2>
 
