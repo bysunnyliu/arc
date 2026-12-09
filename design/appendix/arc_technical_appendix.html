@@ -50,8 +50,9 @@
   <tr><td>Circuit</td><td>Schematic: Figure 2 · as-built wiring: <a href="https://github.com/bysunnyliu/arc/blob/enclosure-v3.1-breadboard/design/diagrams/two_board_wiring_v2_three_power.pdf">Two-board wiring v2, three power sources (PDF)</a></td></tr>
   <tr><td>Calibration notes</td><td>Section 3 below; full notes in <code>design/appendix/CALIBRATION.md</code></td></tr>
   <tr><td>Bill of materials</td><td>Section 6 below; full list in <code>design/appendix/BOM.md</code> and <code>BOM.csv</code></td></tr>
-  <tr><td>Code</td><td>Controller <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/controller_crowpanel35_uno_dark_cloud/controller_crowpanel35_uno_dark_cloud.ino">controller_crowpanel35_uno_dark_cloud.ino</a> (with <code>arc_cloud.h</code>; copy <code>arc_secrets.example.h</code> to <code>arc_secrets.h</code>) · UNO <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/uno_switch/uno_switch.ino">uno_switch.ino</a> · pebbles <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/pebble_mg24/pebble_mg24.ino">pebble_mg24.ino</a> · <a href="https://github.com/bysunnyliu/arc/tree/web-app">web app</a> · <a href="https://github.com/bysunnyliu/arc/tree/web-app/cloud">telemetry</a> (<code>cloud/arc_telemetry.gs</code>)</td></tr>
+  <tr><td>Code</td><td>Controller <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/controller_crowpanel35_uno_dark_ble/controller_crowpanel35_uno_dark_ble.ino">controller_crowpanel35_uno_dark_ble.ino</a> · UNO <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/uno_switch/uno_switch.ino">uno_switch.ino</a> · pebbles <a href="https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/pebble_mg24/pebble_mg24.ino">pebble_mg24.ino</a> · <a href="https://github.com/bysunnyliu/arc/tree/web-app">web app</a> · <a href="https://github.com/bysunnyliu/arc/tree/web-app/cloud">telemetry</a> (<code>cloud/arc_telemetry.gs</code>)</td></tr>
   <tr><td>Branches</td><td>CAD, BOM, appendix: <code>enclosure-v3.1-breadboard</code> · firmware: <code>crowpanel-pebbles</code> · web app: <code>web-app</code></td></tr>
+  <tr><td>Web app</td><td><a href="https://bysunnyliu.github.io/arc/">bysunnyliu.github.io/arc</a> (home screen per user: family, nurse, clinician; Bluetooth link to the controller; uploads 5-minute rows)</td></tr>
   <tr><td>Live dashboard</td><td><a href="https://bysunnyliu.github.io/arc/dashboard.html">bysunnyliu.github.io/arc/dashboard.html</a> (Google Sheet archive, 5-minute rows, CSV download)</td></tr>
 </table>
 
@@ -93,7 +94,7 @@
   <text x="276" y="101" font-size="9" text-anchor="middle" fill="#4a4f57">fill / hold / vent timing</text>
   <text x="276" y="118" font-size="9" text-anchor="middle" fill="#4a4f57">buttons: power IO32,</text>
   <text x="276" y="131" font-size="9" text-anchor="middle" fill="#4a4f57">inflate IO21</text>
-  <text x="276" y="152" font-size="9" text-anchor="middle" fill="#4a4f57">5-min rows → Wi-Fi</text>
+  <text x="276" y="152" font-size="9" text-anchor="middle" fill="#4a4f57">Bluetooth link to the web app</text>
 
   <!-- uno -->
   <rect x="396" y="38" width="132" height="58" rx="6" fill="#fff" stroke="#1d1f23" stroke-width="1.5"/>
@@ -149,7 +150,7 @@
   <text x="290" y="236" font-size="8.5" text-anchor="middle" fill="#6b4aa0" font-weight="600">air tube to the cushion</text>
   <!-- wifi -->
   <path d="M300,38 L300,30 L560,30 L560,60 L574,60" stroke="#4a4f57" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#a)"/>
-  <text x="470" y="26" font-size="8.5" text-anchor="middle" fill="#4a4f57">Wi-Fi HTTPS POST, every 60 s (queue kept in flash)</text>
+  <text x="470" y="26" font-size="8.5" text-anchor="middle" fill="#4a4f57">Bluetooth → web app → HTTPS POST of 5-min rows</text>
   <path d="M639,86 L639,96" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
   <path d="M639,138 L639,148" stroke="#4a4f57" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
 
@@ -381,7 +382,7 @@
   <tr><td>Assembly order</td><td>Press in the inserts → fix the parts to the rear tray → wire (section 2.1) → CrowPanel and button board onto the front panel posts → front panel into the shell → close the case with the 4 screws → handle and feet.</td></tr>
   <tr><td>Pebble shells</td><td>Base and lid in white PLA/PETG, cap in translucent PETG or resin; the lid prints seam-down and needs light supports. The lid is a press fit (0.2 mm clearance), no screws.</td></tr>
   <tr><td>Calf cushion</td><td>An inflatable cuff bladder inside a sewn heavy-linen sleeve, held on the calf with cotton webbing straps. The bladder's tube joins the silicone air line, which reaches the wall's female Luer through a Luer-to-barb adapter.</td></tr>
-  <tr><td>Firmware</td><td>Pebbles: <code>pebble_mg24.ino</code>, board "Seeed Studio XIAO MG24 (Sense)" (Silicon Labs core), protocol stack "BLE (Silabs)", library Seeed Arduino LSM6DS3; set <code>PEBBLE_ROLE</code> 1 (thigh) or 2 (shin). UNO: <code>uno_switch.ino</code>, board Arduino UNO, no extra libraries. Controller: <code>controller_crowpanel35_uno_dark_cloud.ino</code> with <code>HW_UNO_LINK 1</code>, <code>HW_MCP23017 0</code>, <code>HW_LED_RING 0</code>, <code>HW_POWER_BTN 1</code>; copy <code>arc_secrets.example.h</code> to <code>arc_secrets.h</code> and fill in Wi-Fi, the Apps Script URL and its write key (section 7).</td></tr>
+  <tr><td>Firmware</td><td>Pebbles: <code>pebble_mg24.ino</code>, board "Seeed Studio XIAO MG24 (Sense)" (Silicon Labs core), protocol stack "BLE (Silabs)", library Seeed Arduino LSM6DS3; set <code>PEBBLE_ROLE</code> 1 (thigh) or 2 (shin). UNO: <code>uno_switch.ino</code>, board Arduino UNO, no extra libraries. Controller: <code>controller_crowpanel35_uno_dark_ble.ino</code> with <code>HW_UNO_LINK 1</code>, <code>HW_MCP23017 0</code>, <code>HW_LED_RING 0</code>, <code>HW_POWER_BTN 1</code>; library NimBLE-Arduino 2.x. No Wi-Fi or keys on the board: the web app uploads (section 7).</td></tr>
 </table>
 
 <h2 class="page">3. Knee sensing and calibration</h2>
@@ -667,9 +668,10 @@
 </table>
 <p class="small">One receipt line can cover several items, so cost is per line. Some lines include parts not in the final build and multi-packs, so one unit costs less than the total. Expense lines and costs: <code>purchases.csv</code>. In the build but not on the expense list (stock or still to add): CrowPanel LiPo, 9 V battery, fuse and holder, M3 inserts and screws, PETG/PLA filament, hook-and-loop straps.</p>
 
-<h2>7. Telemetry archive and live dashboard</h2>
-<p>The controller (<code>controller_crowpanel35_uno_dark_cloud</code>; the plain <code>_dark</code> sketch has no Wi-Fi) folds every reading into <b>5-minute rows</b> and keeps them in a queue in flash (survives power loss). Every 60 s it sends waiting rows over Wi-Fi as an HTTPS POST to a Google Apps Script web app, which checks a write key and writes them to a Google Sheet; a row with the same time and device replaces the old one, so a resend never duplicates data. The web app (Web Serial) uploads the same rows when it is used instead.</p>
-<p><b>Set-up.</b> Create a Google Sheet → Extensions → Apps Script, paste <code>cloud/arc_telemetry.gs</code> (branch <code>web-app</code>), add a script property <code>WRITE_KEY</code>, and deploy it as a web app (execute as you, access: anyone). Put the <code>/exec</code> URL and the key in <code>arc_secrets.h</code> as <code>CLOUD_URL</code> and <code>CLOUD_KEY</code>, with <code>WIFI_NETWORKS</code> (2.4 GHz WPA2; log-in-page networks such as eduroam do not work). Serial <code>w</code> shows the upload status.</p>
+<h2>7. Web app, telemetry archive and live dashboard</h2>
+<p>Two screens carry the data, one for each way of looking at it.</p>
+<p><b>Web app (bedside and phone).</b> A phone or laptop browser connects to the controller over Bluetooth (Nordic UART service; Web Bluetooth, so Chrome on Android or a laptop, Bluefy on iPhone) and reconnects by itself if the link drops. Each user opens it on their own home screen: the family carer sees whether care is happening, the nurse sees the ward sorted by who is overdue, and the clinician (Figure 11) sets the care stage and reviews what changed against the patient's own usual. The web app folds every reading into <b>5-minute rows</b> and uploads them to the archive; the address and write key are built in, so there is no set-up on the phone.</p>
+<p><b>Telemetry archive.</b> A Google Sheet behind a Google Apps Script web app (<code>cloud/arc_telemetry.gs</code>, branch <code>web-app</code>). The script checks the write key and writes each row; a row with the same time and device replaces the old one, so a resend never duplicates data.</p>
 <table>
   <tr><th>Column</th><th>Meaning</th></tr>
   <tr><td><code>t</code>, <code>time_et</code>, <code>device</code></td><td>block start (ms and US Eastern), which sleeve</td></tr>
@@ -677,7 +679,17 @@
   <tr><td><code>thigh_tilt</code>, <code>calf_tilt</code></td><td>average tilt of each pebble</td></tr>
   <tr><td><code>moves</code>, <code>cushion</code>, <code>night</code>, <code>stage</code>, <code>readings</code></td><td>moves counted, cushion state, day/night, care stage, number of readings</td></tr>
 </table>
-<p>The <a href="https://bysunnyliu.github.io/arc/dashboard.html">live dashboard</a> reads the sheet every 60 s and shows the knee angle with its min–max band and night shading, moves per hour and per day (day / night), the largest knee bend per day, the archive table, and a CSV download.</p>
+<p><b>Live dashboard (research and review).</b> The <a href="https://bysunnyliu.github.io/arc/dashboard.html">live dashboard</a> (Figure 12) is the clinician's and researcher's home for the long view. It reads the sheet every 60 s and shows the knee angle with its min–max band and night shading, moves per hour and per day (day / night), the largest knee bend per day, the archive table and a CSV download. A sleeve menu switches between devices, and a day menu (or a click on a day in the table) opens any past day.</p>
+<div class="pair">
+<figure style="margin:0">
+<img class="fig" style="height:3.1in;object-fit:contain" src="img/webapp_clinician_home.jpg" alt="Web app, clinician home screen">
+<figcaption><b>Figure 11. Web app, clinician home.</b> Care stage (C1 still moves, C2 barely moves, C3 comfort focus), the family knee check, notes, and what changed this week against the patient's usual.</figcaption>
+</figure>
+<figure style="margin:0">
+<img class="fig" style="height:3.1in;object-fit:contain" src="img/live_dashboard.jpg" alt="Live dashboard, past day view">
+<figcaption><b>Figure 12. Live dashboard</b>, opened on the Nov 15 sleeve session (device <code>uno-test</code>): day totals, knee angle by 5 minutes with night shading, moves per hour.</figcaption>
+</figure>
+</div>
 
 <h2>8. Known limits</h2>
 <ul>
@@ -693,14 +705,14 @@
 </ul>
 
 <h2 class="page">9. Design intent: product concept</h2>
-<p>The tested build above is a breadboard prototype. The renders below show where the design is going: one battery-powered unit with the same two buttons, screen layout and air path, in a moulded shell. Parts marked "size estimate" in Figure 12 are not yet bought or measured.</p>
+<p>The tested build above is a breadboard prototype. The renders below show where the design is going: one battery-powered unit with the same two buttons, screen layout and air path, in a moulded shell. Parts marked "size estimate" in Figure 14 are not yet bought or measured.</p>
 <figure>
 <img class="fig" src="img/concept_front.jpg" alt="Product concept render of the arc controller" style="width:46%; margin:0 auto">
-<figcaption><b>Figure 11. Product concept, front.</b> Power button with light ring, inflate button, screen with time since last move, knee angle and motion.</figcaption>
+<figcaption><b>Figure 13. Product concept, front.</b> Power button with light ring, inflate button, screen with time since last move, knee angle and motion.</figcaption>
 </figure>
 <figure>
 <img class="fig" src="img/concept_exploded.jpg" alt="Product concept exploded view with labelled parts">
-<figcaption><b>Figure 12. Product concept, exploded.</b> Front panel → front shell → board layer → air and power layer → rear shell. This concept uses a CrowPanel Advance 2.8 (ESP32-S3), a single 3.7 V LiPo with a 5 V boost converter and USB-C charging, instead of the three supplies of the tested build.</figcaption>
+<figcaption><b>Figure 14. Product concept, exploded.</b> Front panel → front shell → board layer → air and power layer → rear shell. This concept uses a CrowPanel Advance 2.8 (ESP32-S3), a single 3.7 V LiPo with a 5 V boost converter and USB-C charging, instead of the three supplies of the tested build.</figcaption>
 </figure>
 
 </body>

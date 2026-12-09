@@ -1,6 +1,6 @@
 # arc: technical appendix
 
-**PDF (13 pages: wiring diagram, schematic, CAD, pebbles, system figures, test data, costs, product concept): [arc_technical_appendix.pdf](arc_technical_appendix.pdf)** (source: `arc_technical_appendix.html`).
+**PDF (13 pages: wiring diagram, schematic, CAD, pebbles, system figures, test data, costs, web app and live dashboard, product concept): [arc_technical_appendix.pdf](arc_technical_appendix.pdf)** (source: `arc_technical_appendix.html`).
 
 One page that links every piece of the design package. Repository: [github.com/bysunnyliu/arc](https://github.com/bysunnyliu/arc). Hardware and CAD are on branch `enclosure-v3.1-breadboard`, firmware on `crowpanel-pebbles`, the web app and telemetry on `web-app`.
 
@@ -11,7 +11,7 @@ One page that links every piece of the design package. Repository: [github.com/b
 | **Wiring diagram (as built)** | [two-board wiring v2, three power sources (PDF)](https://github.com/bysunnyliu/arc/blob/enclosure-v3.1-breadboard/design/diagrams/two_board_wiring_v2_three_power.pdf) |
 | **Sensor calibration notes** | [CALIBRATION.md](CALIBRATION.md) |
 | **Bill of materials** | [BOM.md](BOM.md) · [BOM.csv](BOM.csv) · purchases: [purchases.csv](purchases.csv) |
-| **Code** | Controller: [controller_crowpanel35_uno_dark_cloud.ino](https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/controller_crowpanel35_uno_dark_cloud/controller_crowpanel35_uno_dark_cloud.ino) (copy `arc_secrets.example.h` to `arc_secrets.h` first) · UNO: [uno_switch.ino](https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/uno_switch/uno_switch.ino) · Pebbles: [pebble_mg24.ino](https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/pebble_mg24/pebble_mg24.ino) · Web app: [branch web-app](https://github.com/bysunnyliu/arc/tree/web-app) · Telemetry: [cloud/](https://github.com/bysunnyliu/arc/tree/web-app/cloud) |
+| **Code** | Controller: [controller_crowpanel35_uno_dark_ble.ino](https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/controller_crowpanel35_uno_dark_ble/controller_crowpanel35_uno_dark_ble.ino) · UNO: [uno_switch.ino](https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/uno_switch/uno_switch.ino) · Pebbles: [pebble_mg24.ino](https://github.com/bysunnyliu/arc/blob/crowpanel-pebbles/firmware/pebble_mg24/pebble_mg24.ino) · Web app: [branch web-app](https://github.com/bysunnyliu/arc/tree/web-app) · Telemetry: [cloud/](https://github.com/bysunnyliu/arc/tree/web-app/cloud) |
 | **Live dashboard + telemetry archive** | [bysunnyliu.github.io/arc/dashboard.html](https://bysunnyliu.github.io/arc/dashboard.html?src=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycbxXgp940t9g-RZeeDi746u9COnWxlAFW7c1XFxog8RyUv-Cvps-FbZyGE7cdJ1Bj7wz%2Fexec) (Google Sheet archive, 5-minute rows, CSV download) |
 
 ## System in one paragraph
